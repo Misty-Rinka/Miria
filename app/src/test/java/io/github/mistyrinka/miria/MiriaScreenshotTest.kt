@@ -20,6 +20,9 @@ import io.github.mistyrinka.miria.core.model.ProviderType
 import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.MemorySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.UsageSettingsScreen
+import io.github.mistyrinka.miria.core.model.UsageAggregator
+import io.github.mistyrinka.miria.core.model.UsageRecord
 import io.github.mistyrinka.miria.ui.screens.OnboardingScreen
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -430,14 +433,14 @@ class MiriaScreenshotTest {
                     providers = listOf(
                         ProviderConfig(
                             id = "p1",
-                            displayName = "OpenAI",
+                            displayName = "公司 OpenAI",
                             type = ProviderType.OPENAI_COMPATIBLE,
                             baseUrl = "https://api.openai.com/v1",
                             modelName = "gpt-4o-mini"
                         ),
                         ProviderConfig(
                             id = "p2",
-                            displayName = "Anthropic",
+                            displayName = "DeepSeek 備用",
                             type = ProviderType.ANTHROPIC,
                             baseUrl = "https://api.anthropic.com",
                             modelName = "claude-3-5-sonnet-latest"
@@ -503,7 +506,7 @@ class MiriaScreenshotTest {
                     palette = MiriaPalettes.DawnMist,
                     languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
                     fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
-                    initialStep = 1,
+                    initialStep = 2,
                     onSelectLanguage = {},
                     onSelectFontWeight = {},
                     onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
@@ -522,7 +525,7 @@ class MiriaScreenshotTest {
                     palette = MiriaPalettes.DawnMist,
                     languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
                     fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
-                    initialStep = 2,
+                    initialStep = 3,
                     onSelectLanguage = {},
                     onSelectFontWeight = {},
                     onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
@@ -541,7 +544,7 @@ class MiriaScreenshotTest {
                     palette = MiriaPalettes.DawnMist,
                     languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
                     fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
-                    initialStep = 3,
+                    initialStep = 4,
                     onSelectLanguage = {},
                     onSelectFontWeight = {},
                     onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
@@ -567,7 +570,7 @@ class MiriaScreenshotTest {
                         palette = MiriaPalettes.DawnMist,
                         languageOption = MiriaLanguageOption.TRADITIONAL_CHINESE,
                         fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
-                        initialStep = 4,
+                        initialStep = 5,
                         onSelectLanguage = {},
                         onSelectFontWeight = {},
                         onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
@@ -582,4 +585,113 @@ class MiriaScreenshotTest {
             )
         }
     }
+
+    private fun zhTw() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, locale = "zh-rTW")
+        )
+    }
+
+    private fun resetLocale() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false))
+    }
+
+    @Test
+    fun screen27_onboarding_permissions_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    OnboardingScreen(
+                        palette = MiriaPalettes.DawnMist,
+                        languageOption = MiriaLanguageOption.TRADITIONAL_CHINESE,
+                        fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                        initialStep = 1,
+                        onSelectLanguage = {},
+                        onSelectFontWeight = {},
+                        onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                        onSkipDemoMode = {},
+                        onComplete = { _, _, _ -> }
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen28_ai_sources_editor_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    ModelsSettingsScreen(
+                        providers = listOf(
+                            ProviderConfig(
+                                id = "p3",
+                                displayName = "OpenRouter",
+                                type = ProviderType.OPENAI_COMPATIBLE,
+                                baseUrl = "https://openrouter.ai/api/v1",
+                                modelName = "anthropic/claude-3.5-sonnet"
+                            )
+                        ),
+                        defaultProviderId = "p3",
+                        demoModeEnabled = false,
+                        hasSavedKey = { true },
+                        onSaveProvider = { _, _, _ -> },
+                        onDeleteProvider = {},
+                        onSelectDefault = {},
+                        onToggleDemoMode = {},
+                        onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 142) },
+                        onRerunOnboarding = {},
+                        onBack = {},
+                        initialEditingId = "p3",
+                        initialFetchedModels = listOf(
+                            "anthropic/claude-3.5-sonnet",
+                            "deepseek/deepseek-chat",
+                            "google/gemini-2.0-flash",
+                            "openai/gpt-4o-mini",
+                            "openrouter/auto"
+                        )
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen29_usage_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    UsageSettingsScreen(
+                        summary = UsageAggregator.summarize(
+                            listOf(
+                                UsageRecord("u1", today, "p1", "公司 OpenAI", "gpt-4o-mini", 820, 260, 1080, false),
+                                UsageRecord("u2", today - 3_600_000, "p2", "DeepSeek 備用", "deepseek-chat", 1400, 520, 1920, false),
+                                UsageRecord("u3", today - 2 * 86_400_000L, "p3", "OpenRouter", "openrouter/auto", 640, 310, 950, true),
+                                UsageRecord("u4", today - 20 * 86_400_000L, "p1", "公司 OpenAI", "gpt-4o-mini", 2100, 700, 2800, false)
+                            ),
+                            today
+                        ),
+                        providers = listOf(
+                            ProviderConfig("p1", "公司 OpenAI", ProviderType.OPENAI_COMPATIBLE, "https://api.openai.com/v1", "gpt-4o-mini"),
+                            ProviderConfig("p2", "DeepSeek 備用", ProviderType.OPENAI_COMPATIBLE, "https://api.deepseek.com", "deepseek-chat"),
+                            ProviderConfig("p3", "OpenRouter", ProviderType.OPENAI_COMPATIBLE, "https://openrouter.ai/api/v1", "openrouter/auto")
+                        ),
+                        onClearHistory = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    private val today: Long = 1_767_283_200_000L
 }
