@@ -557,4 +557,39 @@
     <string name="app_control_risk_call">전화 발신</string>
     <string name="perm_app_control_name">앱 제어 (접근성)</string>
     <string name="perm_app_control_desc">선택 사항. 허용된 앱만 조작하며 은행 앱, 비밀번호, FLAG_SECURE 화면은 절대 접근하지 않습니다.</string>
+
+    <!-- v0.8.0 MCP 서버 -->
+    <string name="settings_mcp_servers">MCP 서버</string>
+    <string name="mcp_settings_title">MCP 서버</string>
+    <string name="mcp_add_server">서버 추가</string>
+    <string name="mcp_add_server_heading">MCP 서버 추가</string>
+    <string name="mcp_field_name">서버 이름</string>
+    <string name="mcp_field_url">서버 URL (Streamable HTTP / SSE)</string>
+    <string name="mcp_auth_label">인증 방식 (Android Keystore에 암호화 저장)</string>
+    <string name="mcp_auth_none">없음</string>
+    <string name="mcp_auth_bearer">Bearer</string>
+    <string name="mcp_auth_header">헤더</string>
+    <string name="mcp_auth_oauth">OAuth 2.1</string>
+    <string name="mcp_field_header_name">헤더 이름</string>
+    <string name="mcp_field_token">토큰 / 시크릿</string>
+    <string name="mcp_save_server">서버 저장</string>
+    <string name="mcp_import_json_title">또는 mcpServers JSON 붙여넣기</string>
+    <string name="mcp_import_json_btn">JSON 가져오기</string>
+    <string name="mcp_empty_title">구성된 MCP 서버가 없습니다</string>
+    <string name="mcp_empty_desc">원격 Model Context Protocol 서버를 연결해 Miria의 외부 도구와 리소스를 확장하세요.</string>
+    <string name="mcp_policy_write_only">쓰기 도구만 확인</string>
+    <string name="mcp_policy_always">항상 확인</string>
+    <string name="mcp_test_connection">연결 테스트 및 도구 검색</string>
+    <string name="mcp_oauth_connect">OAuth 로그인</string>
+    <string name="mcp_tools_count">도구</string>
+    <string name="mcp_delete">삭제</string>
+    <string name="mcp_badge_readonly">읽기 전용</string>
+    <string name="mcp_badge_write">쓰기</string>
+    <string name="mcp_badge_destructive">파괴적</string>
+    <string name="mcp_chip_expand">펼치기</string>
+    <string name="mcp_chip_collapse">접기</string>
+    <string name="mcp_chip_input">입력</string>
+    <string name="mcp_chip_output">출력</string>
+    <string name="mcp_confirm_title">MCP 도구 호출 확인</string>
+    <string name="mcp_confirm_note">외부 MCP 도구를 호출하기 전에 잠시 멈췄습니다. 매개변수를 확인하고 허용하거나 취소하세요.</string>
 </resources>

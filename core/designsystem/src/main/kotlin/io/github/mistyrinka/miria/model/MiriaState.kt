@@ -5,7 +5,9 @@ import io.github.mistyrinka.miria.core.model.MemoryEntry
 import io.github.mistyrinka.miria.core.model.PendingCalendarEvent
 import io.github.mistyrinka.miria.core.model.PendingTodoSuggestion
 import io.github.mistyrinka.miria.core.model.BrowserActivityEntry
+import io.github.mistyrinka.miria.core.model.ChatToolChip
 import io.github.mistyrinka.miria.core.model.PendingAppControlConfirmation
+import io.github.mistyrinka.miria.core.model.PendingMcpConfirmation
 import io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation
 import io.github.mistyrinka.miria.core.model.TodoItem
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
@@ -40,7 +42,8 @@ enum class MiriaScreen {
     NotificationSettings,
     BrowserSettings,
     AppControlSettings,
-    AppControlDisclosure
+    AppControlDisclosure,
+    McpSettings
 }
 
 enum class BrowserMode {
@@ -105,6 +108,8 @@ data class MiriaUiState(
     val pendingBrowserConfirmation: PendingBrowserConfirmation? = null,
     val appControlStatusLine: String? = null,
     val pendingAppControlConfirmation: PendingAppControlConfirmation? = null,
+    val mcpToolChips: List<ChatToolChip> = emptyList(),
+    val pendingMcpConfirmation: PendingMcpConfirmation? = null,
     val isStreaming: Boolean = false,
     val activeToolStatus: String? = null,
     val chatError: String? = null,

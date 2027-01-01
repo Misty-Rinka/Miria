@@ -35,6 +35,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="miria" android:host="oauth" android:path="/openrouter" />
+                <data android:scheme="miria" android:host="oauth" android:path="/mcp" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

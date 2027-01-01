@@ -557,4 +557,39 @@
     <string name="app_control_risk_call">撥打電話</string>
     <string name="perm_app_control_name">操作 App（無障礙服務）</string>
     <string name="perm_app_control_desc">選用。僅於白名單 App 中代為操作；永遠封鎖銀行與密碼管理器，絕不讀取密碼或安全畫面。</string>
+
+    <!-- v0.8.0 MCP 伺服器 -->
+    <string name="settings_mcp_servers">MCP 伺服器</string>
+    <string name="mcp_settings_title">MCP 伺服器</string>
+    <string name="mcp_add_server">新增伺服器</string>
+    <string name="mcp_add_server_heading">新增 MCP 伺服器</string>
+    <string name="mcp_field_name">伺服器名稱</string>
+    <string name="mcp_field_url">伺服器網址（Streamable HTTP / SSE）</string>
+    <string name="mcp_auth_label">驗證方式（憑證以 Android Keystore 加密儲存）</string>
+    <string name="mcp_auth_none">無驗證</string>
+    <string name="mcp_auth_bearer">Bearer</string>
+    <string name="mcp_auth_header">自訂標頭</string>
+    <string name="mcp_auth_oauth">OAuth 2.1</string>
+    <string name="mcp_field_header_name">標頭名稱</string>
+    <string name="mcp_field_token">權杖 / 金鑰</string>
+    <string name="mcp_save_server">儲存伺服器</string>
+    <string name="mcp_import_json_title">或貼上 mcpServers JSON 設定</string>
+    <string name="mcp_import_json_btn">匯入 JSON</string>
+    <string name="mcp_empty_title">尚未設定 MCP 伺服器</string>
+    <string name="mcp_empty_desc">連接遠端 Model Context Protocol 伺服器，讓 Miria 安全呼叫外部工具與資源。</string>
+    <string name="mcp_policy_write_only">非唯讀工具詢問</string>
+    <string name="mcp_policy_always">每次呼叫皆詢問</string>
+    <string name="mcp_test_connection">測試連線並探索工具</string>
+    <string name="mcp_oauth_connect">OAuth 登入</string>
+    <string name="mcp_tools_count">工具</string>
+    <string name="mcp_delete">刪除</string>
+    <string name="mcp_badge_readonly">唯讀</string>
+    <string name="mcp_badge_write">寫入</string>
+    <string name="mcp_badge_destructive">破壞性</string>
+    <string name="mcp_chip_expand">展開</string>
+    <string name="mcp_chip_collapse">收合</string>
+    <string name="mcp_chip_input">輸入</string>
+    <string name="mcp_chip_output">輸出</string>
+    <string name="mcp_confirm_title">確認 MCP 工具呼叫</string>
+    <string name="mcp_confirm_note">Miria 在呼叫此外部 MCP 工具前已暫停，請檢查參數後決定是否允許。</string>
 </resources>

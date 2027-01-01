@@ -132,6 +132,23 @@ fun MiriaApp(
     val notifPrefs = remember(baseContext) { NotificationPreferences(baseContext) }
     val browserPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.BrowserPreferences(baseContext) }
     val appControlPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.AppControlPreferences(baseContext) }
+    val mcpPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.McpPreferences(baseContext) }
+    var mcpServers by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.McpServerConfig>>(emptyList()) }
+    var mcpStatusMsg by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(mcpPrefs) {
+        mcpPrefs.serversFlow.collect { mcpServers = it }
+    }
+    fun buildMcpHeaders(srv: io.github.mistyrinka.miria.core.model.McpServerConfig): Map<String, String> {
+        val secret = keyVault.getApiKey(io.github.mistyrinka.miria.data.McpPreferences.vaultKey(srv.id)).orEmpty()
+        return when (srv.authType) {
+            io.github.mistyrinka.miria.core.model.McpAuthType.NONE -> emptyMap()
+            io.github.mistyrinka.miria.core.model.McpAuthType.BEARER,
+            io.github.mistyrinka.miria.core.model.McpAuthType.OAUTH_PKCE ->
+                if (secret.isNotBlank()) mapOf("Authorization" to "Bearer $secret") else emptyMap()
+            io.github.mistyrinka.miria.core.model.McpAuthType.STATIC_HEADER ->
+                if (secret.isNotBlank()) mapOf(srv.headerName.ifBlank { "X-API-Key" } to secret) else emptyMap()
+        }
+    }
     var appControlSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.AppControlSettings()) }
     val appControlGuard = remember {
         io.github.mistyrinka.miria.core.agent.BrowserSessionGuard(
@@ -633,6 +650,53 @@ fun MiriaApp(
                             io.github.mistyrinka.miria.core.agent.GlobalActionTool(appGw, appControlGuard),
                             io.github.mistyrinka.miria.core.agent.StopAppControlTool(appGw, appControlGuard)
                         )
+                    },
+                    *run {
+                        val mcpGw = object : io.github.mistyrinka.miria.core.agent.McpToolExecutionGateway {
+                            override fun namespacedName(serverName: String, toolName: String) =
+                                io.github.mistyrinka.miria.core.mcp.McpSafety.namespacedToolName(serverName, toolName)
+                            override fun requiresConfirmation(server: io.github.mistyrinka.miria.core.model.McpServerConfig, tool: io.github.mistyrinka.miria.core.model.McpToolInfo) =
+                                io.github.mistyrinka.miria.core.mcp.McpSafety.requiresConfirmation(tool, server.confirmationPolicy)
+                            override fun wrapUntrustedResult(serverName: String, toolName: String, rawResult: String) =
+                                io.github.mistyrinka.miria.core.mcp.McpSafety.wrapUntrustedToolResult(serverName, toolName, rawResult)
+                            override suspend fun executeRemoteTool(
+                                server: io.github.mistyrinka.miria.core.model.McpServerConfig,
+                                toolName: String,
+                                argumentsJson: String
+                            ): Pair<String, Boolean> {
+                                return runCatching {
+                                    val client = io.github.mistyrinka.miria.core.mcp.McpClient(
+                                        serverUrl = server.url,
+                                        authHeaders = buildMcpHeaders(server)
+                                    )
+                                    val res = client.callTool(toolName, argumentsJson)
+                                    res.text to res.isError
+                                }.getOrElse { err ->
+                                    (err.message ?: "MCP call failed") to true
+                                }
+                            }
+                            override suspend fun requestConfirmation(confirmation: io.github.mistyrinka.miria.core.model.PendingMcpConfirmation) {
+                                state = state.copy(pendingMcpConfirmation = confirmation)
+                            }
+                            override suspend fun emitToolChip(chip: io.github.mistyrinka.miria.core.model.ChatToolChip) {
+                                state = state.copy(mcpToolChips = (state.mcpToolChips + chip).takeLast(12))
+                            }
+                            override suspend fun recordActivity(serverName: String, toolName: String, detail: String) {
+                                val entry = io.github.mistyrinka.miria.core.model.BrowserActivityEntry(
+                                    id = java.util.UUID.randomUUID().toString(),
+                                    conversationId = state.conversationId ?: "default",
+                                    action = "mcp:$serverName/$toolName",
+                                    detail = detail,
+                                    url = serverName
+                                )
+                                state = state.copy(browserActivityLog = (listOf(entry) + state.browserActivityLog).take(50))
+                            }
+                        }
+                        mcpServers.filter { it.enabled }.flatMap { srv ->
+                            srv.discoveredTools.filter { it.enabled }.map { tool ->
+                                io.github.mistyrinka.miria.core.agent.McpDynamicTool(srv, tool, mcpGw)
+                            }
+                        }.toTypedArray()
                     }
                 )
             )
@@ -1368,6 +1432,37 @@ fun MiriaApp(
                                     onDismissAppControlAction = {
                                         state = state.copy(pendingAppControlConfirmation = null)
                                     },
+                                    onApproveMcpAction = {
+                                        val pending = state.pendingMcpConfirmation
+                                        state = state.copy(pendingMcpConfirmation = null)
+                                        if (pending != null) {
+                                            val srv = mcpServers.firstOrNull { it.id == pending.serverId }
+                                            if (srv != null) {
+                                                scope.launch {
+                                                    val res = runCatching {
+                                                        val client = io.github.mistyrinka.miria.core.mcp.McpClient(
+                                                            serverUrl = srv.url,
+                                                            authHeaders = buildMcpHeaders(srv)
+                                                        )
+                                                        client.callTool(pending.toolName, pending.argumentsJson)
+                                                    }.getOrElse { io.github.mistyrinka.miria.core.mcp.McpToolCallResult(it.message ?: "Error", true) }
+                                                    state = state.copy(
+                                                        mcpToolChips = (state.mcpToolChips + io.github.mistyrinka.miria.core.model.ChatToolChip(
+                                                            id = java.util.UUID.randomUUID().toString(),
+                                                            serverName = srv.name,
+                                                            toolName = pending.toolName,
+                                                            argumentsJson = pending.argumentsJson,
+                                                            resultPreview = res.text.take(400),
+                                                            isError = res.isError
+                                                        )).takeLast(12)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onDismissMcpAction = {
+                                        state = state.copy(pendingMcpConfirmation = null)
+                                    },
                                     onStopAppControl = {
                                         io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.hideOverlay()
                                         appControlGuard.reset()
@@ -1696,6 +1791,109 @@ fun MiriaApp(
                                     scope.launch { appPrefs.setCustomSystemPrompt("") }
                                 },
                                 onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.McpSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                                servers = mcpServers,
+                                connectionMessage = mcpStatusMsg,
+                                onAddServer = { cfg, secret ->
+                                    if (!secret.isNullOrBlank()) {
+                                        keyVault.saveApiKey(io.github.mistyrinka.miria.data.McpPreferences.vaultKey(cfg.id), secret)
+                                    }
+                                    scope.launch { mcpServers = mcpPrefs.updateServers { it + cfg } }
+                                },
+                                onImportJson = { raw ->
+                                    val imported = io.github.mistyrinka.miria.core.mcp.McpConfigImporter.parseMcpServersJson(raw)
+                                    imported.forEach { (cfg, secret) ->
+                                        if (!secret.isNullOrBlank()) {
+                                            keyVault.saveApiKey(io.github.mistyrinka.miria.data.McpPreferences.vaultKey(cfg.id), secret)
+                                        }
+                                    }
+                                    scope.launch {
+                                        mcpServers = mcpPrefs.updateServers { cur -> cur + imported.map { it.first } }
+                                    }
+                                    mcpStatusMsg = "Imported ${imported.size} server(s)"
+                                },
+                                onDeleteServer = { id ->
+                                    keyVault.deleteApiKey(io.github.mistyrinka.miria.data.McpPreferences.vaultKey(id))
+                                    scope.launch { mcpServers = mcpPrefs.updateServers { cur -> cur.filterNot { it.id == id } } }
+                                },
+                                onToggleServer = { id, enabled ->
+                                    scope.launch {
+                                        mcpServers = mcpPrefs.updateServers { cur ->
+                                            cur.map { if (it.id == id) it.copy(enabled = enabled) else it }
+                                        }
+                                    }
+                                },
+                                onTogglePolicy = { id, policy ->
+                                    scope.launch {
+                                        mcpServers = mcpPrefs.updateServers { cur ->
+                                            cur.map { if (it.id == id) it.copy(confirmationPolicy = policy) else it }
+                                        }
+                                    }
+                                },
+                                onToggleTool = { serverId, toolName, enabled ->
+                                    scope.launch {
+                                        mcpServers = mcpPrefs.updateServers { cur ->
+                                            cur.map { srv ->
+                                                if (srv.id != serverId) srv else srv.copy(
+                                                    discoveredTools = srv.discoveredTools.map { t ->
+                                                        if (t.name == toolName) t.copy(enabled = enabled) else t
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                onTestConnection = { srv ->
+                                    scope.launch {
+                                        mcpStatusMsg = "Connecting to ${srv.name}..."
+                                        runCatching {
+                                            val client = io.github.mistyrinka.miria.core.mcp.McpClient(
+                                                serverUrl = srv.url,
+                                                authHeaders = buildMcpHeaders(srv)
+                                            )
+                                            val init = client.initialize()
+                                            val tools = client.listTools()
+                                            mcpServers = mcpPrefs.updateServers { cur ->
+                                                cur.map {
+                                                    if (it.id == srv.id) it.copy(
+                                                        discoveredTools = tools,
+                                                        lastConnectedAtMs = System.currentTimeMillis()
+                                                    ) else it
+                                                }
+                                            }
+                                            mcpStatusMsg = "${init.serverName}: discovered ${tools.size} tool(s)"
+                                        }.onFailure { err ->
+                                            mcpStatusMsg = "Connection failed: ${err.message}"
+                                        }
+                                    }
+                                },
+                                onStartOAuth = { srv ->
+                                    scope.launch {
+                                        val meta = io.github.mistyrinka.miria.core.mcp.McpOAuthPkce.discoverMetadata(srv.url)
+                                        if (meta == null) {
+                                            mcpStatusMsg = "OAuth metadata not found on ${srv.url}"
+                                            return@launch
+                                        }
+                                        val clientId = meta.registrationEndpoint?.let {
+                                            io.github.mistyrinka.miria.core.mcp.McpOAuthPkce.registerDynamicClient(it)
+                                        } ?: "miria-android"
+                                        val (_, challenge) = io.github.mistyrinka.miria.core.mcp.McpOAuthPkce.generatePkce()
+                                        val authUrl = io.github.mistyrinka.miria.core.mcp.McpOAuthPkce.buildAuthorizeUrl(
+                                            meta.authorizationEndpoint, clientId, challenge, srv.id
+                                        )
+                                        runCatching {
+                                            baseContext.startActivity(
+                                                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(authUrl))
+                                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            )
+                                        }
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Settings) }
                             )
                         }
 

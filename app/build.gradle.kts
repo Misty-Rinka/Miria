@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.mistyrinka.miria"
         minSdk = 29
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.7.0"
+        versionCode = 16
+        versionName = "0.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -67,6 +67,7 @@ dependencies {
     implementation(project(":core:llm"))
     implementation(project(":core:memory"))
     implementation(project(":core:agent"))
+    implementation(project(":core:mcp"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:chat"))

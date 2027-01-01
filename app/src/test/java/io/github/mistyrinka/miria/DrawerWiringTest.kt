@@ -47,6 +47,7 @@ class DrawerWiringTest {
             "src/main/java/io/github/mistyrinka/miria/ui/screens/BrowserSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/AppControlSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/AppControlDisclosureScreen.kt",
+            "src/main/java/io/github/mistyrinka/miria/ui/screens/McpSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/AdvancedSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/ConversationHistoryScreen.kt"
         )

@@ -2197,4 +2197,332 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen87_mcp_servers_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleServers = listOf(
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s1",
+                    name = "GitHub",
+                    url = "https://mcp.github.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.BEARER,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("list_issues", "查詢儲存庫 Issue 清單", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("create_issue", "建立新的 Issue", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = false), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("delete_branch", "刪除遠端分支", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(destructiveHint = true), enabled = false)
+                    )
+                ),
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s2",
+                    name = "Notion",
+                    url = "https://mcp.notion.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.OAUTH_PKCE,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("search_pages", "搜尋工作區筆記", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true)
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = sampleServers,
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen88_mcp_servers_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleServers = listOf(
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s1",
+                    name = "GitHub",
+                    url = "https://mcp.github.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.BEARER,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("list_issues", "查詢儲存庫 Issue 清單", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("create_issue", "建立新的 Issue", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = false), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("delete_branch", "刪除遠端分支", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(destructiveHint = true), enabled = false)
+                    )
+                ),
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s2",
+                    name = "Notion",
+                    url = "https://mcp.notion.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.OAUTH_PKCE,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("search_pages", "搜尋工作區筆記", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true)
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = sampleServers,
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen89_mcp_add_server_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = emptyList(),
+                        initialShowAddForm = true,
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen90_mcp_add_server_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = emptyList(),
+                        initialShowAddForm = true,
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen91_mcp_tools_toggles_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleServers = listOf(
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s1",
+                    name = "GitHub",
+                    url = "https://mcp.github.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.BEARER,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("list_issues", "查詢儲存庫 Issue 清單", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("create_issue", "建立新的 Issue", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = false), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("delete_branch", "刪除遠端分支", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(destructiveHint = true), enabled = false)
+                    )
+                ),
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s2",
+                    name = "Notion",
+                    url = "https://mcp.notion.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.OAUTH_PKCE,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("search_pages", "搜尋工作區筆記", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true)
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = sampleServers,
+                        initialExpandedServerId = "s1",
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen92_mcp_tools_toggles_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleServers = listOf(
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s1",
+                    name = "GitHub",
+                    url = "https://mcp.github.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.BEARER,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("list_issues", "查詢儲存庫 Issue 清單", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("create_issue", "建立新的 Issue", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = false), enabled = true),
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("delete_branch", "刪除遠端分支", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(destructiveHint = true), enabled = false)
+                    )
+                ),
+                io.github.mistyrinka.miria.core.model.McpServerConfig(
+                    id = "s2",
+                    name = "Notion",
+                    url = "https://mcp.notion.example/mcp",
+                    authType = io.github.mistyrinka.miria.core.model.McpAuthType.OAUTH_PKCE,
+                    discoveredTools = listOf(
+                        io.github.mistyrinka.miria.core.model.McpToolInfo("search_pages", "搜尋工作區筆記", annotations = io.github.mistyrinka.miria.core.model.McpToolAnnotations(readOnlyHint = true), enabled = true)
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.McpSettingsScreen(
+                        servers = sampleServers,
+                        initialExpandedServerId = "s1",
+                        onAddServer = { _, _ -> }, onImportJson = {}, onDeleteServer = {},
+                        onToggleServer = { _, _ -> }, onTogglePolicy = { _, _ -> },
+                        onToggleTool = { _, _, _ -> }, onTestConnection = {}, onStartOAuth = {}, onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen93_mcp_tool_chip_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                mcpToolChips = listOf(
+                    io.github.mistyrinka.miria.core.model.ChatToolChip(
+                        id = "c1",
+                        serverName = "GitHub",
+                        toolName = "list_issues",
+                        argumentsJson = "{\"repo\":\"Misty-Rinka/Miria\",\"state\":\"open\"}",
+                        resultPreview = "共 2 筆開放中的 Issue：#18 支援 MCP Client、#19 效能優化"
+                    )
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我查 Miria 還有哪些開放中的 Issue"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "目前共有 2 筆開放中的 Issue：#18 支援 MCP Client 與 #19 效能優化。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        expandMcpChipsByDefault = true,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen94_mcp_tool_chip_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                mcpToolChips = listOf(
+                    io.github.mistyrinka.miria.core.model.ChatToolChip(
+                        id = "c1",
+                        serverName = "GitHub",
+                        toolName = "list_issues",
+                        argumentsJson = "{\"repo\":\"Misty-Rinka/Miria\",\"state\":\"open\"}",
+                        resultPreview = "共 2 筆開放中的 Issue：#18 支援 MCP Client、#19 效能優化"
+                    )
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我查 Miria 還有哪些開放中的 Issue"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "目前共有 2 筆開放中的 Issue：#18 支援 MCP Client 與 #19 效能優化。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        expandMcpChipsByDefault = true,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen95_mcp_confirm_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingMcpConfirmation = io.github.mistyrinka.miria.core.model.PendingMcpConfirmation(
+                    id = "mc1",
+                    serverId = "s1",
+                    serverName = "GitHub",
+                    toolName = "delete_branch",
+                    namespacedName = "mcp__github__delete_branch",
+                    argumentsJson = "{\"repo\":\"Misty-Rinka/Miria\",\"branch\":\"old-experiment\"}",
+                    isDestructive = true
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我刪掉 old-experiment 分支"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "此操作屬於破壞性動作，在呼叫 GitHub MCP 工具前請先確認。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen96_mcp_confirm_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingMcpConfirmation = io.github.mistyrinka.miria.core.model.PendingMcpConfirmation(
+                    id = "mc1",
+                    serverId = "s1",
+                    serverName = "GitHub",
+                    toolName = "delete_branch",
+                    namespacedName = "mcp__github__delete_branch",
+                    argumentsJson = "{\"repo\":\"Misty-Rinka/Miria\",\"branch\":\"old-experiment\"}",
+                    isDestructive = true
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我刪掉 old-experiment 分支"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "此操作屬於破壞性動作，在呼叫 GitHub MCP 工具前請先確認。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

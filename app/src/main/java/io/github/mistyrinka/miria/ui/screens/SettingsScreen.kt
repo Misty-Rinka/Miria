@@ -39,6 +39,7 @@ fun SettingsScreen(
             Triple(MiriaScreen.NotificationSettings, R.string.settings_notifications_reader, Icons.Outlined.NotificationsNone),
         Triple(MiriaScreen.BrowserSettings, R.string.settings_browser, Icons.Outlined.Language),
         Triple(MiriaScreen.AppControlSettings, R.string.settings_app_control, Icons.Outlined.TouchApp),
+        Triple(MiriaScreen.McpSettings, R.string.settings_mcp_servers, Icons.Outlined.Hub),
             Triple(MiriaScreen.Todos, R.string.settings_todos, Icons.Outlined.CheckCircle),
             Triple(MiriaScreen.SummarySettings, R.string.settings_summary_weather, Icons.Outlined.WbSunny)
         ),

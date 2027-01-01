@@ -89,6 +89,8 @@ import io.github.mistyrinka.miria.ui.components.CalendarConfirmationCard
 import io.github.mistyrinka.miria.ui.components.AppControlConfirmationCard
 import io.github.mistyrinka.miria.ui.components.AppControlOverlayIndicator
 import io.github.mistyrinka.miria.ui.components.BrowserConfirmationCard
+import io.github.mistyrinka.miria.ui.components.McpConfirmationCard
+import io.github.mistyrinka.miria.ui.components.McpToolCallChip
 import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
@@ -130,7 +132,10 @@ fun ChatScreen(
     browserWebViewSlot: (@Composable () -> Unit)? = null,
     onApproveAppControlAction: () -> Unit = {},
     onDismissAppControlAction: () -> Unit = {},
-    onStopAppControl: () -> Unit = {}
+    onStopAppControl: () -> Unit = {},
+    onApproveMcpAction: () -> Unit = {},
+    onDismissMcpAction: () -> Unit = {},
+    expandMcpChipsByDefault: Boolean = false
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -519,6 +524,20 @@ fun ChatScreen(
                     onAccept = onAcceptTodoSuggestion,
                     onDismiss = onDismissTodoSuggestion,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+
+            if (state.mcpToolChips.isNotEmpty()) {
+                state.mcpToolChips.takeLast(3).forEach { chip ->
+                    McpToolCallChip(chip = chip, initiallyExpanded = expandMcpChipsByDefault)
+                }
+            }
+
+            state.pendingMcpConfirmation?.let { pending ->
+                McpConfirmationCard(
+                    pending = pending,
+                    onApprove = onApproveMcpAction,
+                    onDismiss = onDismissMcpAction
                 )
             }
 

@@ -7,6 +7,11 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **MCP 用戶端整合（v0.8.0，`:core:mcp`）**：
+  - **Streamable HTTP 與舊版 SSE 備援**：實作完整 JSON-RPC 2.0（`initialize`、`tools/list` 分頁、`tools/call`、`resources/list` + `resources/read`、`prompts/list`），支援 `Mcp-Session-Id`、`notifications/tools/list_changed`、逾時與協程取消。
+  - **驗證與加密儲存**：支援無驗證、Bearer Token、自訂靜態標頭（憑證以 Android Keystore `SecureKeyVault` 加密儲存，絕不寫入明文 DataStore）及 OAuth 2.1 PKCE（`S256` + 動態註冊 `/register` + `miria://oauth/mcp` 回呼）。
+  - **設定 → MCP 伺服器**：新增／刪除伺服器、貼上 `mcpServers` JSON 快速匯入、一鍵連線測試與工具探索、逐工具啟用開關、以及逐伺服器確認策略（預設「非唯讀／破壞性工具詢問」，或「每次呼叫皆詢問」）。
+  - **安全代理整合**：已啟用的 MCP 工具會以命名空間（`mcp__<server>__<tool>`）併入對話工具列表；回傳內容以 `<untrusted_mcp_data>` 包裹防範 Prompt Injection；非唯讀／破壞性呼叫跳出對話內確認卡片；對話內顯示可展開輸入／輸出的工具呼叫晶片並寫入共用活動紀錄。
 - **跨 App 操作與 Intent 整合（v0.7.0）**：
   - **選用 `AccessibilityService`（`MiriaAccessibilityService`）與顯著揭露頁面**：於「設定 → 權限管理」與「設定 → 操作 App」提供完整顯著揭露與使用者同意流程，確認後方引導至系統無障礙設定。
   - **嚴格白名單與不可存取保護**：逐 App 白名單預設全不勾選；銀行、電子錢包、驗證器與密碼管理器永遠封鎖；絕不讀取或輸入密碼欄位（`isPassword`），也絕不擷取 `FLAG_SECURE` 保護視窗。

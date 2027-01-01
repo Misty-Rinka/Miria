@@ -566,4 +566,39 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="app_control_risk_call">Place call</string>
     <string name="perm_app_control_name">App Control (Accessibility)</string>
     <string name="perm_app_control_desc">Optional. Lets Miria operate allowlisted apps when asked. Never accesses banking, passwords, or FLAG_SECURE windows.</string>
+
+    <!-- v0.8.0 MCP Client -->
+    <string name="settings_mcp_servers">MCP Servers</string>
+    <string name="mcp_settings_title">MCP Servers</string>
+    <string name="mcp_add_server">Add server</string>
+    <string name="mcp_add_server_heading">Add MCP Server</string>
+    <string name="mcp_field_name">Server name</string>
+    <string name="mcp_field_url">Server URL (Streamable HTTP / SSE)</string>
+    <string name="mcp_auth_label">Authentication (stored encrypted in Android Keystore)</string>
+    <string name="mcp_auth_none">None</string>
+    <string name="mcp_auth_bearer">Bearer</string>
+    <string name="mcp_auth_header">Header</string>
+    <string name="mcp_auth_oauth">OAuth 2.1</string>
+    <string name="mcp_field_header_name">Header name</string>
+    <string name="mcp_field_token">Token / Secret</string>
+    <string name="mcp_save_server">Save server</string>
+    <string name="mcp_import_json_title">Or paste mcpServers JSON</string>
+    <string name="mcp_import_json_btn">Import JSON</string>
+    <string name="mcp_empty_title">No MCP servers configured</string>
+    <string name="mcp_empty_desc">Connect remote Model Context Protocol servers to extend Miria with external tools and resources.</string>
+    <string name="mcp_policy_write_only">Ask for write-like</string>
+    <string name="mcp_policy_always">Always ask</string>
+    <string name="mcp_test_connection">Test &amp; discover</string>
+    <string name="mcp_oauth_connect">OAuth sign in</string>
+    <string name="mcp_tools_count">Tools</string>
+    <string name="mcp_delete">Delete</string>
+    <string name="mcp_badge_readonly">Read-only</string>
+    <string name="mcp_badge_write">Write</string>
+    <string name="mcp_badge_destructive">Destructive</string>
+    <string name="mcp_chip_expand">Details</string>
+    <string name="mcp_chip_collapse">Hide</string>
+    <string name="mcp_chip_input">Input</string>
+    <string name="mcp_chip_output">Output</string>
+    <string name="mcp_confirm_title">Confirm MCP tool call</string>
+    <string name="mcp_confirm_note">Miria paused before calling this external MCP tool. Review parameters and allow or cancel.</string>
 </resources>
