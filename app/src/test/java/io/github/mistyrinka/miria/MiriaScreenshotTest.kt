@@ -1282,4 +1282,92 @@ class MiriaScreenshotTest {
         }
     }
 
+
+    @Test
+    fun screen56_proactive_settings_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleLogs = listOf(
+                io.github.mistyrinka.miria.core.model.ProactiveLogEntry(
+                    id = "l1",
+                    type = io.github.mistyrinka.miria.core.model.ProactiveType.MORNING_BRIEF,
+                    dedupeKey = "brief:2027-01-02",
+                    preview = "早安。台北今天多雲 17°–23°，空氣品質良好。昨晚提到的專案簡報，今天需要幫你順一次重點嗎？",
+                    scheduledAtMs = 1798848000000L,
+                    sentAtMs = 1798848000000L,
+                    status = io.github.mistyrinka.miria.core.model.ProactiveStatus.OPENED
+                ),
+                io.github.mistyrinka.miria.core.model.ProactiveLogEntry(
+                    id = "l2",
+                    type = io.github.mistyrinka.miria.core.model.ProactiveType.WEATHER,
+                    dedupeKey = "weather:2027-01-02:RAIN",
+                    preview = "台北午後降雨機率偏高，出門記得帶把傘。",
+                    scheduledAtMs = 1798862400000L,
+                    sentAtMs = 1798862400000L,
+                    status = io.github.mistyrinka.miria.core.model.ProactiveStatus.SENT
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.ProactiveSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.ProactiveSettings(throttledTypes = setOf(io.github.mistyrinka.miria.core.model.ProactiveType.QOTD)),
+                        logs = sampleLogs,
+                        notificationsGranted = true,
+                        onSettingsChange = {},
+                        onGrantNotificationPermission = {},
+                        onRestoreTypeFrequency = {},
+                        onSendTestPush = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen57_proactive_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleLogs = listOf(
+                io.github.mistyrinka.miria.core.model.ProactiveLogEntry(
+                    id = "l1",
+                    type = io.github.mistyrinka.miria.core.model.ProactiveType.MORNING_BRIEF,
+                    dedupeKey = "brief:2027-01-02",
+                    preview = "早安。台北今天多雲 17°–23°，空氣品質良好。昨晚提到的專案簡報，今天需要幫你順一次重點嗎？",
+                    scheduledAtMs = 1798848000000L,
+                    sentAtMs = 1798848000000L,
+                    status = io.github.mistyrinka.miria.core.model.ProactiveStatus.OPENED
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.ProactiveSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.ProactiveSettings(throttledTypes = setOf(io.github.mistyrinka.miria.core.model.ProactiveType.MORNING_BRIEF)),
+                        logs = sampleLogs,
+                        notificationsGranted = true,
+                        onSettingsChange = {},
+                        onGrantNotificationPermission = {},
+                        onRestoreTypeFrequency = {},
+                        onSendTestPush = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen58_proactive_notification_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.ProactiveNotificationPreviewCard(
+                        message = "早安。台北今天多雲 17°–23°，紫外線中等、空氣良好。今天有安排牙醫回診，出門前別忘了帶健保卡。",
+                        timestamp = "08:00"
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

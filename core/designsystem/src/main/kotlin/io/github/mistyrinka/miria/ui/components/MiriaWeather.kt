@@ -1,10 +1,10 @@
 package io.github.mistyrinka.miria.ui.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +38,8 @@ fun weatherText(weather: WeatherForecast): String {
     val advice = when {
         WeatherAlert.STORM in alerts || WeatherAlert.RAIN in alerts -> stringResource(R.string.weather_umbrella)
         WeatherAlert.TEMPERATURE_DROP in alerts || WeatherAlert.SNOW in alerts -> stringResource(R.string.weather_warm)
+        WeatherAlert.POOR_AIR in alerts -> "AQI " + (weather.airQuality?.usAqi ?: "")
+        WeatherAlert.HIGH_UV in alerts -> "UV " + ((weather.airQuality?.maxUvToday ?: weather.airQuality?.uvIndex)?.roundToInt() ?: "")
         else -> null
     }
     return weather.temperature.roundToInt().toString() + "°C " + condition +

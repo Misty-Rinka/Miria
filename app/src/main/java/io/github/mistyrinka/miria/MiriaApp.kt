@@ -104,7 +104,9 @@ fun MiriaApp(
     onMoveTaskToBack: () -> Unit = {},
     onDarkThemeChanged: (Boolean) -> Unit = {},
     oauthCallbackUri: android.net.Uri? = null,
-    onOAuthCallbackConsumed: () -> Unit = {}
+    onOAuthCallbackConsumed: () -> Unit = {},
+    chatDeepLinkUri: android.net.Uri? = null,
+    onChatDeepLinkConsumed: () -> Unit = {}
 ) {
     val baseContext = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -124,6 +126,20 @@ fun MiriaApp(
     var customSystemPrompt by remember { mutableStateOf("") }
     var advancedReturnScreen by remember { mutableStateOf(MiriaScreen.Chat) }
     var fromSettingsHub by remember { mutableStateOf(false) }
+    val proactivePrefs = remember(baseContext) { io.github.mistyrinka.miria.data.ProactivePreferences(baseContext) }
+    val proactiveLogRepo = remember(db) { io.github.mistyrinka.miria.data.ProactiveLogRepository(db.proactiveLogDao()) }
+    var proactiveSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.ProactiveSettings()) }
+    var proactiveLogs by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.ProactiveLogEntry>>(emptyList()) }
+    var scrollToMessageId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(proactivePrefs) {
+        proactivePrefs.settingsFlow.collect { savedProactive ->
+            proactiveSettings = savedProactive
+            io.github.mistyrinka.miria.proactive.ProactiveScheduler.sync(baseContext, savedProactive)
+        }
+    }
+    LaunchedEffect(proactiveLogRepo) {
+        proactiveLogRepo.observeRecent(40).collect { proactiveLogs = it }
+    }
     val weatherPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.WeatherPreferences(baseContext) }
     val weatherClient = remember { io.github.mistyrinka.miria.data.OpenMeteoClient() }
     var weatherSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.WeatherSettings()) }
@@ -212,8 +228,36 @@ fun MiriaApp(
         usageRepo.observeAll().collect { usageRecords = it }
     }
     var state by remember { mutableStateOf(initialState) }
+    var mainConversationId by remember { mutableStateOf<String?>(null) }
     var initializedOnboardingCheck by remember { mutableStateOf(false) }
 
+    LaunchedEffect(state.screen, state.conversationId, mainConversationId) {
+        io.github.mistyrinka.miria.proactive.MiriaForegroundTracker.setOnMainChat(
+            state.screen == MiriaScreen.Chat &&
+                (mainConversationId == null || state.conversationId == mainConversationId)
+        )
+    }
+    LaunchedEffect(chatDeepLinkUri) {
+        val uri = chatDeepLinkUri ?: return@LaunchedEffect
+        val targetMsgId = uri.getQueryParameter("messageId")
+        val logId = uri.getQueryParameter("logId")
+        onChatDeepLinkConsumed()
+        val loaded = conversationSession.openMain()
+        mainConversationId = loaded.id
+        state = state.copy(
+            screen = MiriaScreen.Chat,
+            isDrawerOpen = false,
+            conversationId = loaded.id,
+            messages = loaded.messages.map {
+                ChatMessage(id = it.id, isUser = it.role == MessageRole.USER, text = it.text)
+            }
+        )
+        if (!targetMsgId.isNullOrBlank()) scrollToMessageId = targetMsgId
+        if (!logId.isNullOrBlank()) {
+            proactiveLogRepo.updateStatus(logId, io.github.mistyrinka.miria.core.model.ProactiveStatus.OPENED)
+            proactivePrefs.recordEngaged(null)
+        }
+    }
     LaunchedEffect(oauthCallbackUri) {
         val uri = oauthCallbackUri ?: return@LaunchedEffect
         val code = uri.getQueryParameter("code")
@@ -283,7 +327,6 @@ fun MiriaApp(
     var conversationReady by remember { mutableStateOf(false) }
     var conversationTransition by remember { mutableStateOf(false) }
     var skipDemoModeTransitionReload by remember { mutableStateOf(false) }
-    var mainConversationId by remember { mutableStateOf<String?>(null) }
     var history by remember { mutableStateOf<List<ConversationHistoryItem>>(emptyList()) }
 
     LaunchedEffect(conversationRepo) {
@@ -713,7 +756,7 @@ fun MiriaApp(
                     state.copy(screen = advancedReturnScreen, showExitHintPill = false)
                 state.screen == MiriaScreen.Permissions ->
                     state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
-                state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy) && fromSettingsHub ->
+                state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.ProactiveSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy) && fromSettingsHub ->
                     state.copy(screen = MiriaScreen.Settings, showExitHintPill = false)
                 state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat, showExitHintPill = false)
                 else -> state
@@ -904,8 +947,10 @@ fun MiriaApp(
                                     state = state,
                                     glanceReady = conversationReady,
                                     onDeleteMessage = { deleteChatMessage(it) },
+                                    scrollToMessageId = scrollToMessageId,
+                                    onScrollToMessageHandled = { scrollToMessageId = null },
                                     onInputChange = { state = state.copy(inputText = it) },
-                                    onSend = { handleSendPrompt(state.inputText) },
+                                    onSend = { scope.launch { proactivePrefs.recordEngaged(null) }; handleSendPrompt(state.inputText) },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                     onAvatarClick = { state = state.copy(screen = MiriaScreen.Focused) },
                                     onStatusClick = { fromSettingsHub = false; state = state.copy(screen = MiriaScreen.SummarySettings) },
@@ -1096,7 +1141,7 @@ fun MiriaApp(
                                             weatherClient.searchCities(query, tag.substringBefore('-'))
                                         },
                                         onCitySelected = { city -> scope.launch { weatherPrefs.setCity(city) } },
-                                        onAlertsChanged = { enabled -> scope.launch { weatherPrefs.setAlertsEnabled(enabled) } },
+                                        onAlertsChanged = { enabled -> scope.launch { weatherPrefs.setAlertsEnabled(enabled); proactivePrefs.update { it.copy(weatherEnabled = enabled) } } },
                                         onCurrentLocationSelected = { city ->
                                             permissionStatus = MiriaPermissions.read(baseContext)
                                             scope.launch { weatherPrefs.setCurrentLocation(city) }
@@ -1213,6 +1258,32 @@ fun MiriaApp(
                             )
                         }
 
+                        MiriaScreen.ProactiveSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.ProactiveSettingsScreen(
+                                settings = proactiveSettings,
+                                logs = proactiveLogs,
+                                notificationsGranted = permissionStatus.notifications != io.github.mistyrinka.miria.ui.screens.PermissionGrantState.NOT_GRANTED,
+                                onSettingsChange = { updated ->
+                                    proactiveSettings = updated
+                                    scope.launch { proactivePrefs.save(updated) }
+                                },
+                                onGrantNotificationPermission = {
+                                    if (android.os.Build.VERSION.SDK_INT >= 33) {
+                                        permissionLauncher.launch(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS))
+                                    }
+                                },
+                                onRestoreTypeFrequency = { type ->
+                                    scope.launch { proactivePrefs.restoreTypeFrequency(type) }
+                                },
+                                onSendTestPush = {
+                                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                        io.github.mistyrinka.miria.proactive.ProactiveEngine.sendTestPush(baseContext)
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
+                            )
+                        }
+
                         MiriaScreen.Settings -> {
                             io.github.mistyrinka.miria.ui.screens.SettingsScreen(
                                 onSelect = { selectedScreen ->
@@ -1322,6 +1393,7 @@ fun MiriaApp(
                                         if (!demo && state.activeProvider == null && entry != null) {
                                             scope.launch { saveQuestionPreference(memoryStore, entry) }
                                         }
+                                        scope.launch { proactivePrefs.markQotdAnswered(java.time.LocalDate.now().toEpochDay()) }
                                         handleSendPrompt(text, entry)
                                     }
                                 )

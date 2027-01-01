@@ -35,6 +35,7 @@ fun SettingsScreen(
     val groups = listOf(
         listOf(
             Triple(MiriaScreen.ModelsSettings, R.string.drawer_models, Icons.Outlined.AutoAwesome),
+            Triple(MiriaScreen.ProactiveSettings, R.string.settings_proactive, Icons.Outlined.NotificationsActive),
             Triple(MiriaScreen.SummarySettings, R.string.settings_summary_weather, Icons.Outlined.WbSunny)
         ),
         listOf(

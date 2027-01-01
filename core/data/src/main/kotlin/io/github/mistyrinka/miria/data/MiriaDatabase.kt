@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Fts4
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -14,7 +15,11 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import io.github.mistyrinka.miria.core.model.ProactiveLogEntry
+import io.github.mistyrinka.miria.core.model.ProactiveStatus
+import io.github.mistyrinka.miria.core.model.ProactiveType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Entity(tableName = "conversations")
 data class ConversationEntity(
@@ -49,6 +54,27 @@ data class MemoryEntity(
 @Entity(tableName = "memories_fts")
 data class MemoryFtsEntity(
     val content: String
+)
+
+@Entity(
+    tableName = "proactive_log",
+    indices = [
+        Index(value = ["dedupeKey"]),
+        Index(value = ["sentAtMs"])
+    ]
+)
+data class ProactiveLogEntity(
+    @PrimaryKey val id: String,
+    val type: String,
+    val dedupeKey: String,
+    val preview: String,
+    val scheduledAtMs: Long,
+    val sentAtMs: Long,
+    val messageId: String?,
+    val conversationId: String?,
+    val generatedByLlm: Boolean,
+    val status: String,
+    val skipReason: String?
 )
 
 @Dao
@@ -155,11 +181,97 @@ interface UsageDao {
     @Query("SELECT * FROM usage_records ORDER BY timestampMs DESC")
     fun observeAll(): Flow<List<UsageRecordEntity>>
 
+    @Query("SELECT COALESCE(SUM(totalTokens), 0) FROM usage_records WHERE timestampMs >= :sinceMs AND providerName LIKE '%Proactive%'")
+    suspend fun proactiveTokensSince(sinceMs: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: UsageRecordEntity)
 
     @Query("DELETE FROM usage_records")
     suspend fun clearAll()
+}
+
+@Dao
+interface ProactiveLogDao {
+    @Query("SELECT * FROM proactive_log ORDER BY sentAtMs DESC, scheduledAtMs DESC LIMIT :limit")
+    fun observeRecent(limit: Int = 50): Flow<List<ProactiveLogEntity>>
+
+    @Query("SELECT * FROM proactive_log WHERE sentAtMs >= :sinceMs ORDER BY sentAtMs DESC")
+    suspend fun listSince(sinceMs: Long): List<ProactiveLogEntity>
+
+    @Query("SELECT * FROM proactive_log WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): ProactiveLogEntity?
+
+    @Query("SELECT * FROM proactive_log WHERE status IN ('SENT','OPENED','REPLIED','DISMISSED','SNOOZED','THROTTLED') ORDER BY sentAtMs DESC LIMIT :limit")
+    suspend fun recentSent(limit: Int = 6): List<ProactiveLogEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: ProactiveLogEntity)
+
+    @Query("UPDATE proactive_log SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: String, status: String)
+
+    @Query("UPDATE proactive_log SET status = :status WHERE messageId = :messageId")
+    suspend fun updateStatusByMessageId(messageId: String, status: String)
+
+    @Query("DELETE FROM proactive_log")
+    suspend fun clearAll()
+}
+
+class ProactiveLogRepository(private val dao: ProactiveLogDao) {
+    fun observeRecent(limit: Int = 40): Flow<List<ProactiveLogEntry>> =
+        dao.observeRecent(limit).map { list -> list.map { it.toModel() } }
+
+    suspend fun listSince(sinceMs: Long): List<ProactiveLogEntry> =
+        dao.listSince(sinceMs).map { it.toModel() }
+
+    suspend fun getById(id: String): ProactiveLogEntry? =
+        dao.getById(id)?.toModel()
+
+    suspend fun recentSentPreviews(limit: Int = 6): List<String> =
+        dao.recentSent(limit).map { it.preview }.filter { it.isNotBlank() }
+
+    suspend fun insert(entry: ProactiveLogEntry) {
+        dao.insert(entry.toEntity())
+    }
+
+    suspend fun updateStatus(id: String, status: ProactiveStatus) {
+        dao.updateStatus(id, status.name)
+    }
+
+    suspend fun updateStatusByMessageId(messageId: String, status: ProactiveStatus) {
+        dao.updateStatusByMessageId(messageId, status.name)
+    }
+
+    suspend fun clearAll() = dao.clearAll()
+
+    private fun ProactiveLogEntity.toModel(): ProactiveLogEntry = ProactiveLogEntry(
+        id = id,
+        type = runCatching { ProactiveType.valueOf(type) }.getOrDefault(ProactiveType.MORNING_BRIEF),
+        dedupeKey = dedupeKey,
+        preview = preview,
+        scheduledAtMs = scheduledAtMs,
+        sentAtMs = sentAtMs,
+        messageId = messageId,
+        conversationId = conversationId,
+        generatedByLlm = generatedByLlm,
+        status = runCatching { ProactiveStatus.valueOf(status) }.getOrDefault(ProactiveStatus.SENT),
+        skipReason = skipReason
+    )
+
+    private fun ProactiveLogEntry.toEntity(): ProactiveLogEntity = ProactiveLogEntity(
+        id = id,
+        type = type.name,
+        dedupeKey = dedupeKey,
+        preview = preview,
+        scheduledAtMs = scheduledAtMs,
+        sentAtMs = sentAtMs,
+        messageId = messageId,
+        conversationId = conversationId,
+        generatedByLlm = generatedByLlm,
+        status = status.name,
+        skipReason = skipReason
+    )
 }
 
 @Database(
@@ -168,15 +280,17 @@ interface UsageDao {
         MessageEntity::class,
         MemoryEntity::class,
         MemoryFtsEntity::class,
-        UsageRecordEntity::class
+        UsageRecordEntity::class,
+        ProactiveLogEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
     abstract fun memoryDao(): MemoryDao
     abstract fun usageDao(): UsageDao
+    abstract fun proactiveLogDao(): ProactiveLogDao
 
     companion object {
         @Volatile
@@ -203,13 +317,38 @@ abstract class MiriaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `proactive_log` (
+                        `id` TEXT NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `dedupeKey` TEXT NOT NULL,
+                        `preview` TEXT NOT NULL,
+                        `scheduledAtMs` INTEGER NOT NULL,
+                        `sentAtMs` INTEGER NOT NULL,
+                        `messageId` TEXT,
+                        `conversationId` TEXT,
+                        `generatedByLlm` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `skipReason` TEXT,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_proactive_log_dedupeKey` ON `proactive_log` (`dedupeKey`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_proactive_log_sentAtMs` ON `proactive_log` (`sentAtMs`)")
+            }
+        }
+
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
             }
     }
 }

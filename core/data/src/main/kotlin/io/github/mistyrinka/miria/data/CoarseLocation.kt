@@ -46,8 +46,11 @@ object CoarseLocation {
         var known: Location? = null
         try {
             val available = manager.allProviders
-            val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.FUSED_PROVIDER)
-                .filter { it in available }
+            val providers = buildList {
+                add(LocationManager.NETWORK_PROVIDER)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+                add(LocationManager.PASSIVE_PROVIDER)
+            }.filter { it in available }
             known = providers.mapNotNull { provider ->
                 try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
             }.maxByOrNull { it.elapsedRealtimeNanos }
@@ -55,6 +58,7 @@ object CoarseLocation {
             if (cached != null && SystemClock.elapsedRealtimeNanos() - cached.elapsedRealtimeNanos < TimeUnit.MINUTES.toNanos(10)) {
                 return cached
             }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return known
             for (provider in providers) {
                 if (!manager.isProviderEnabled(provider)) continue
                 val signal = CancellationSignal()

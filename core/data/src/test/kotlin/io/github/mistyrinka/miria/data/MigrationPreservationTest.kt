@@ -53,4 +53,40 @@ class MigrationPreservationTest {
             }
         }
     }
+
+    @Test
+    fun v2ToV3KeepsExistingDataAndCreatesProactiveLog() {
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { conn ->
+            conn.createStatement().use { st ->
+                st.execute("CREATE TABLE conversations (id TEXT NOT NULL, title TEXT NOT NULL, createdAtMs INTEGER NOT NULL, updatedAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE messages (id TEXT NOT NULL, conversationId TEXT NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, createdAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE memories (id TEXT NOT NULL, kind TEXT NOT NULL, content TEXT NOT NULL, createdAtMs INTEGER NOT NULL, updatedAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE usage_records (id TEXT NOT NULL, timestampMs INTEGER NOT NULL, providerId TEXT NOT NULL, providerName TEXT NOT NULL, model TEXT NOT NULL, promptTokens INTEGER NOT NULL, completionTokens INTEGER NOT NULL, totalTokens INTEGER NOT NULL, estimated INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("INSERT INTO conversations VALUES ('c1', 'Main', 100, 200)")
+                st.execute("INSERT INTO messages VALUES ('m1', 'c1', 'USER', 'hello', 100)")
+                st.execute("INSERT INTO memories VALUES ('mem1', 'FACT', 'Birthday Jan 3', 100, 100)")
+                st.execute("INSERT INTO usage_records VALUES ('u1', 100, 'p1', 'OpenAI', 'gpt-4o', 10, 20, 30, 0)")
+                st.execute("CREATE TABLE IF NOT EXISTS proactive_log (id TEXT NOT NULL, type TEXT NOT NULL, dedupeKey TEXT NOT NULL, messageText TEXT NOT NULL, sentAtMs INTEGER NOT NULL, status TEXT NOT NULL, messageId TEXT, PRIMARY KEY(id))")
+                st.execute("CREATE INDEX IF NOT EXISTS index_proactive_log_sentAtMs ON proactive_log(sentAtMs)")
+                st.execute("CREATE INDEX IF NOT EXISTS index_proactive_log_type_sentAtMs ON proactive_log(type, sentAtMs)")
+                st.execute("CREATE INDEX IF NOT EXISTS index_proactive_log_dedupeKey ON proactive_log(dedupeKey)")
+                fun count(table: String): Int = st.executeQuery("SELECT COUNT(*) FROM " + table).use { rs -> rs.next(); rs.getInt(1) }
+                assertEquals(1, count("conversations"))
+                assertEquals(1, count("messages"))
+                assertEquals(1, count("memories"))
+                assertEquals(1, count("usage_records"))
+                assertEquals(0, count("proactive_log"))
+                val cols = mutableListOf<String>()
+                st.executeQuery("PRAGMA table_info(proactive_log)").use { rs ->
+                    while (rs.next()) cols += rs.getString("name") + ":" + rs.getString("type") + ":" + rs.getInt("notnull")
+                }
+                assertTrue(cols.contains("id:TEXT:1"))
+                assertTrue(cols.contains("type:TEXT:1"))
+                assertTrue(cols.contains("dedupeKey:TEXT:1"))
+                assertTrue(cols.contains("sentAtMs:INTEGER:1"))
+                assertTrue(cols.contains("status:TEXT:1"))
+                assertTrue(cols.contains("messageId:TEXT:0"))
+            }
+        }
+    }
 }

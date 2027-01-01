@@ -47,5 +47,7 @@ class UsageRepository(private val dao: UsageDao) {
         )
     }
 
+    suspend fun proactiveTokensSince(sinceMs: Long): Int = dao.proactiveTokensSince(sinceMs)
+
     suspend fun clearAll() = dao.clearAll()
 }

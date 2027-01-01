@@ -24,7 +24,8 @@ class OpenMeteoClient(
         .readTimeout(15, TimeUnit.SECONDS)
         .build(),
     private val forecastUrl: String = "https://api.open-meteo.com/v1/forecast",
-    private val geocodingUrl: String = "https://geocoding-api.open-meteo.com/v1/search"
+    private val geocodingUrl: String = "https://geocoding-api.open-meteo.com/v1/search",
+    private val airQualityUrl: String = "https://air-quality-api.open-meteo.com/v1/air-quality"
 ) {
     suspend fun searchCities(query: String, language: String = "en"): List<WeatherCity> = withContext(Dispatchers.IO) {
         if (query.isBlank()) return@withContext emptyList()
@@ -46,7 +47,21 @@ class OpenMeteoClient(
             .addQueryParameter("forecast_days", "2")
             .addQueryParameter("timezone", "auto")
             .build()
-        parseForecast(get(url.toString()))
+        val base = parseForecast(get(url.toString()))
+        val airQuality = runCatching { fetchAirQuality(city) }.getOrNull()
+        base.copy(airQuality = airQuality)
+    }
+
+    suspend fun fetchAirQuality(city: WeatherCity): AirQualityData = withContext(Dispatchers.IO) {
+        val url = airQualityUrl.toHttpUrl().newBuilder()
+            .addQueryParameter("latitude", city.latitude.toString())
+            .addQueryParameter("longitude", city.longitude.toString())
+            .addQueryParameter("current", "us_aqi,pm2_5,uv_index")
+            .addQueryParameter("hourly", "uv_index,us_aqi")
+            .addQueryParameter("forecast_days", "1")
+            .addQueryParameter("timezone", "auto")
+            .build()
+        parseAirQuality(get(url.toString()))
     }
 
     private fun get(url: String): String {
@@ -106,6 +121,24 @@ class OpenMeteoClient(
                         precipitation = rain.getOrNull(i).primitive()?.doubleOrNull
                     )
                 }
+            )
+        }
+
+        fun parseAirQuality(body: String): AirQualityData {
+            val root = Json.parseToJsonElement(body).jsonObject
+            val current = root["current"] as? JsonObject
+            val hourly = root["hourly"] as? JsonObject
+            val usAqi = current?.get("us_aqi").primitive()?.doubleOrNull?.toInt()
+            val pm25 = current?.get("pm2_5").primitive()?.doubleOrNull
+            val uvIndex = current?.get("uv_index").primitive()?.doubleOrNull
+            val maxUv = array(hourly, "uv_index")
+                .mapNotNull { it.primitive()?.doubleOrNull }
+                .maxOrNull()
+            return AirQualityData(
+                usAqi = usAqi,
+                pm25 = pm25,
+                uvIndex = uvIndex,
+                maxUvToday = maxUv ?: uvIndex
             )
         }
     }

@@ -11,10 +11,10 @@ android {
 
     defaultConfig {
         applicationId = "io.github.mistyrinka.miria"
-        minSdk = 31
+        minSdk = 29
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.2.5"
+        versionCode = 11
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

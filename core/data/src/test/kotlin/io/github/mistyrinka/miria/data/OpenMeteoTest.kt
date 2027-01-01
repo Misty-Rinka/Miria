@@ -111,4 +111,23 @@ class OpenMeteoTest {
         org.junit.Assert.assertNull(located.effectiveCity(false))
         org.junit.Assert.assertEquals(followed, located.copy(useCurrentLocation = false).effectiveCity(false))
     }
+
+    @Test
+    fun parsesAirQualityAndDetectsUvAndPoorAirAlerts() {
+        val aqJson = "{\"current\":{\"us_aqi\":135,\"pm2_5\":48.2,\"uv_index\":8.4},\"hourly\":{\"uv_index\":[0.0,2.1,9.2,7.5]}}"
+        val aq = OpenMeteoClient.parseAirQuality(aqJson)
+        org.junit.Assert.assertNotNull(aq)
+        org.junit.Assert.assertEquals(135, aq!!.usAqi)
+        org.junit.Assert.assertEquals(9.2, aq.maxUvToday!!, 0.01)
+        val forecast = io.github.mistyrinka.miria.core.model.WeatherForecast(
+            time = "2027-01-02T10:00",
+            temperature = 28.0,
+            weatherCode = 0,
+            hourly = listOf(io.github.mistyrinka.miria.core.model.WeatherHour("2027-01-02T11:00", 29.0, 0, 10, 0.0)),
+            airQuality = aq
+        )
+        val alerts = WeatherAlerts.evaluate(forecast)
+        org.junit.Assert.assertTrue(alerts.contains(io.github.mistyrinka.miria.core.model.WeatherAlert.HIGH_UV))
+        org.junit.Assert.assertTrue(alerts.contains(io.github.mistyrinka.miria.core.model.WeatherAlert.POOR_AIR))
+    }
 }

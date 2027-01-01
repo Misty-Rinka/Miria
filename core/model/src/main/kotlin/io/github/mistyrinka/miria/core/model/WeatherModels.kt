@@ -20,15 +20,23 @@ data class WeatherHour(
     val precipitation: Double?
 )
 
+data class AirQualityData(
+    val usAqi: Int? = null,
+    val pm25: Double? = null,
+    val uvIndex: Double? = null,
+    val maxUvToday: Double? = null
+)
+
 data class WeatherForecast(
     val time: String,
     val temperature: Double,
     val weatherCode: Int,
-    val hourly: List<WeatherHour>
+    val hourly: List<WeatherHour>,
+    val airQuality: AirQualityData? = null
 )
 
 enum class WeatherAlert {
-    STORM, RAIN, SNOW, TEMPERATURE_DROP
+    STORM, RAIN, SNOW, TEMPERATURE_DROP, HIGH_UV, POOR_AIR
 }
 
 data class WeatherSettings(
@@ -68,6 +76,14 @@ object WeatherAlerts {
         val coldest = upcoming.mapNotNull { it.temperature }.minOrNull()
         if (coldest != null && forecast.temperature - coldest >= 6.0) {
             alerts += WeatherAlert.TEMPERATURE_DROP
+        }
+        val uv = listOfNotNull(forecast.airQuality?.uvIndex, forecast.airQuality?.maxUvToday).maxOrNull()
+        if (uv != null && uv >= 8.0) {
+            alerts += WeatherAlert.HIGH_UV
+        }
+        val aqi = forecast.airQuality?.usAqi
+        if (aqi != null && aqi >= 101) {
+            alerts += WeatherAlert.POOR_AIR
         }
         return alerts
     }

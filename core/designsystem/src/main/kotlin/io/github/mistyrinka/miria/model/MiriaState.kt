@@ -27,7 +27,8 @@ enum class MiriaScreen {
     History,
     Language,
     Advanced,
-    Settings
+    Settings,
+    ProactiveSettings
 }
 
 enum class BrowserMode {

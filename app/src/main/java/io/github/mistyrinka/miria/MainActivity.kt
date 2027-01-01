@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat
 import io.github.mistyrinka.miria.data.MiriaAppPreferences
 import io.github.mistyrinka.miria.data.StartupThemePreferences
 import io.github.mistyrinka.miria.data.ThemeMode
+import io.github.mistyrinka.miria.proactive.MiriaForegroundTracker
 import kotlinx.coroutines.runBlocking
 
 internal fun actualSystemIsDark(): Boolean =
@@ -31,6 +32,7 @@ private fun startupColor(dark: Boolean): Int =
 
 class MainActivity : AppCompatActivity() {
     private var oauthCallback by mutableStateOf<Uri?>(null)
+    private var chatDeepLink by mutableStateOf<Uri?>(null)
     private var darkTheme by mutableStateOf(false)
     private var splashMode: ThemeMode? = null
 
@@ -39,7 +41,6 @@ class MainActivity : AppCompatActivity() {
         val initialThemeMode = if (startup.hasValue()) {
             startup.read()
         } else {
-            // One-time migration for users upgrading with a theme saved only in DataStore.
             runBlocking { MiriaAppPreferences(applicationContext).currentSettings().themeMode }
                 .also { startup.write(it, synchronous = true) }
         }
@@ -58,13 +59,14 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.setBackgroundDrawable(ColorDrawable(startupColor(darkTheme)))
         applySplashTheme(initialThemeMode)
-        // The first Compose frame already contains the matching splash overlay.
-        splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
-        oauthCallback = intent?.data?.takeIf { it.scheme == "miria" }
+        handleIncomingUri(intent?.data)
         setContent {
             MiriaApp(
                 showStartupSplash = true,
@@ -77,6 +79,8 @@ class MainActivity : AppCompatActivity() {
                 onMoveTaskToBack = { moveTaskToBack(true) },
                 oauthCallbackUri = oauthCallback,
                 onOAuthCallbackConsumed = { oauthCallback = null },
+                chatDeepLinkUri = chatDeepLink,
+                onChatDeepLinkConsumed = { chatDeepLink = null },
                 onDarkThemeChanged = { dark ->
                     if (dark != darkTheme) {
                         darkTheme = dark
@@ -88,17 +92,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Android remembers this theme for the system splash screen on the next launch. */
+    override fun onResume() {
+        super.onResume()
+        MiriaForegroundTracker.setForeground(true)
+    }
+
+    override fun onPause() {
+        MiriaForegroundTracker.setForeground(false)
+        super.onPause()
+    }
+
+    private fun handleIncomingUri(uri: Uri?) {
+        if (uri == null || uri.scheme != "miria") return
+        when (uri.host) {
+            "oauth" -> oauthCallback = uri
+            "chat" -> chatDeepLink = uri
+        }
+    }
+
     private fun applySplashTheme(mode: ThemeMode) {
         if (splashMode == mode) return
         splashMode = mode
-        splashScreen.setSplashScreenTheme(
-            when (mode) {
-                ThemeMode.FOLLOW_SYSTEM -> R.style.Theme_Miria
-                ThemeMode.LIGHT -> R.style.Theme_Miria_StartupLight
-                ThemeMode.DARK -> R.style.Theme_Miria_StartupDark
-            }
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setSplashScreenTheme(
+                when (mode) {
+                    ThemeMode.FOLLOW_SYSTEM -> R.style.Theme_Miria
+                    ThemeMode.LIGHT -> R.style.Theme_Miria_StartupLight
+                    ThemeMode.DARK -> R.style.Theme_Miria_StartupDark
+                }
+            )
+        }
     }
 
     private fun applySystemBars(dark: Boolean) {
@@ -113,6 +136,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.data?.takeIf { it.scheme == "miria" }?.let { oauthCallback = it }
+        handleIncomingUri(intent.data)
     }
 }

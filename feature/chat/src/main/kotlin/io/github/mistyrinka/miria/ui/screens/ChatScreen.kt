@@ -112,7 +112,9 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     glanceReady: Boolean = true,
     onDeleteMessage: (ChatMessage) -> Unit = {},
-    simulatedStatusTop: Dp = 0.dp
+    simulatedStatusTop: Dp = 0.dp,
+    scrollToMessageId: String? = null,
+    onScrollToMessageHandled: () -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -174,6 +176,14 @@ fun ChatScreen(
     val idleTopPadding = headerBottom + 8.dp
     val listTopPadding = idleTopPadding * headerVisibility
 
+    LaunchedEffect(scrollToMessageId, chatVisibleMessages.size) {
+        val targetId = scrollToMessageId ?: return@LaunchedEffect
+        val idx = chatVisibleMessages.indexOfFirst { it.id == targetId }
+        if (idx >= 0) {
+            listState.animateScrollToItem(idx)
+            onScrollToMessageHandled()
+        }
+    }
     val lastMsgLen = state.messages.lastOrNull()?.text?.length ?: 0
     var initiallyScrolled by remember(state.conversationId) { mutableStateOf(false) }
     LaunchedEffect(state.conversationId, state.messages.size, lastMsgLen, effectiveBottomInset, hideHeader, chatEndIndex) {
@@ -471,7 +481,7 @@ fun ChatScreen(
                 .height(topScrimHeight)
                 .graphicsLayer { alpha = scrimAlpha }
         ) {
-            if (state.blurMaterialEnabled && !isBrowserExpanded) {
+            if (state.blurMaterialEnabled && !isBrowserExpanded && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                 ChatTopBlur(
                     capture = capture,
                     translateY = listTop - rootTop,
@@ -485,7 +495,7 @@ fun ChatScreen(
                         Brush.verticalGradient(
                             0f to scrimColor,
                             (statusTop / topScrimHeight).coerceIn(0f, 0.9f) to scrimColor,
-                            ((statusTop / topScrimHeight) + (1f - statusTop / topScrimHeight) * 0.45f) to scrimColor.copy(alpha = 0.72f),
+                            ((statusTop / topScrimHeight) + (1f - statusTop / topScrimHeight) * 0.45f) to scrimColor.copy(alpha = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) 0.72f else 0.88f),
                             1f to scrimColor.copy(alpha = 0f)
                         )
                     )

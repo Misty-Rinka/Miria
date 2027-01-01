@@ -91,9 +91,14 @@ internal fun ChatTopBlur(
     }
 }
 
-private fun Modifier.chatBlur(radius: Dp): Modifier = graphicsLayer {
-    val px = radius.toPx()
-    renderEffect = android.graphics.RenderEffect
-        .createBlurEffect(px, px, android.graphics.Shader.TileMode.DECAL)
-        .asComposeRenderEffect()
-}
+private fun Modifier.chatBlur(radius: Dp): Modifier =
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        graphicsLayer {
+            val px = radius.toPx()
+            renderEffect = android.graphics.RenderEffect
+                .createBlurEffect(px, px, android.graphics.Shader.TileMode.DECAL)
+                .asComposeRenderEffect()
+        }
+    } else {
+        this
+    }

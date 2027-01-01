@@ -396,7 +396,8 @@ fun MiriaTheme(
     content: @Composable () -> Unit
 ) {
     val config = LocalConfiguration.current
-    val weightShift = resolveWeightShift(fontWeightSetting, config.fontWeightAdjustment)
+    val sysWeightAdj = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) config.fontWeightAdjustment else 0
+    val weightShift = resolveWeightShift(fontWeightSetting, sysWeightAdj)
     val typography = miriaTypography(MiSansFontFamily, weightShift, darkTheme)
 
     CompositionLocalProvider(
