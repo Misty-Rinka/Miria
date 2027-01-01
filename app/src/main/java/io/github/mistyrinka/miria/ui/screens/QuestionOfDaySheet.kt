@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,7 +131,7 @@ fun QuestionOfDaySheet(
                 )
 
                 Text(
-                    text = "Question of the day",
+                    text = stringResource(R.string.drawer_qotd_label),
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.5.sp,
@@ -182,7 +184,7 @@ fun QuestionOfDaySheet(
             Spacer(modifier = Modifier.height(20.pt))
 
             Text(
-                text = "You’re early for an appointment.\nWhat will you do with 30 minutes?",
+                text = stringResource(R.string.qotd_question),
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 19.sp,
@@ -195,7 +197,7 @@ fun QuestionOfDaySheet(
             Spacer(modifier = Modifier.height(10.pt))
 
             Text(
-                text = "Your answer is sent to the AI along with\nrelated chats.",
+                text = stringResource(R.string.qotd_helper),
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Medium,
                 fontSize = 13.sp,
@@ -208,7 +210,7 @@ fun QuestionOfDaySheet(
 
             QuestionOptionRow(
                 letter = "A",
-                label = "Find a café nearby",
+                label = stringResource(R.string.qotd_option_a),
                 onClick = { onSelectOption("Find a café nearby") }
             )
 
@@ -216,14 +218,14 @@ fun QuestionOfDaySheet(
 
             QuestionOptionRow(
                 letter = "B",
-                label = "Finish one task",
+                label = stringResource(R.string.qotd_option_b),
                 onClick = { onSelectOption("Finish one task") }
             )
 
             Spacer(modifier = Modifier.height(24.pt))
 
             Text(
-                text = "Later",
+                text = stringResource(R.string.later),
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.5.sp,

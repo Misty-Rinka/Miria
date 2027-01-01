@@ -3,7 +3,16 @@ package io.github.mistyrinka.miria
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.data.MiriaLanguagePreferences
+import io.github.mistyrinka.miria.model.SummaryContent
+import io.github.mistyrinka.miria.model.SummaryLayout
+import io.github.mistyrinka.miria.model.SummarySettings
+import io.github.mistyrinka.miria.ui.components.demoGlanceItems
+import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
@@ -47,9 +56,9 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
                     state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
-                    onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                    onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                    onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {}
                 )
             }
         }
@@ -66,9 +75,9 @@ class MiriaScreenshotTest {
                         contextChipLabel = "Jeju Stay",
                         messages = browserCollapsedMessages()
                     ),
-                    onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                    onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                    onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {}
                 )
             }
         }
@@ -84,9 +93,9 @@ class MiriaScreenshotTest {
                         contextChipLabel = "Jeju Stay",
                         messages = browserExpandedMessages()
                     ),
-                    onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                    onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                    onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {}
                 )
             }
         }
@@ -130,9 +139,9 @@ class MiriaScreenshotTest {
                 ) {
                     ChatScreen(
                         state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
-                        onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                        onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                        onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
                     )
                 }
             }
@@ -162,8 +171,11 @@ class MiriaScreenshotTest {
         paparazzi.snapshot {
             MiriaTheme(palette = MiriaPalettes.SummaryLavender) {
                 SummarySettingsScreen(
-                    settings = io.github.mistyrinka.miria.model.SummarySettings(),
-                    onUpdate = {}, onDone = {}
+                    palette = MiriaPalettes.SummaryLavender,
+                    settings = SummarySettings(),
+                    glanceItems = demoGlanceItems(),
+                    onSettingsChange = {},
+                    onDone = {}
                 )
             }
         }
@@ -176,9 +188,9 @@ class MiriaScreenshotTest {
                 Box(modifier = Modifier.fillMaxSize()) {
                     ChatScreen(
                         state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
-                        onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                        onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                        onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
                     )
                     AttachmentSheet(onDismiss = {}, onSelectAttachment = {}, onStartCallDemo = {})
                 }
@@ -197,9 +209,9 @@ class MiriaScreenshotTest {
                 ) {
                     ChatScreen(
                         state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
-                        onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                        onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                        onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
                     )
                 }
             }
@@ -217,9 +229,9 @@ class MiriaScreenshotTest {
                 ) {
                     ChatScreen(
                         state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
-                        onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                        onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                        onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
                     )
                 }
             }
@@ -236,9 +248,9 @@ class MiriaScreenshotTest {
                         messages = defaultIdleMessages(),
                         inputText = "Remind me at 6 PM"
                     ),
-                    onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                    onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                    onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false,
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {},
                     simulatedImeBottom = 290.dp
                 )
             }
@@ -288,11 +300,117 @@ class MiriaScreenshotTest {
                         contextChipLabel = "Jeju Stay",
                         messages = browserWorkingMessages()
                     ),
-                    onInputChange = {}, onPlusClick = {}, onMicOrSendClick = {},
-                    onCharacterClick = {}, onStatusClick = {}, onExpandBrowser = {},
-                    onCollapseBrowser = {}, onDismissContextChip = {}, animateNewMessages = false
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {}
                 )
             }
+        }
+    }
+
+    @Test
+    fun screen16_language_zh_tw() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(
+                softButtons = false,
+                locale = "zh-rTW"
+            )
+        )
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    LanguageSettingsScreen(
+                        selected = MiriaLanguageOption.TRADITIONAL_CHINESE,
+                        onSelect = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally {
+            paparazzi.unsafeUpdateConfig(
+                deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false)
+            )
+        }
+    }
+
+    @Test
+    fun screen17_glance_big_date() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                ChatScreen(
+                    state = MiriaUiState(
+                        summarySettings = SummarySettings(
+                            content = SummaryContent.MY_DAY,
+                            layout = SummaryLayout.BIG_DATE
+                        )
+                    ),
+                    onInputChange = {},
+                    onSend = {},
+                    onAttachClick = {},
+                    onAvatarClick = {},
+                    onStatusClick = {},
+                    onBrowserExpand = {},
+                    onBrowserCollapse = {},
+                    onBrowserClose = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen18_glance_card() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                ChatScreen(
+                    state = MiriaUiState(
+                        summarySettings = SummarySettings(
+                            content = SummaryContent.TASKS,
+                            layout = SummaryLayout.CARD
+                        )
+                    ),
+                    onInputChange = {},
+                    onSend = {},
+                    onAttachClick = {},
+                    onAvatarClick = {},
+                    onStatusClick = {},
+                    onBrowserExpand = {},
+                    onBrowserCollapse = {},
+                    onBrowserClose = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen19_exit_pill() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(
+                softButtons = false,
+                locale = "zh-rTW"
+            )
+        )
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            showExitHintPill = true
+                        ),
+                        onInputChange = {},
+                        onSend = {},
+                        onAttachClick = {},
+                        onAvatarClick = {},
+                        onStatusClick = {},
+                        onBrowserExpand = {},
+                        onBrowserCollapse = {},
+                        onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+            paparazzi.unsafeUpdateConfig(
+                deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false)
+            )
         }
     }
 }

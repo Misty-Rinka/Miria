@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -359,7 +361,7 @@ private fun DrawerMenuContent(
                     Text(
                         text = buildAnnotatedString {
                             withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = miriaWeight(FontWeight.Medium))) {
-                                append("Question of the day ")
+                                append(stringResource(R.string.drawer_qotd_label) + " ")
                             }
                             withStyle(SpanStyle(color = Color(0xFF3E3D46), fontWeight = miriaWeight(FontWeight.Bold))) {
                                 append("+10 C")
@@ -370,7 +372,7 @@ private fun DrawerMenuContent(
                         letterSpacing = (-0.01).em
                     )
                     Text(
-                        text = "30 minutes to spare?",
+                        text = stringResource(R.string.drawer_qotd_title),
                         fontFamily = fontFamily,
                         fontWeight = miriaWeight(FontWeight.Bold),
                         fontSize = 15.5.sp,
@@ -382,12 +384,12 @@ private fun DrawerMenuContent(
 
             Spacer(modifier = Modifier.height(26.pt))
 
-            DrawerRowItem(icon = Icons.Rounded.Person, label = "Character", onClick = onCharacterClick)
-            DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = "Summary", onClick = onSummaryClick)
-            DrawerRowItem(icon = Icons.Outlined.Copyright, label = "Credits", onClick = onCreditsClick)
-            DrawerRowItem(icon = Icons.Rounded.Tune, label = "Display", onClick = onDisplayClick)
-            DrawerRowItem(icon = Icons.Outlined.FrontHand, label = "Privacy", onClick = onPrivacyClick)
-            DrawerRowItem(icon = Icons.Outlined.Language, label = "Language", onClick = onLanguageClick)
+            DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
+            DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = stringResource(R.string.drawer_summary), onClick = onSummaryClick)
+            DrawerRowItem(icon = Icons.Outlined.Copyright, label = stringResource(R.string.drawer_credits), onClick = onCreditsClick)
+            DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_display), onClick = onDisplayClick)
+            DrawerRowItem(icon = Icons.Outlined.FrontHand, label = stringResource(R.string.drawer_privacy), onClick = onPrivacyClick)
+            DrawerRowItem(icon = Icons.Outlined.Language, label = stringResource(R.string.drawer_language), onClick = onLanguageClick)
         }
 
         Row(
@@ -405,7 +407,7 @@ private fun DrawerMenuContent(
             )
             Spacer(modifier = Modifier.width(16.pt))
             Text(
-                text = "Sign out",
+                text = stringResource(R.string.drawer_sign_out),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Medium),
                 fontSize = 16.5.sp,

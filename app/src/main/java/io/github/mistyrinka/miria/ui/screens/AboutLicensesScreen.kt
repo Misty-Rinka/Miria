@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,7 +89,7 @@ fun AboutLicensesScreen(
             Spacer(modifier = Modifier.height(18.pt))
 
             Text(
-                text = "About & Licenses",
+                text = stringResource(R.string.display_about_title),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Bold),
                 fontSize = 27.sp,
@@ -96,7 +98,7 @@ fun AboutLicensesScreen(
             )
             Spacer(modifier = Modifier.height(4.pt))
             Text(
-                text = "Miria v0.1.2 · Open-source personal AI assistant UI",
+                text = stringResource(R.string.about_subtitle),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Medium),
                 fontSize = 14.sp,
@@ -186,7 +188,7 @@ fun AboutLicensesScreen(
                 .tactilePress(onClick = onBack)
         ) {
             Text(
-                text = "Done",
+                text = stringResource(R.string.done),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.SemiBold),
                 fontSize = 17.sp,

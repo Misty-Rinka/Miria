@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Miria</string>
+    <string name="input_placeholder">Miria에게 말해보세요…</string>
+    <string name="call_input_placeholder">Miria에게만 메시지</string>
+    <string name="press_back_again_to_exit">한 번 더 누르면 홈으로 이동합니다</string>
+    <string name="done">완료</string>
+    <string name="cancel">취소</string>
+    <string name="later">나중에</string>
+
+    <string name="drawer_qotd_label">오늘의 질문</string>
+    <string name="drawer_qotd_title">30분 여유가 생겼다면?</string>
+    <string name="drawer_character">캐릭터</string>
+    <string name="drawer_summary">요약</string>
+    <string name="drawer_credits">크레딧</string>
+    <string name="drawer_display">화면</string>
+    <string name="drawer_privacy">개인정보</string>
+    <string name="drawer_language">언어</string>
+    <string name="drawer_sign_out">로그아웃</string>
+
+    <string name="attach_title">대화에 추가</string>
+    <string name="attach_photos">사진</string>
+    <string name="attach_camera">카메라</string>
+    <string name="attach_files">파일</string>
+    <string name="attach_location">위치</string>
+    <string name="attach_browser_demo">AI 브라우저 체험: 제주 바다 숙소 찾기</string>
+    <string name="attach_call">Miria로 전화 걸기</string>
+
+    <string name="qotd_question">약속보다 일찍 도착했어요.
+30분 동안 무엇을 할까요?</string>
+    <string name="qotd_helper">답변은 관련 대화와 함께
+AI에게 전달됩니다.</string>
+    <string name="qotd_option_a">근처 카페 찾기</string>
+    <string name="qotd_option_b">할 일 하나 끝내기</string>
+
+    <string name="summary_subtitle">위에서 바로 미리볼 수 있어요.</string>
+    <string name="summary_content">콘텐츠</string>
+    <string name="summary_content_priorities">우선순위</string>
+    <string name="summary_content_my_day">오늘 일정</string>
+    <string name="summary_content_tasks">Miria 할 일</string>
+    <string name="summary_content_off">끄기</string>
+    <string name="summary_layout">레이아웃</string>
+    <string name="summary_layout_big_date">큰 날짜</string>
+    <string name="summary_layout_big_text">큰 텍스트</string>
+    <string name="summary_layout_date_pill">날짜 필</string>
+    <string name="summary_layout_card">카드</string>
+    <string name="summary_text_color">텍스트 색상</string>
+    <string name="summary_color_auto">자동</string>
+    <string name="summary_color_white">화이트</string>
+    <string name="summary_text_size">텍스트 크기</string>
+    <string name="summary_size_small">작게</string>
+    <string name="summary_size_regular">보통</string>
+
+    <string name="credits_subtitle">매일 체크인과 질문으로 적립됩니다.</string>
+    <string name="credits_balance">보유 크레딧</string>
+    <string name="credits_local_mode">로컬 데모 모드</string>
+    <string name="credits_unlimited">무제한</string>
+
+    <string name="display_subtitle">질감, 글꼴 및 모션 설정.</string>
+    <string name="display_glass">글래스 및 페더 질감</string>
+    <string name="display_standard">표준</string>
+    <string name="display_performance">성능 모드</string>
+    <string name="display_motion">모션</string>
+    <string name="display_fluid">부드럽게</string>
+    <string name="display_reduced">동작 줄이기</string>
+    <string name="display_font_title">글꼴</string>
+    <string name="display_about_title">정보 및 라이선스</string>
+
+    <string name="font_title">글꼴</string>
+    <string name="font_subtitle">MiSans · 전체 굵기 조절 또는 시스템 따르기</string>
+    <string name="font_follow_system">시스템 따르기</string>
+    <string name="font_follow_system_desc">Android 시스템 글꼴 굵기 설정 사용</string>
+    <string name="font_weight_levels">글꼴 굵기 (5단계)</string>
+
+    <string name="privacy_subtitle">기기에 저장되는 데이터를 관리합니다.</string>
+    <string name="privacy_voice">온디바이스 음성 인식</string>
+    <string name="privacy_enabled">켜짐</string>
+    <string name="privacy_off">꺼짐</string>
+    <string name="privacy_memory">장기 기억</string>
+    <string name="privacy_remember">기억하기</string>
+    <string name="privacy_paused">일시중지</string>
+
+    <string name="language_subtitle">화면 및 어시스턴트 언어를 선택하세요.</string>
+    <string name="language_follow_system">시스템 따르기</string>
+
+    <string name="sign_out_title">Miria에서 로그아웃할까요?</string>
+    <string name="sign_out_message">로컬 UI 데모 상태이며 로그아웃 시 대화가 초기화됩니다.</string>
+    <string name="about_subtitle">Miria v0.1.3 · 오픈소스 개인 AI 어시스턴트 UI</string>
+</resources>

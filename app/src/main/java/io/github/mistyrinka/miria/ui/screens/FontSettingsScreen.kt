@@ -28,6 +28,8 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,7 +99,7 @@ fun FontSettingsScreen(
             Spacer(modifier = Modifier.height(18.pt))
 
             Text(
-                text = "字體",
+                text = stringResource(R.string.font_title),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Bold),
                 fontSize = 27.sp,
@@ -106,7 +108,7 @@ fun FontSettingsScreen(
             )
             Spacer(modifier = Modifier.height(4.pt))
             Text(
-                text = "MiSans · 調節全局字重或跟隨系統設定",
+                text = stringResource(R.string.font_subtitle),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Medium),
                 fontSize = 14.sp,
@@ -196,14 +198,14 @@ fun FontSettingsScreen(
                 ) {
                     Column {
                         Text(
-                            text = "跟隨系統",
+                            text = stringResource(R.string.font_follow_system),
                             fontFamily = fontFamily,
                             fontWeight = miriaWeight(FontWeight.SemiBold),
                             fontSize = 16.sp,
                             color = MiriaColors.BodyDark
                         )
                         Text(
-                            text = "Follow System font weight adjustment",
+                            text = stringResource(R.string.font_follow_system_desc),
                             fontFamily = fontFamily,
                             fontWeight = miriaWeight(FontWeight.Normal),
                             fontSize = 12.5.sp,
@@ -224,7 +226,7 @@ fun FontSettingsScreen(
             Spacer(modifier = Modifier.height(20.pt))
 
             Text(
-                text = "字重粗細（5 檔）",
+                text = stringResource(R.string.font_weight_levels),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.Medium),
                 fontSize = 14.sp,
@@ -295,7 +297,7 @@ fun FontSettingsScreen(
                 .tactilePress(onClick = onBack)
         ) {
             Text(
-                text = "Done",
+                text = stringResource(R.string.done),
                 fontFamily = fontFamily,
                 fontWeight = miriaWeight(FontWeight.SemiBold),
                 fontSize = 17.sp,

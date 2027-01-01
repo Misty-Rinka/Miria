@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,7 +88,7 @@ fun CharacterPickerScreen(
             Spacer(modifier = Modifier.height(32.pt))
 
             Text(
-                text = "Character",
+                text = stringResource(R.string.drawer_character),
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 27.sp,
@@ -150,7 +152,7 @@ fun CharacterPickerScreen(
                 .tactilePress(onClick = onDone)
         ) {
             Text(
-                text = "Done",
+                text = stringResource(R.string.done),
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,

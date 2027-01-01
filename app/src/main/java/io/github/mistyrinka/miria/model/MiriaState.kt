@@ -1,6 +1,9 @@
 package io.github.mistyrinka.miria.model
 
 import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
+import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.ui.components.GlanceItem
+import io.github.mistyrinka.miria.ui.components.demoGlanceItems
 import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
 import io.github.mistyrinka.miria.ui.theme.MiriaPalettes
 
@@ -24,6 +27,30 @@ enum class BrowserMode {
     Expanded
 }
 
+enum class SummaryContent {
+    PRIORITIES,
+    MY_DAY,
+    TASKS,
+    OFF
+}
+
+enum class SummaryLayout {
+    BIG_DATE,
+    BIG_TEXT,
+    DATE_PILL,
+    CARD
+}
+
+enum class SummaryTextColor {
+    AUTO,
+    WHITE
+}
+
+enum class SummaryTextSize {
+    SMALL,
+    REGULAR
+}
+
 data class ChatMessage(
     val id: String,
     val isUser: Boolean,
@@ -35,10 +62,10 @@ data class ChatMessage(
 )
 
 data class SummarySettings(
-    val content: String = "Priorities",
-    val layout: String = "Big text",
-    val textColor: String = "Auto",
-    val textSize: String = "Regular"
+    val content: SummaryContent = SummaryContent.PRIORITIES,
+    val layout: SummaryLayout = SummaryLayout.DATE_PILL,
+    val textColor: SummaryTextColor = SummaryTextColor.AUTO,
+    val textSize: SummaryTextSize = SummaryTextSize.REGULAR
 )
 
 data class MiriaUiState(
@@ -49,18 +76,16 @@ data class MiriaUiState(
     val isQuestionSheetOpen: Boolean = false,
     val isAttachmentSheetOpen: Boolean = false,
     val isSignOutDialogOpen: Boolean = false,
+    val showExitHintPill: Boolean = false,
     val palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
     val fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+    val languageOption: MiriaLanguageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
     val summarySettings: SummarySettings = SummarySettings(),
-    val selectedLanguage: String = "English",
+    val glanceItems: List<GlanceItem> = demoGlanceItems(),
     val blurMaterialEnabled: Boolean = true,
     val reducedMotionEnabled: Boolean = false,
     val onDeviceVoiceEnabled: Boolean = true,
     val memoryEnabled: Boolean = true,
-    val statusDate: String = "12.31",
-    val statusDay: String = "Thu",
-    val statusEventPrefix: String = "Boarding",
-    val statusEventBold: String = "2 PM",
     val contextChipLabel: String? = null,
     val messages: List<ChatMessage> = defaultIdleMessages(),
     val inputText: String = "",

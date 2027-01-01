@@ -20,6 +20,8 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,7 +45,7 @@ fun MiriaInputRow(
     onPlusClick: () -> Unit,
     onMicOrSendClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Say something to Miria..."
+    placeholder: String = stringResource(R.string.input_placeholder)
 ) {
     val palette = LocalMiriaPalette.current
 
@@ -209,7 +211,7 @@ fun MiriaCallInputRow(
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "Message Miria only",
+                            text = stringResource(R.string.call_input_placeholder),
                             fontFamily = LocalMiriaFontFamily.current,
                             fontWeight = miriaWeight(FontWeight.Medium),
                             fontSize = 16.sp,

@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,13 +18,14 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,19 +34,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import io.github.mistyrinka.miria.model.MiriaUiState
-import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
-import io.github.mistyrinka.miria.ui.components.featheredBackground
+import io.github.mistyrinka.miria.R
+import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
+import io.github.mistyrinka.miria.data.MiriaLanguageOption
 import io.github.mistyrinka.miria.ui.components.tactilePress
-import io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
-import io.github.mistyrinka.miria.ui.theme.pt
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
 
 @Composable
 private fun SubpageScaffold(
@@ -55,212 +54,239 @@ private fun SubpageScaffold(
     onBack: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    val palette = LocalMiriaPalette.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val fontFamily = LocalMiriaFontFamily.current
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .padding(horizontal = 24.dp)
     ) {
-        Column(
+        Spacer(Modifier.height(statusTop + 16.dp))
+
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = maxOf(statusTop + 12.dp, 54.pt), start = 20.pt, end = 20.pt, bottom = navBottom + 96.pt)
+                .size(38.dp)
+                .tactilePress(onClick = onBack)
+                .clip(CircleShape)
+                .background(Color(0x12000000)),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.pt)
-                    .tactilePress(onClick = onBack)
-                    .featheredBackground(
-                        color = MiriaColors.InputFill,
-                        cornerRadius = 999.dp,
-                        featherRadius = 5.dp,
-                        inset = 1.5.dp
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ChevronLeft,
-                    contentDescription = "Back",
-                    tint = MiriaColors.BodyDark,
-                    modifier = Modifier.size(22.pt)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(22.pt))
-
-            Text(
-                text = title,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 27.sp,
-                letterSpacing = (-0.02).em,
-                color = MiriaColors.BodyDark
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                tint = MiriaColors.BodyDark,
+                modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.height(4.pt))
-            Text(
-                text = subtitle,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.5.sp,
-                color = MiriaColors.SecondaryText
-            )
+        }
 
-            Spacer(modifier = Modifier.height(26.pt))
+        Spacer(Modifier.height(18.dp))
 
+        Text(
+            text = title,
+            fontFamily = fontFamily,
+            fontSize = 24.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            letterSpacing = (-0.5f).sp,
+            color = MiriaColors.BodyDark
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            fontFamily = fontFamily,
+            fontSize = 14.5.sp,
+            fontWeight = miriaWeight(FontWeight.Medium),
+            color = MiriaColors.SecondaryText
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        Box(modifier = Modifier.weight(1f)) {
             content()
         }
 
-        MiriaFeatheredPill(
-            color = palette.accentPill,
-            cornerRadius = 27.pt,
-            featherRadius = 7.dp,
-            inset = 2.dp,
-            contentPadding = PaddingValues(0.dp),
+        Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.pt)
-                .padding(bottom = navBottom + 32.pt)
                 .fillMaxWidth()
-                .height(54.pt)
+                .padding(bottom = navBottom + 20.dp)
                 .tactilePress(onClick = onBack)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MiriaColors.BodyDark)
+                .padding(vertical = 15.dp),
+            contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Done",
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
-                letterSpacing = (-0.015).em,
-                color = MiriaColors.BodyDark
+                text = stringResource(R.string.done),
+                fontFamily = fontFamily,
+                fontSize = 15.5.sp,
+                fontWeight = miriaWeight(FontWeight.SemiBold),
+                color = Color.White
             )
         }
     }
 }
 
 @Composable
-fun CreditsScreen(onBack: () -> Unit) {
-    val palette = LocalMiriaPalette.current
+fun CreditsSettingsScreen(onBack: () -> Unit) {
+    val fontFamily = LocalMiriaFontFamily.current
     SubpageScaffold(
-        title = "Credits",
-        subtitle = "Earned from daily check-ins and questions.",
+        title = stringResource(R.string.drawer_credits),
+        subtitle = stringResource(R.string.credits_subtitle),
         onBack = onBack
     ) {
-        MiriaFeatheredPill(
-            color = palette.accentPill.copy(alpha = 0.55f),
-            cornerRadius = 28.pt,
-            featherRadius = 7.dp,
-            inset = 2.dp,
-            contentPadding = PaddingValues(horizontal = 22.pt, vertical = 22.pt),
-            contentAlignment = Alignment.CenterStart,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.pt)) {
-                Text(
-                    text = "Available balance",
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MiriaColors.SecondaryText
-                )
-                Text(
-                    text = "120 C",
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.025).em,
-                    color = MiriaColors.BodyDark
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White)
+                    .border(1.dp, Color(0x14000000), RoundedCornerShape(20.dp))
+                    .padding(20.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.credits_balance),
+                        fontFamily = fontFamily,
+                        fontSize = 13.5.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.SecondaryText
+                    )
+                    Text(
+                        text = "120 C",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 30.sp,
+                        fontWeight = miriaWeight(FontWeight.Bold),
+                        color = MiriaColors.Ink
+                    )
+                }
             }
+            SettingInfoRow(
+                label = stringResource(R.string.credits_local_mode),
+                value = stringResource(R.string.credits_unlimited)
+            )
         }
-
-        Spacer(modifier = Modifier.height(18.pt))
-
-        SubpageInfoRow("Question of the day", "+10 C")
-        Spacer(modifier = Modifier.height(12.pt))
-        SubpageInfoRow("Local demo mode", "Unlimited")
     }
 }
 
 @Composable
 fun DisplaySettingsScreen(
-    state: MiriaUiState,
+    blurEnabled: Boolean,
+    reducedMotion: Boolean,
+    fontWeightSetting: MiriaFontWeightSetting,
     onToggleBlur: (Boolean) -> Unit,
     onToggleReducedMotion: (Boolean) -> Unit,
     onOpenFontSettings: () -> Unit,
     onOpenAboutLicenses: () -> Unit,
     onBack: () -> Unit
 ) {
-    val palette = LocalMiriaPalette.current
+    val fontFamily = LocalMiriaFontFamily.current
     SubpageScaffold(
-        title = "Display",
-        subtitle = "Material depth and motion preferences.",
+        title = stringResource(R.string.drawer_display),
+        subtitle = stringResource(R.string.display_subtitle),
         onBack = onBack
     ) {
-        Text("Glass & feather material", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
-        Spacer(modifier = Modifier.height(10.pt))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
-            SubpageChip("Standard", state.blurMaterialEnabled, palette.accentPill) { onToggleBlur(true) }
-            SubpageChip("Performance", !state.blurMaterialEnabled, palette.accentPill) { onToggleBlur(false) }
-        }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingToggleRow(
+                label = stringResource(R.string.display_glass),
+                value = if (blurEnabled) stringResource(R.string.display_standard)
+                else stringResource(R.string.display_performance),
+                selected = blurEnabled,
+                onClick = { onToggleBlur(!blurEnabled) }
+            )
+            SettingToggleRow(
+                label = stringResource(R.string.display_motion),
+                value = if (reducedMotion) stringResource(R.string.display_reduced)
+                else stringResource(R.string.display_fluid),
+                selected = !reducedMotion,
+                onClick = { onToggleReducedMotion(!reducedMotion) }
+            )
 
-        Spacer(modifier = Modifier.height(24.pt))
-
-        Text("Motion", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
-        Spacer(modifier = Modifier.height(10.pt))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
-            SubpageChip("Fluid", !state.reducedMotionEnabled, palette.accentPill) { onToggleReducedMotion(false) }
-            SubpageChip("Reduced", state.reducedMotionEnabled, palette.accentPill) { onToggleReducedMotion(true) }
-        }
-
-        Spacer(modifier = Modifier.height(26.pt))
-
-        // Settings > 字體 (Font) entry
-        MiriaFeatheredPill(
-            color = MiriaColors.OptionRow,
-            cornerRadius = 18.pt,
-            featherRadius = 5.5.dp,
-            inset = 1.5.dp,
-            contentPadding = PaddingValues(horizontal = 16.pt, vertical = 14.pt),
-            modifier = Modifier
-                .fillMaxWidth()
-                .tactilePress(onClick = onOpenFontSettings)
-        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tactilePress(onClick = onOpenFontSettings)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White)
+                    .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text("字體 / Font", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.BodyDark)
-                    Text("MiSans · ${state.fontWeightSetting.labelZh}", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FontDownload,
+                        contentDescription = null,
+                        tint = MiriaColors.BodyDark,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.display_font_title),
+                        fontFamily = fontFamily,
+                        fontSize = 15.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.BodyDark
+                    )
                 }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color(0xFF686770), modifier = Modifier.size(18.pt))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "MiSans · ${fontWeightSetting.labelZh}",
+                        fontFamily = fontFamily,
+                        fontSize = 13.5.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = MiriaColors.Ink
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MiriaColors.SecondaryText,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
-        }
 
-        Spacer(modifier = Modifier.height(12.pt))
-
-        // About & Open-Source / Font Licenses entry
-        MiriaFeatheredPill(
-            color = MiriaColors.OptionRow,
-            cornerRadius = 18.pt,
-            featherRadius = 5.5.dp,
-            inset = 1.5.dp,
-            contentPadding = PaddingValues(horizontal = 16.pt, vertical = 14.pt),
-            modifier = Modifier
-                .fillMaxWidth()
-                .tactilePress(onClick = onOpenAboutLicenses)
-        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tactilePress(onClick = onOpenAboutLicenses)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White)
+                    .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text("About & Licenses", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.BodyDark)
-                    Text("Fonts: MiSans © Xiaomi · Apache-2.0", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MiriaColors.BodyDark,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.display_about_title),
+                        fontFamily = fontFamily,
+                        fontSize = 15.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.BodyDark
+                    )
                 }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color(0xFF686770), modifier = Modifier.size(18.pt))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MiriaColors.SecondaryText,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
@@ -268,81 +294,96 @@ fun DisplaySettingsScreen(
 
 @Composable
 fun PrivacySettingsScreen(
-    state: MiriaUiState,
-    onToggleOnDeviceVoice: (Boolean) -> Unit,
+    onDeviceVoice: Boolean,
+    memoryEnabled: Boolean,
+    onToggleVoice: (Boolean) -> Unit,
     onToggleMemory: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
-    val palette = LocalMiriaPalette.current
     SubpageScaffold(
-        title = "Privacy",
-        subtitle = "Control what Miria stores on device.",
+        title = stringResource(R.string.drawer_privacy),
+        subtitle = stringResource(R.string.privacy_subtitle),
         onBack = onBack
     ) {
-        Text("On-device voice transcription", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
-        Spacer(modifier = Modifier.height(10.pt))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
-            SubpageChip("Enabled", state.onDeviceVoiceEnabled, palette.accentPill) { onToggleOnDeviceVoice(true) }
-            SubpageChip("Off", !state.onDeviceVoiceEnabled, palette.accentPill) { onToggleOnDeviceVoice(false) }
-        }
-
-        Spacer(modifier = Modifier.height(24.pt))
-
-        Text("Long-term memory", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
-        Spacer(modifier = Modifier.height(10.pt))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
-            SubpageChip("Remember", state.memoryEnabled, palette.accentPill) { onToggleMemory(true) }
-            SubpageChip("Paused", !state.memoryEnabled, palette.accentPill) { onToggleMemory(false) }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingToggleRow(
+                label = stringResource(R.string.privacy_voice),
+                value = if (onDeviceVoice) stringResource(R.string.privacy_enabled)
+                else stringResource(R.string.privacy_off),
+                selected = onDeviceVoice,
+                onClick = { onToggleVoice(!onDeviceVoice) }
+            )
+            SettingToggleRow(
+                label = stringResource(R.string.privacy_memory),
+                value = if (memoryEnabled) stringResource(R.string.privacy_remember)
+                else stringResource(R.string.privacy_paused),
+                selected = memoryEnabled,
+                onClick = { onToggleMemory(!memoryEnabled) }
+            )
         }
     }
 }
 
 @Composable
 fun LanguageSettingsScreen(
-    selectedLanguage: String,
-    onSelectLanguage: (String) -> Unit,
+    selected: MiriaLanguageOption,
+    onSelect: (MiriaLanguageOption) -> Unit,
     onBack: () -> Unit
 ) {
-    val palette = LocalMiriaPalette.current
-    val languages = listOf("English", "繁體中文", "简体中文", "日本語", "한국어")
-
+    val fontFamily = LocalMiriaFontFamily.current
     SubpageScaffold(
-        title = "Language",
-        subtitle = "Preferred display and assistant language.",
+        title = stringResource(R.string.drawer_language),
+        subtitle = stringResource(R.string.language_subtitle),
         onBack = onBack
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.pt)) {
-            languages.forEach { lang ->
-                val isSelected = lang == selectedLanguage
-                MiriaFeatheredPill(
-                    color = if (isSelected) palette.accentPill.copy(alpha = 0.72f) else MiriaColors.OptionRow,
-                    cornerRadius = 18.pt,
-                    featherRadius = 6.dp,
-                    inset = 1.5.dp,
-                    contentPadding = PaddingValues(horizontal = 16.pt, vertical = 13.pt),
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            MiriaLanguageOption.entries.forEach { option ->
+                val isSelected = option == selected
+                val label = if (option == MiriaLanguageOption.FOLLOW_SYSTEM) {
+                    stringResource(R.string.language_follow_system)
+                } else {
+                    option.nativeLabel
+                }
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .tactilePress(onClick = { onSelectLanguage(lang) })
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (isSelected) Color.White else MiriaColors.ChipUnselected)
+                        .border(
+                            width = 1.dp,
+                            color = if (isSelected) MiriaColors.BodyDark else Color(0x14000000),
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        .clickable { onSelect(option) }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = lang,
-                            fontSize = 16.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            text = label,
+                            fontFamily = fontFamily,
+                            fontSize = 15.5.sp,
+                            fontWeight = miriaWeight(if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
                             color = MiriaColors.BodyDark
                         )
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = "Selected",
-                                tint = MiriaColors.BodyDark,
-                                modifier = Modifier.size(18.pt)
+                        if (option != MiriaLanguageOption.FOLLOW_SYSTEM && option != MiriaLanguageOption.ENGLISH) {
+                            Text(
+                                text = option.englishHint,
+                                fontFamily = fontFamily,
+                                fontSize = 12.5.sp,
+                                fontWeight = miriaWeight(FontWeight.Normal),
+                                color = MiriaColors.SecondaryText
                             )
                         }
+                    }
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = "Selected",
+                            tint = MiriaColors.BodyDark,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }
@@ -355,10 +396,11 @@ fun SignOutConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
+    val fontFamily = LocalMiriaFontFamily.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF1F1C2E).copy(alpha = 0.22f))
+            .background(Color(0x4D0F141B))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -369,61 +411,70 @@ fun SignOutConfirmDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 28.pt)
+                .padding(horizontal = 28.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color.White)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = {}
                 )
-                .clip(RoundedCornerShape(30.pt))
-                .background(Color.White)
-                .border(1.dp, Color(0xFFECEAF3), RoundedCornerShape(30.pt))
-                .padding(horizontal = 22.pt, vertical = 24.pt),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Sign out of Miria?",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.015).em,
+                text = stringResource(R.string.sign_out_title),
+                fontFamily = fontFamily,
+                fontSize = 18.sp,
+                fontWeight = miriaWeight(FontWeight.SemiBold),
                 color = MiriaColors.BodyDark
             )
-            Spacer(modifier = Modifier.height(8.pt))
             Text(
-                text = "This UI prototype runs locally with in-memory demo state.",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
+                text = stringResource(R.string.sign_out_message),
+                fontFamily = fontFamily,
+                fontSize = 14.5.sp,
+                fontWeight = miriaWeight(FontWeight.Medium),
                 color = MiriaColors.SecondaryText,
-                textAlign = TextAlign.Center
+                lineHeight = 20.sp
             )
-            Spacer(modifier = Modifier.height(22.pt))
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.pt)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MiriaFeatheredPill(
-                    color = MiriaColors.OptionRow,
-                    cornerRadius = 22.pt,
-                    featherRadius = 5.dp,
-                    inset = 1.5.dp,
-                    contentPadding = PaddingValues(vertical = 12.pt),
+                Box(
                     modifier = Modifier
                         .weight(1f)
-                        .tactilePress(onClick = onDismiss)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MiriaColors.ChipUnselected)
+                        .clickable(onClick = onDismiss)
+                        .padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Cancel", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.BodyDark)
+                    Text(
+                        text = stringResource(R.string.cancel),
+                        fontFamily = fontFamily,
+                        fontSize = 14.5.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = MiriaColors.BodyDark
+                    )
                 }
-                MiriaFeatheredPill(
-                    color = MiriaColors.HangupPink.copy(alpha = 0.85f),
-                    cornerRadius = 22.pt,
-                    featherRadius = 5.dp,
-                    inset = 1.5.dp,
-                    contentPadding = PaddingValues(vertical = 12.pt),
+                Box(
                     modifier = Modifier
                         .weight(1f)
-                        .tactilePress(onClick = onConfirm)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MiriaColors.BodyDark)
+                        .clickable(onClick = onConfirm)
+                        .padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Sign out", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B0E17))
+                    Text(
+                        text = stringResource(R.string.drawer_sign_out),
+                        fontFamily = fontFamily,
+                        fontSize = 14.5.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = Color.White
+                    )
                 }
             }
         }
@@ -431,45 +482,70 @@ fun SignOutConfirmDialog(
 }
 
 @Composable
-private fun SubpageInfoRow(label: String, value: String) {
-    MiriaFeatheredPill(
-        color = MiriaColors.OptionRow,
-        cornerRadius = 18.pt,
-        featherRadius = 5.5.dp,
-        inset = 1.5.dp,
-        contentPadding = PaddingValues(horizontal = 16.pt, vertical = 14.pt),
-        modifier = Modifier.fillMaxWidth()
+private fun SettingToggleRow(
+    label: String,
+    value: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(label, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, color = MiriaColors.BodyDark)
-            Text(value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.SecondaryText)
-        }
+        Text(
+            text = label,
+            fontFamily = fontFamily,
+            fontSize = 15.sp,
+            fontWeight = miriaWeight(FontWeight.Medium),
+            color = MiriaColors.BodyDark
+        )
+        Text(
+            text = value,
+            fontFamily = fontFamily,
+            fontSize = 14.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            color = if (selected) MiriaColors.Ink else MiriaColors.SecondaryText
+        )
     }
 }
 
 @Composable
-private fun SubpageChip(
+private fun SettingInfoRow(
     label: String,
-    selected: Boolean,
-    selectedFill: Color,
-    onClick: () -> Unit
+    value: String
 ) {
-    MiriaFeatheredPill(
-        color = if (selected) selectedFill else MiriaColors.ChipUnselected,
-        featherRadius = 5.5.dp,
-        inset = 1.5.dp,
-        contentPadding = PaddingValues(horizontal = 16.pt, vertical = 10.pt),
-        modifier = Modifier.tactilePress(onClick = onClick)
+    val fontFamily = LocalMiriaFontFamily.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
+            fontFamily = fontFamily,
             fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = miriaWeight(FontWeight.Medium),
             color = MiriaColors.BodyDark
+        )
+        Text(
+            text = value,
+            fontFamily = fontFamily,
+            fontSize = 14.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            color = MiriaColors.SecondaryText
         )
     }
 }

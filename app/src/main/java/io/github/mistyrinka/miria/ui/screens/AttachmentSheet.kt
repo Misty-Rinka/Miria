@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.mistyrinka.miria.R
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,7 +121,7 @@ fun AttachmentSheet(
                 )
 
                 Text(
-                    text = "Add to chat",
+                    text = stringResource(R.string.attach_title),
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.5.sp,
@@ -138,14 +140,14 @@ fun AttachmentSheet(
             ) {
                 AttachmentTile(
                     icon = Icons.Outlined.PhotoLibrary,
-                    label = "Photos",
+                    label = stringResource(R.string.attach_photos),
                     tint = palette.micStroke,
                     onClick = { onSelectAttachment("Photo attached") },
                     modifier = Modifier.weight(1f)
                 )
                 AttachmentTile(
                     icon = Icons.Outlined.PhotoCamera,
-                    label = "Camera",
+                    label = stringResource(R.string.attach_camera),
                     tint = palette.micStroke,
                     onClick = { onSelectAttachment("Camera snapshot") },
                     modifier = Modifier.weight(1f)
@@ -160,14 +162,14 @@ fun AttachmentSheet(
             ) {
                 AttachmentTile(
                     icon = Icons.Outlined.Description,
-                    label = "Files",
+                    label = stringResource(R.string.attach_files),
                     tint = palette.micStroke,
                     onClick = { onSelectAttachment("Document attached") },
                     modifier = Modifier.weight(1f)
                 )
                 AttachmentTile(
                     icon = Icons.Outlined.LocationOn,
-                    label = "Location",
+                    label = stringResource(R.string.attach_location),
                     tint = palette.micStroke,
                     onClick = { onSelectAttachment("Current location") },
                     modifier = Modifier.weight(1f)
@@ -194,7 +196,7 @@ fun AttachmentSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "試試代瀏覽：幫我找濟州島的海景民宿",
+                        text = stringResource(R.string.attach_browser_demo),
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.5.sp,
                         color = MiriaColors.BodyDark,
@@ -245,7 +247,7 @@ fun AttachmentSheet(
                         }
                         Spacer(modifier = Modifier.width(12.pt))
                         Text(
-                            text = "Place a call with Miria",
+                            text = stringResource(R.string.attach_call),
                             fontFamily = FontFamily.SansSerif,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.5.sp,
