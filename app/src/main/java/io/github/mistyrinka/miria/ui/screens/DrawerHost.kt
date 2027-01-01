@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -40,7 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,19 +56,22 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
 import io.github.mistyrinka.miria.ui.components.MiriaWordmark
 import io.github.mistyrinka.miria.ui.components.tactilePress
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
 import io.github.mistyrinka.miria.ui.theme.pt
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun DrawerHost(
@@ -76,12 +86,15 @@ fun DrawerHost(
     onLanguageClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    blurMaterialEnabled: Boolean = true,
     dragProgressOverride: Float? = null,
     content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
     val maxTranslatePx = with(density) { 264.pt.toPx() }
     val leftEdgeSlopPx = with(density) { 96.dp.toPx() }
+    val featherBandPx = with(density) { 32.dp.toPx() }
+    val parallaxOffsetPx = with(density) { (-24).dp.toPx() }
     val scope = rememberCoroutineScope()
 
     val animProgress = remember { Animatable(if (isOpen) 1f else 0f) }
@@ -107,6 +120,9 @@ fun DrawerHost(
     val translateXPx = maxTranslatePx * progress
     val scale = 1f - (0.15f * progress) // 1.0 -> 0.85
     val cornerRadius = (82f * progress).pt
+    val drawerParallaxX = parallaxOffsetPx * (1f - progress)
+    val drawerBaseBlur = if (blurMaterialEnabled) ((1f - progress) * 6f).dp else 0.dp
+    val drawerAlpha = 0.65f + (0.35f * progress)
 
     Box(
         modifier = modifier
@@ -118,7 +134,6 @@ fun DrawerHost(
 
                 detectHorizontalDragGestures(
                     onDragStart = { startOffset ->
-                        // Allow opening from left edge (or anywhere when already open)
                         trackingDrag = isOpen || startOffset.x <= leftEdgeSlopPx
                         velocityTracker.resetTracking()
                     },
@@ -167,19 +182,98 @@ fun DrawerHost(
                 )
             }
     ) {
-        // 1. Drawer menu underneath (revealed on the left)
-        DrawerMenuContent(
-            onQuestionCardClick = onQuestionCardClick,
-            onCharacterClick = onCharacterClick,
-            onSummaryClick = onSummaryClick,
-            onCreditsClick = onCreditsClick,
-            onDisplayClick = onDisplayClick,
-            onPrivacyClick = onPrivacyClick,
-            onLanguageClick = onLanguageClick,
-            onSignOutClick = onSignOutClick
-        )
+        // 1. Drawer menu underneath with subtle parallax (-24 dp -> 0), base blur (6 -> 0 dp),
+        //    and progressive gradient blur across the ~32 dp band approaching the pushed chat panel edge
+        val isMidDrag = progress in 0.01f..0.98f
 
-        // 2. Pushed & scaled chat panel on top
+        if (isMidDrag && blurMaterialEnabled) {
+            // Soft blurred under-layer visible in the ~32 dp progressive leading-edge band
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationX = drawerParallaxX
+                        alpha = drawerAlpha * 0.72f
+                    }
+                    .blur(10.dp)
+            ) {
+                DrawerMenuContent(
+                    onQuestionCardClick = {},
+                    onCharacterClick = {},
+                    onSummaryClick = {},
+                    onCreditsClick = {},
+                    onDisplayClick = {},
+                    onPrivacyClick = {},
+                    onLanguageClick = {},
+                    onSignOutClick = {}
+                )
+            }
+        }
+
+        // Sharp drawer layer masked smoothly to transparent over the ~32 dp band before translateXPx
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = drawerParallaxX
+                    alpha = drawerAlpha
+                    compositingStrategy = if (isMidDrag) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+                }
+                .then(if (drawerBaseBlur > 0.2.dp) Modifier.blur(drawerBaseBlur) else Modifier)
+                .then(
+                    if (isMidDrag) {
+                        Modifier.drawWithContent {
+                            drawContent()
+                            val edgeX = (translateXPx - drawerParallaxX).coerceIn(1f, size.width)
+                            val bandStart = (edgeX - featherBandPx).coerceAtLeast(0f)
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    0f to Color.Black,
+                                    (bandStart / size.width).coerceIn(0f, 0.99f) to Color.Black,
+                                    (edgeX / size.width).coerceIn(0.01f, 1f) to Color.Transparent,
+                                    1f to Color.Transparent
+                                ),
+                                blendMode = BlendMode.DstIn
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            DrawerMenuContent(
+                onQuestionCardClick = onQuestionCardClick,
+                onCharacterClick = onCharacterClick,
+                onSummaryClick = onSummaryClick,
+                onCreditsClick = onCreditsClick,
+                onDisplayClick = onDisplayClick,
+                onPrivacyClick = onPrivacyClick,
+                onLanguageClick = onLanguageClick,
+                onSignOutClick = onSignOutClick
+            )
+        }
+
+        // 2. Soft diffuse shadow + white feathered veil right at the pushed panel's leading edge
+        if (progress > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(42.dp)
+                    .offset {
+                        IntOffset((translateXPx - with(density) { 30.dp.toPx() }).roundToInt(), 0)
+                    }
+                    .background(
+                        Brush.horizontalGradient(
+                            0.00f to Color.Transparent,
+                            0.45f to Color.White.copy(alpha = 0.55f * progress),
+                            0.78f to Color(0xFF1F2438).copy(alpha = 0.07f * progress),
+                            1.00f to Color.Transparent
+                        )
+                    )
+            )
+        }
+
+        // 3. Pushed & scaled chat panel on top
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -205,7 +299,6 @@ fun DrawerHost(
         ) {
             content()
 
-            // Tap pushed panel to close drawer when open
             if (progress > 0.5f) {
                 Box(
                     modifier = Modifier
@@ -232,6 +325,7 @@ private fun DrawerMenuContent(
     onLanguageClick: () -> Unit,
     onSignOutClick: () -> Unit
 ) {
+    val fontFamily = LocalMiriaFontFamily.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -245,13 +339,11 @@ private fun DrawerMenuContent(
                 .fillMaxSize()
                 .padding(start = 24.pt)
         ) {
-            // Wordmark slot (respects status bar inset safely)
             Spacer(modifier = Modifier.height(maxOf(statusTop + 28.dp, 82.pt)))
             MiriaWordmark()
 
             Spacer(modifier = Modifier.height(28.pt))
 
-            // Question of the day card (spec: x 24..246 pt, y 158..212 pt, fill #EDECF1)
             MiriaFeatheredPill(
                 color = MiriaColors.QuestionCardFill,
                 cornerRadius = 18.pt,
@@ -266,21 +358,21 @@ private fun DrawerMenuContent(
                 Column(verticalArrangement = Arrangement.spacedBy(3.pt)) {
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = FontWeight.Medium)) {
+                            withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = miriaWeight(FontWeight.Medium))) {
                                 append("Question of the day ")
                             }
-                            withStyle(SpanStyle(color = Color(0xFF3E3D46), fontWeight = FontWeight.Bold)) {
+                            withStyle(SpanStyle(color = Color(0xFF3E3D46), fontWeight = miriaWeight(FontWeight.Bold))) {
                                 append("+10 C")
                             }
                         },
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = fontFamily,
                         fontSize = 12.5.sp,
                         letterSpacing = (-0.01).em
                     )
                     Text(
                         text = "30 minutes to spare?",
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = fontFamily,
+                        fontWeight = miriaWeight(FontWeight.Bold),
                         fontSize = 15.5.sp,
                         letterSpacing = (-0.015).em,
                         color = MiriaColors.BodyDark
@@ -290,7 +382,6 @@ private fun DrawerMenuContent(
 
             Spacer(modifier = Modifier.height(26.pt))
 
-            // Menu rows (52 pt pitch, each routes to its own dedicated screen)
             DrawerRowItem(icon = Icons.Rounded.Person, label = "Character", onClick = onCharacterClick)
             DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = "Summary", onClick = onSummaryClick)
             DrawerRowItem(icon = Icons.Outlined.Copyright, label = "Credits", onClick = onCreditsClick)
@@ -299,7 +390,6 @@ private fun DrawerMenuContent(
             DrawerRowItem(icon = Icons.Outlined.Language, label = "Language", onClick = onLanguageClick)
         }
 
-        // Bottom sign out row (respects navigation bar inset)
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -316,8 +406,8 @@ private fun DrawerMenuContent(
             Spacer(modifier = Modifier.width(16.pt))
             Text(
                 text = "Sign out",
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
+                fontFamily = fontFamily,
+                fontWeight = miriaWeight(FontWeight.Medium),
                 fontSize = 16.5.sp,
                 letterSpacing = (-0.01).em,
                 color = MiriaColors.SignOut
@@ -332,6 +422,7 @@ private fun DrawerRowItem(
     label: String,
     onClick: () -> Unit
 ) {
+    val fontFamily = LocalMiriaFontFamily.current
     Row(
         modifier = Modifier
             .width(220.pt)
@@ -349,8 +440,8 @@ private fun DrawerRowItem(
         Spacer(modifier = Modifier.width(16.pt))
         Text(
             text = label,
-            fontFamily = FontFamily.SansSerif,
-            fontWeight = FontWeight.SemiBold,
+            fontFamily = fontFamily,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
             fontSize = 17.5.sp,
             letterSpacing = (-0.015).em,
             color = MiriaColors.DrawerRow

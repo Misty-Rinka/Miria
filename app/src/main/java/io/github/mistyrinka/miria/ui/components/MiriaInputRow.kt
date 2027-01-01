@@ -30,7 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.pt
 
@@ -102,8 +104,8 @@ fun MiriaInputRow(
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
+                            fontFamily = LocalMiriaFontFamily.current,
+                            fontWeight = miriaWeight(FontWeight.Medium),
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.Placeholder,
@@ -116,8 +118,8 @@ fun MiriaInputRow(
                         singleLine = true,
                         cursorBrush = SolidColor(palette.micStroke),
                         textStyle = TextStyle(
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
+                            fontFamily = LocalMiriaFontFamily.current,
+                            fontWeight = miriaWeight(FontWeight.Medium),
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.BodyDark
@@ -208,8 +210,8 @@ fun MiriaCallInputRow(
                     if (value.isEmpty()) {
                         Text(
                             text = "Message Miria only",
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
+                            fontFamily = LocalMiriaFontFamily.current,
+                            fontWeight = miriaWeight(FontWeight.Medium),
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.Placeholder
@@ -220,8 +222,8 @@ fun MiriaCallInputRow(
                         onValueChange = onValueChange,
                         singleLine = true,
                         textStyle = TextStyle(
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
+                            fontFamily = LocalMiriaFontFamily.current,
+                            fontWeight = miriaWeight(FontWeight.Medium),
                             fontSize = 16.sp,
                             color = MiriaColors.BodyDark
                         ),

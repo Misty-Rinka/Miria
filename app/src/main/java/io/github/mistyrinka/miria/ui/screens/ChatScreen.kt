@@ -53,7 +53,9 @@ import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
 import io.github.mistyrinka.miria.ui.components.tactilePress
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.pt
@@ -147,7 +149,18 @@ fun ChatScreen(
         ) {
             when (state.browserMode) {
                 BrowserMode.None -> {
-                    Spacer(modifier = Modifier.height(328.pt))
+                    if (state.contextChipLabel != null) {
+                        Spacer(modifier = Modifier.height(304.pt))
+                        BrowserContextChip(
+                            label = state.contextChipLabel,
+                            onDismiss = onDismissContextChip,
+                            onOpen = onExpandBrowser,
+                            modifier = Modifier.padding(start = 22.pt)
+                        )
+                        Spacer(modifier = Modifier.height(24.pt))
+                    } else {
+                        Spacer(modifier = Modifier.height(328.pt))
+                    }
                 }
 
                 BrowserMode.Collapsed, BrowserMode.Expanded -> {
@@ -181,6 +194,7 @@ fun ChatScreen(
         if (state.browserMode != BrowserMode.None) {
             MorphingBrowserCard(
                 expandProgress = browserExpandProgress,
+                isWorking = state.isBrowserWorking,
                 onToggle = {
                     if (state.browserMode == BrowserMode.Expanded) {
                         onCollapseBrowser()
@@ -232,14 +246,14 @@ fun StatusSummaryWidget(
                     text = date,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.5.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = miriaWeight(FontWeight.Medium),
                     color = MiriaColors.StatusTime
                 )
                 Text(
                     text = day,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = LocalMiriaFontFamily.current,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = miriaWeight(FontWeight.Bold),
                     color = textColor
                 )
             }
@@ -257,7 +271,7 @@ fun StatusSummaryWidget(
                     append(eventBold)
                 }
             },
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = LocalMiriaFontFamily.current,
             fontSize = 14.sp,
             letterSpacing = (-0.015).em,
             color = textColor
@@ -302,8 +316,8 @@ fun ChatMessageItem(
             ) {
                 Text(
                     text = message.text,
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Medium,
+                    fontFamily = LocalMiriaFontFamily.current,
+                    fontWeight = miriaWeight(FontWeight.Medium),
                     fontSize = 16.sp,
                     letterSpacing = (-0.015).em,
                     color = if (message.isCallee) Color(0xFF4C3942) else MiriaColors.BodyDark
@@ -328,8 +342,8 @@ fun ChatMessageItem(
                 ) {
                     Text(
                         text = message.text,
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Medium,
+                        fontFamily = LocalMiriaFontFamily.current,
+                        fontWeight = miriaWeight(FontWeight.Medium),
                         fontSize = 16.sp,
                         letterSpacing = (-0.015).em,
                         color = MiriaColors.BodyText
@@ -338,8 +352,8 @@ fun ChatMessageItem(
             } else {
                 Text(
                     text = message.text,
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Medium,
+                    fontFamily = LocalMiriaFontFamily.current,
+                    fontWeight = miriaWeight(FontWeight.Medium),
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
                     letterSpacing = (-0.015).em,

@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -185,6 +186,8 @@ fun DisplaySettingsScreen(
     state: MiriaUiState,
     onToggleBlur: (Boolean) -> Unit,
     onToggleReducedMotion: (Boolean) -> Unit,
+    onOpenFontSettings: () -> Unit,
+    onOpenAboutLicenses: () -> Unit,
     onBack: () -> Unit
 ) {
     val palette = LocalMiriaPalette.current
@@ -207,6 +210,58 @@ fun DisplaySettingsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
             SubpageChip("Fluid", !state.reducedMotionEnabled, palette.accentPill) { onToggleReducedMotion(false) }
             SubpageChip("Reduced", state.reducedMotionEnabled, palette.accentPill) { onToggleReducedMotion(true) }
+        }
+
+        Spacer(modifier = Modifier.height(26.pt))
+
+        // Settings > 字體 (Font) entry
+        MiriaFeatheredPill(
+            color = MiriaColors.OptionRow,
+            cornerRadius = 18.pt,
+            featherRadius = 5.5.dp,
+            inset = 1.5.dp,
+            contentPadding = PaddingValues(horizontal = 16.pt, vertical = 14.pt),
+            modifier = Modifier
+                .fillMaxWidth()
+                .tactilePress(onClick = onOpenFontSettings)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("字體 / Font", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.BodyDark)
+                    Text("MiSans · ${state.fontWeightSetting.labelZh}", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
+                }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color(0xFF686770), modifier = Modifier.size(18.pt))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.pt))
+
+        // About & Open-Source / Font Licenses entry
+        MiriaFeatheredPill(
+            color = MiriaColors.OptionRow,
+            cornerRadius = 18.pt,
+            featherRadius = 5.5.dp,
+            inset = 1.5.dp,
+            contentPadding = PaddingValues(horizontal = 16.pt, vertical = 14.pt),
+            modifier = Modifier
+                .fillMaxWidth()
+                .tactilePress(onClick = onOpenAboutLicenses)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("About & Licenses", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = MiriaColors.BodyDark)
+                    Text("Fonts: MiSans © Xiaomi · Apache-2.0", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MiriaColors.SecondaryText)
+                }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color(0xFF686770), modifier = Modifier.size(18.pt))
+            }
         }
     }
 }

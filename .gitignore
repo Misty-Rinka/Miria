@@ -11,3 +11,7 @@
 *.jks
 *.keystore
 .kotlin/
+# Downloaded third-party font binaries (fetched automatically by Gradle preBuild; never committed)
+app/src/main/res/font/misans_*.ttf
+*.ttf
+*.otf

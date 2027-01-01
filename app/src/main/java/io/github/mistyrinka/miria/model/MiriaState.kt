@@ -1,5 +1,6 @@
 package io.github.mistyrinka.miria.model
 
+import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
 import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
 import io.github.mistyrinka.miria.ui.theme.MiriaPalettes
 
@@ -11,6 +12,8 @@ enum class MiriaScreen {
     SummarySettings,
     Credits,
     Display,
+    FontSettings,
+    AboutLicenses,
     Privacy,
     Language
 }
@@ -41,11 +44,13 @@ data class SummarySettings(
 data class MiriaUiState(
     val screen: MiriaScreen = MiriaScreen.Chat,
     val browserMode: BrowserMode = BrowserMode.None,
+    val isBrowserWorking: Boolean = false,
     val isDrawerOpen: Boolean = false,
     val isQuestionSheetOpen: Boolean = false,
     val isAttachmentSheetOpen: Boolean = false,
     val isSignOutDialogOpen: Boolean = false,
     val palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
+    val fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
     val summarySettings: SummarySettings = SummarySettings(),
     val selectedLanguage: String = "English",
     val blurMaterialEnabled: Boolean = true,
@@ -63,6 +68,12 @@ data class MiriaUiState(
     val focusedReplyLine: String = "I’ll remind you at 5:32."
 )
 
+fun shouldTriggerBrowserDemo(prompt: String): Boolean {
+    val lower = prompt.lowercase()
+    return listOf("hotel", "stay", "jeju", "sea", "民宿", "飯店", "酒店", "濟州", "济州", "海景")
+        .any { lower.contains(it) }
+}
+
 fun defaultIdleMessages(): List<ChatMessage> = listOf(
     ChatMessage(id = "u1", isUser = true, text = "What can I change?"),
     ChatMessage(id = "a1", isUser = false, text = "Let’s take a look.")
@@ -71,6 +82,11 @@ fun defaultIdleMessages(): List<ChatMessage> = listOf(
 fun browserCollapsedMessages(): List<ChatMessage> = listOf(
     ChatMessage(id = "bc1", isUser = true, text = "Which is the cheapest?"),
     ChatMessage(id = "bc2", isUser = false, text = "Sea House. It’s $128 a night.")
+)
+
+fun browserWorkingMessages(): List<ChatMessage> = listOf(
+    ChatMessage(id = "bw1", isUser = true, text = "幫我找濟州島的海景民宿"),
+    ChatMessage(id = "bw2", isUser = false, text = "Checking Jeju Stay listings for you...", hasAppearGlow = true)
 )
 
 fun browserExpandedMessages(): List<ChatMessage> = listOf(

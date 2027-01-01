@@ -1,6 +1,13 @@
 package io.github.mistyrinka.miria.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +105,8 @@ private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float =
 fun MorphingBrowserCard(
     expandProgress: Float,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isWorking: Boolean = false
 ) {
     val p = expandProgress.coerceIn(0f, 1f)
     val density = LocalDensity.current.density
@@ -121,6 +129,17 @@ fun MorphingBrowserCard(
         val surfaceAlpha = lerpFloat(0.80f, 1.0f, p)
         val contentBlur = lerp(2.0.dp, 0.dp, p)
         val ghostAlpha = lerpFloat(0.42f, 0f, p)
+
+        val eyeTransition = rememberInfiniteTransition(label = "eyeCursor")
+        val eyePhase by eyeTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2600, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "eyePhase"
+        )
 
         Box(
             modifier = Modifier
@@ -377,6 +396,30 @@ fun MorphingBrowserCard(
                     }
                 }
             }
+
+            // Small two-dot "eye" cursor moving across the floating browser while AI is working
+            if (isWorking) {
+                val cursorX = lerp(cardWidth * 0.28f, cardWidth * 0.68f, eyePhase)
+                val cursorY = lerp(cardHeight * 0.44f, cardHeight * 0.62f, if (eyePhase < 0.5f) eyePhase * 2f else (1f - eyePhase) * 2f)
+                Row(
+                    modifier = Modifier
+                        .offset(x = cursorX, y = cursorY)
+                        .graphicsLayer {
+                            rotationY = rotY
+                            rotationX = rotX
+                            rotationZ = rotZ
+                            cameraDistance = 12f * density
+                        }
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.85f))
+                        .padding(horizontal = 5.pt, vertical = 3.5.pt),
+                    horizontalArrangement = Arrangement.spacedBy(4.pt),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(4.5.pt).clip(CircleShape).background(Color(0xFF14151D)))
+                    Box(Modifier.size(4.5.pt).clip(CircleShape).background(Color(0xFF14151D)))
+                }
+            }
         }
     }
 }
@@ -445,10 +488,11 @@ private fun ListingThumb(
 fun BrowserContextChip(
     label: String,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null
 ) {
     Row(
-        modifier = modifier.tactilePress(onClick = onDismiss),
+        modifier = modifier.tactilePress(onClick = { onOpen?.invoke() ?: onDismiss() }),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.pt)
     ) {
@@ -463,7 +507,9 @@ fun BrowserContextChip(
             imageVector = Icons.Rounded.Close,
             contentDescription = "Close context",
             tint = Color(0xFF282B36),
-            modifier = Modifier.size(16.pt)
+            modifier = Modifier
+                .size(16.pt)
+                .tactilePress(onClick = onDismiss)
         )
     }
 }

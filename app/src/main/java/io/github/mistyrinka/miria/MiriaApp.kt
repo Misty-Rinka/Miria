@@ -12,11 +12,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import io.github.mistyrinka.miria.data.MiriaFontPreferences
 import io.github.mistyrinka.miria.model.BrowserMode
 import io.github.mistyrinka.miria.model.ChatMessage
 import io.github.mistyrinka.miria.model.MiriaScreen
@@ -25,6 +29,8 @@ import io.github.mistyrinka.miria.model.browserCollapsedMessages
 import io.github.mistyrinka.miria.model.browserExpandedMessages
 import io.github.mistyrinka.miria.model.defaultCallMessages
 import io.github.mistyrinka.miria.model.defaultIdleMessages
+import io.github.mistyrinka.miria.model.shouldTriggerBrowserDemo
+import io.github.mistyrinka.miria.ui.screens.AboutLicensesScreen
 import io.github.mistyrinka.miria.ui.screens.AttachmentSheet
 import io.github.mistyrinka.miria.ui.screens.CallScreen
 import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
@@ -33,6 +39,7 @@ import io.github.mistyrinka.miria.ui.screens.CreditsScreen
 import io.github.mistyrinka.miria.ui.screens.DisplaySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.DrawerHost
 import io.github.mistyrinka.miria.ui.screens.FocusedCharacterScreen
+import io.github.mistyrinka.miria.ui.screens.FontSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.PrivacySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.QuestionOfDaySheet
@@ -40,12 +47,61 @@ import io.github.mistyrinka.miria.ui.screens.SignOutConfirmDialog
 import io.github.mistyrinka.miria.ui.screens.SummarySettingsScreen
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.MiriaTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun MiriaApp(
     initialState: MiriaUiState = MiriaUiState()
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val fontPrefs = remember(context) { MiriaFontPreferences(context.applicationContext) }
     var state by remember { mutableStateOf(initialState) }
+
+    // Load persisted MiSans weight setting from DataStore
+    LaunchedEffect(fontPrefs) {
+        fontPrefs.fontWeightSettingFlow.collect { saved ->
+            state = state.copy(fontWeightSetting = saved)
+        }
+    }
+
+    // Helper to trigger AI browser working demo from user prompt
+    fun triggerBrowserTask(userPrompt: String) {
+        val nextId = state.messages.size + 1
+        state = state.copy(
+            inputText = "",
+            isAttachmentSheetOpen = false,
+            browserMode = BrowserMode.Collapsed,
+            isBrowserWorking = true,
+            contextChipLabel = "Jeju Stay",
+            messages = state.messages + listOf(
+                ChatMessage(id = "u$nextId", isUser = true, text = userPrompt),
+                ChatMessage(
+                    id = "bw$nextId",
+                    isUser = false,
+                    text = "Checking Jeju Stay listings for you...",
+                    hasAppearGlow = true
+                )
+            )
+        )
+        scope.launch {
+            delay(5500)
+            if (state.isBrowserWorking) {
+                val resId = state.messages.size + 1
+                state = state.copy(
+                    isBrowserWorking = false,
+                    // Dismiss floating browser when task completes unless user expanded it
+                    browserMode = if (state.browserMode == BrowserMode.Expanded) BrowserMode.Expanded else BrowserMode.None,
+                    messages = state.messages + ChatMessage(
+                        id = "ba$resId",
+                        isUser = false,
+                        text = "Sea House. It’s $128 a night."
+                    )
+                )
+            }
+        }
+    }
 
     // System & predictive back navigation
     val canHandleBack = state.isSignOutDialogOpen ||
@@ -60,12 +116,17 @@ fun MiriaApp(
             state.isAttachmentSheetOpen -> state.copy(isAttachmentSheetOpen = false)
             state.isQuestionSheetOpen -> state.copy(isQuestionSheetOpen = false)
             state.isDrawerOpen -> state.copy(isDrawerOpen = false)
+            state.screen == MiriaScreen.FontSettings || state.screen == MiriaScreen.AboutLicenses ->
+                state.copy(screen = MiriaScreen.Display)
             state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat)
             else -> state
         }
     }
 
-    MiriaTheme(palette = state.palette) {
+    MiriaTheme(
+        palette = state.palette,
+        fontWeightSetting = state.fontWeightSetting
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedContent(
                 targetState = state.screen,
@@ -86,6 +147,7 @@ fun MiriaApp(
                     MiriaScreen.Chat -> {
                         DrawerHost(
                             isOpen = state.isDrawerOpen,
+                            blurMaterialEnabled = state.blurMaterialEnabled,
                             onOpenChange = { open -> state = state.copy(isDrawerOpen = open) },
                             onQuestionCardClick = {
                                 state = state.copy(isDrawerOpen = false, isQuestionSheetOpen = true)
@@ -119,34 +181,20 @@ fun MiriaApp(
                                 onMicOrSendClick = {
                                     val text = state.inputText.trim()
                                     if (text.isNotEmpty()) {
-                                        val nextId = state.messages.size + 1
-                                        state = state.copy(
-                                            inputText = "",
-                                            messages = state.messages + listOf(
-                                                ChatMessage(id = "u$nextId", isUser = true, text = text),
-                                                ChatMessage(
-                                                    id = "a$nextId",
-                                                    isUser = false,
-                                                    text = "Got it — I’ll take care of that right away."
+                                        if (shouldTriggerBrowserDemo(text)) {
+                                            triggerBrowserTask(text)
+                                        } else {
+                                            val nextId = state.messages.size + 1
+                                            state = state.copy(
+                                                inputText = "",
+                                                messages = state.messages + listOf(
+                                                    ChatMessage(id = "u$nextId", isUser = true, text = text),
+                                                    ChatMessage(
+                                                        id = "a$nextId",
+                                                        isUser = false,
+                                                        text = "Got it — I’ll take care of that right away."
+                                                    )
                                                 )
-                                            )
-                                        )
-                                    } else {
-                                        state = when (state.browserMode) {
-                                            BrowserMode.None -> state.copy(
-                                                browserMode = BrowserMode.Collapsed,
-                                                contextChipLabel = "Jeju Stay",
-                                                messages = browserCollapsedMessages()
-                                            )
-                                            BrowserMode.Collapsed -> state.copy(
-                                                browserMode = BrowserMode.Expanded,
-                                                contextChipLabel = "Jeju Stay",
-                                                messages = browserExpandedMessages()
-                                            )
-                                            BrowserMode.Expanded -> state.copy(
-                                                browserMode = BrowserMode.None,
-                                                contextChipLabel = null,
-                                                messages = defaultIdleMessages()
                                             )
                                         }
                                     }
@@ -158,22 +206,18 @@ fun MiriaApp(
                                     state = state.copy(screen = MiriaScreen.SummarySettings)
                                 },
                                 onExpandBrowser = {
-                                    state = state.copy(
-                                        browserMode = BrowserMode.Expanded,
-                                        messages = browserExpandedMessages()
-                                    )
+                                    state = state.copy(browserMode = BrowserMode.Expanded)
                                 },
                                 onCollapseBrowser = {
                                     state = state.copy(
-                                        browserMode = BrowserMode.Collapsed,
-                                        messages = browserCollapsedMessages()
+                                        browserMode = if (state.isBrowserWorking) BrowserMode.Collapsed else BrowserMode.None
                                     )
                                 },
                                 onDismissContextChip = {
                                     state = state.copy(
                                         browserMode = BrowserMode.None,
-                                        contextChipLabel = null,
-                                        messages = defaultIdleMessages()
+                                        isBrowserWorking = false,
+                                        contextChipLabel = null
                                     )
                                 }
                             )
@@ -240,7 +284,26 @@ fun MiriaApp(
                             state = state,
                             onToggleBlur = { state = state.copy(blurMaterialEnabled = it) },
                             onToggleReducedMotion = { state = state.copy(reducedMotionEnabled = it) },
+                            onOpenFontSettings = { state = state.copy(screen = MiriaScreen.FontSettings) },
+                            onOpenAboutLicenses = { state = state.copy(screen = MiriaScreen.AboutLicenses) },
                             onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                        )
+                    }
+
+                    MiriaScreen.FontSettings -> {
+                        FontSettingsScreen(
+                            selectedSetting = state.fontWeightSetting,
+                            onSelectSetting = { setting ->
+                                state = state.copy(fontWeightSetting = setting)
+                                scope.launch { fontPrefs.setFontWeightSetting(setting) }
+                            },
+                            onBack = { state = state.copy(screen = MiriaScreen.Display) }
+                        )
+                    }
+
+                    MiriaScreen.AboutLicenses -> {
+                        AboutLicensesScreen(
+                            onBack = { state = state.copy(screen = MiriaScreen.Display) }
                         )
                     }
 
@@ -263,7 +326,6 @@ fun MiriaApp(
                 }
             }
 
-            // Attachment bottom sheet ('+' button)
             AnimatedVisibility(
                 visible = state.isAttachmentSheetOpen,
                 enter = slideInVertically(
@@ -290,11 +352,13 @@ fun MiriaApp(
                     },
                     onStartCallDemo = {
                         state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.Call)
+                    },
+                    onTryBrowserDemo = {
+                        triggerBrowserTask("幫我找濟州島的海景民宿")
                     }
                 )
             }
 
-            // Question of the day sheet overlay
             AnimatedVisibility(
                 visible = state.isQuestionSheetOpen,
                 enter = slideInVertically(
@@ -322,7 +386,6 @@ fun MiriaApp(
                 )
             }
 
-            // Sign out confirmation dialog stub
             AnimatedVisibility(
                 visible = state.isSignOutDialogOpen,
                 enter = fadeIn(tween(220, easing = MiriaMotion.Easing)),
@@ -335,6 +398,7 @@ fun MiriaApp(
                             isSignOutDialogOpen = false,
                             messages = defaultIdleMessages(),
                             browserMode = BrowserMode.None,
+                            isBrowserWorking = false,
                             contextChipLabel = null
                         )
                     }

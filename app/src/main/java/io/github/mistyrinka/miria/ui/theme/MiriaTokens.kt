@@ -1,7 +1,9 @@
 package io.github.mistyrinka.miria.ui.theme
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -11,17 +13,21 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.mistyrinka.miria.R
+import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
+import kotlin.math.roundToInt
 
 /**
  * Scale factor mapping 393×852 pt reference canvas to 411×891 dp Android reference phone.
- * 411 / 393 = 1.04580; 891 / 852 = 1.04577.
  */
 const val PT_TO_DP = 1.0458f
 
@@ -29,8 +35,57 @@ val Int.pt: Dp get() = (this * PT_TO_DP).dp
 val Float.pt: Dp get() = (this * PT_TO_DP).dp
 val Double.pt: Dp get() = (this.toFloat() * PT_TO_DP).dp
 
+/**
+ * Official unmodified Xiaomi MiSans static weights (Fonts: MiSans © Xiaomi).
+ */
+val MiSansFontFamily: FontFamily = FontFamily(
+    Font(R.font.misans_light, FontWeight.Light),
+    Font(R.font.misans_regular, FontWeight.Normal),
+    Font(R.font.misans_medium, FontWeight.Medium),
+    Font(R.font.misans_semibold, FontWeight.SemiBold),
+    Font(R.font.misans_bold, FontWeight.Bold),
+    Font(R.font.misans_heavy, FontWeight.ExtraBold)
+)
+
+private val MiSansWeightLadder = listOf(
+    FontWeight.Light,      // 300
+    FontWeight.Normal,     // 400
+    FontWeight.Medium,     // 500
+    FontWeight.SemiBold,   // 600
+    FontWeight.Bold,       // 700
+    FontWeight.ExtraBold   // 800
+)
+
+/**
+ * Shifts any baseline FontWeight by the user's selected weight step (-2..+2),
+ * clamping safely onto the 6 unmodified static MiSans weights.
+ */
+fun FontWeight.shiftBy(stepOffset: Int): FontWeight {
+    val baseIdx = MiSansWeightLadder.indexOfFirst { it.weight >= this.weight }
+        .let { if (it == -1) MiSansWeightLadder.lastIndex else it }
+    val targetIdx = (baseIdx + stepOffset).coerceIn(0, MiSansWeightLadder.lastIndex)
+    return MiSansWeightLadder[targetIdx]
+}
+
+/**
+ * Resolves the effective weight shift step (-2..+2), respecting Android's
+ * Configuration.fontWeightAdjustment (API 31+) when Follow System is selected.
+ */
+fun resolveWeightShift(
+    setting: MiriaFontWeightSetting,
+    systemFontWeightAdjustment: Int
+): Int = when (setting) {
+    MiriaFontWeightSetting.FOLLOW_SYSTEM -> {
+        if (systemFontWeightAdjustment == Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) {
+            0
+        } else {
+            (systemFontWeightAdjustment / 150f).roundToInt().coerceIn(-2, 2)
+        }
+    }
+    else -> setting.stepOffset
+}
+
 object MiriaColors {
-    // Global neutrals
     val UserBubble = Color(0xFFEAE8F0)
     val InputFill = Color(0xFFEBEAEF)
     val Placeholder = Color(0xFF57565B)
@@ -52,12 +107,10 @@ object MiriaColors {
     val Ink = Color(0xFF1F1F2C)
     val Gray = Color(0xFF70737E)
 
-    // Traffic dots (pastel)
     val TrafficPink = Color(0xFFF5C1C9)
     val TrafficYellow = Color(0xFFECE0A9)
     val TrafficGreen = Color(0xFFA8EDAF)
 
-    // Call callee bubble
     val CalleeLabel = Color(0xFF9F677D)
     val CalleeBubble = Color(0xFFFAEBEF)
 }
@@ -109,199 +162,135 @@ data class MiriaCharacterPalette(
         0.72f to Color.White,
         1.00f to Color.White
     )
-
-    fun previewCardBrush(): Brush = Brush.verticalGradient(
-        0.00f to tileColor,
-        0.55f to bgMid,
-        1.00f to bgLower
-    )
 }
 
 object MiriaPalettes {
     val Sprout = MiriaCharacterPalette(
-        id = "sprout",
-        name = "Sprout",
-        bgTop = Color(0xFFC2E9C5),
-        bgMid = Color(0xFFD6F1D8),
-        bgLower = Color(0xFFECF8ED),
-        tileColor = Color(0xFFC2E9C5),
-        accentPill = Color(0xFFB3DFB7),
-        micGlow = Color(0xFFC2E9C5),
-        micStroke = Color(0xFF1F3B27),
-        avatarPrimary = Color(0xFFA7DFA9),
-        avatarSecondary = Color(0xFFDDF5DE),
-        avatarBlush = Color(0xFFF4C5C9),
-        avatarEye = Color(0xFF285535)
+        id = "sprout", name = "Sprout",
+        bgTop = Color(0xFFC2E9C5), bgMid = Color(0xFFD6F1D8), bgLower = Color(0xFFECF8ED),
+        tileColor = Color(0xFFC2E9C5), accentPill = Color(0xFFB3DFB7),
+        micGlow = Color(0xFFC2E9C5), micStroke = Color(0xFF1F3B27),
+        avatarPrimary = Color(0xFFA7DFA9), avatarSecondary = Color(0xFFDDF5DE),
+        avatarBlush = Color(0xFFF4C5C9), avatarEye = Color(0xFF285535)
     )
 
     val Lemon = MiriaCharacterPalette(
-        id = "lemon",
-        name = "Lemon",
-        bgTop = Color(0xFFFCEAA3),
-        bgMid = Color(0xFFFDF0BE),
-        bgLower = Color(0xFFFEF7DF),
-        tileColor = Color(0xFFFCEAA3),
-        accentPill = Color(0xFFF5DF8A),
-        micGlow = Color(0xFFFCEAA3),
-        micStroke = Color(0xFF453A14),
-        avatarPrimary = Color(0xFFFBE17D),
-        avatarSecondary = Color(0xFFFFF5CC),
-        avatarBlush = Color(0xFFF8B9AD),
-        avatarEye = Color(0xFF2D5E86)
+        id = "lemon", name = "Lemon",
+        bgTop = Color(0xFFFCEAA3), bgMid = Color(0xFFFDF0BE), bgLower = Color(0xFFFEF7DF),
+        tileColor = Color(0xFFFCEAA3), accentPill = Color(0xFFF5DF8A),
+        micGlow = Color(0xFFFCEAA3), micStroke = Color(0xFF453A14),
+        avatarPrimary = Color(0xFFFBE17D), avatarSecondary = Color(0xFFFFF5CC),
+        avatarBlush = Color(0xFFF8B9AD), avatarEye = Color(0xFF2D5E86)
     )
 
     val DawnMist = MiriaCharacterPalette(
-        id = "dawn_mist",
-        name = "Dawn Mist",
-        bgTop = Color(0xFFCED6F6),
-        bgMid = Color(0xFFD7DBF8),
-        bgLower = Color(0xFFE7E8F8),
-        tileColor = Color(0xFFAFCFE9),
-        accentPill = Color(0xFFB9CCF0),
-        micGlow = Color(0xFFC5D0F3),
-        micStroke = Color(0xFF2A364E),
-        avatarPrimary = Color(0xFFA5C8EC),
-        avatarSecondary = Color(0xFFDCE6FA),
-        avatarBlush = Color(0xFFF6C1CC),
-        avatarEye = Color(0xFF244D6C)
+        id = "dawn_mist", name = "Dawn Mist",
+        bgTop = Color(0xFFCED6F6), bgMid = Color(0xFFD7DBF8), bgLower = Color(0xFFE7E8F8),
+        tileColor = Color(0xFFAFCFE9), accentPill = Color(0xFFB9CCF0),
+        micGlow = Color(0xFFC5D0F3), micStroke = Color(0xFF2A364E),
+        avatarPrimary = Color(0xFFA5C8EC), avatarSecondary = Color(0xFFDCE6FA),
+        avatarBlush = Color(0xFFF6C1CC), avatarEye = Color(0xFF244D6C)
     )
 
     val ClearBreath = MiriaCharacterPalette(
-        id = "clear_breath",
-        name = "Clear Breath",
-        bgTop = Color(0xFFBFD2F1),
-        bgMid = Color(0xFFD4E1F6),
-        bgLower = Color(0xFFEAF0FA),
-        tileColor = Color(0xFFBFD2F1),
-        accentPill = Color(0xFFB1C7ED),
-        micGlow = Color(0xFFBFD2F1),
-        micStroke = Color(0xFF24344D),
-        avatarPrimary = Color(0xFFA9C3EC),
-        avatarSecondary = Color(0xFFE0EAFA),
-        avatarBlush = Color(0xFFF3C5CE),
-        avatarEye = Color(0xFF235262)
+        id = "clear_breath", name = "Clear Breath",
+        bgTop = Color(0xFFBFD2F1), bgMid = Color(0xFFD4E1F6), bgLower = Color(0xFFEAF0FA),
+        tileColor = Color(0xFFBFD2F1), accentPill = Color(0xFFB1C7ED),
+        micGlow = Color(0xFFBFD2F1), micStroke = Color(0xFF24344D),
+        avatarPrimary = Color(0xFFA9C3EC), avatarSecondary = Color(0xFFE0EAFA),
+        avatarBlush = Color(0xFFF3C5CE), avatarEye = Color(0xFF235262)
     )
 
     val NoonNap = MiriaCharacterPalette(
-        id = "noon_nap",
-        name = "Noon Nap",
-        bgTop = Color(0xFFEAB7E2),
-        bgMid = Color(0xFFF0B2DA),
-        bgLower = Color(0xFFFADDE2),
-        tileColor = Color(0xFFEDB9CE),
-        accentPill = Color(0xFFE5B5D8),
-        micGlow = Color(0xFFE8BBE2),
-        micStroke = Color(0xFF481149),
-        avatarPrimary = Color(0xFFECAFC8),
-        avatarSecondary = Color(0xFFFCE2EC),
-        avatarBlush = Color(0xFFF5A9C1),
-        avatarEye = Color(0xFF56346C)
+        id = "noon_nap", name = "Noon Nap",
+        bgTop = Color(0xFFEAB7E2), bgMid = Color(0xFFF0B2DA), bgLower = Color(0xFFFADDE2),
+        tileColor = Color(0xFFEDB9CE), accentPill = Color(0xFFE5B5D8),
+        micGlow = Color(0xFFE8BBE2), micStroke = Color(0xFF481149),
+        avatarPrimary = Color(0xFFECAFC8), avatarSecondary = Color(0xFFFCE2EC),
+        avatarBlush = Color(0xFFF5A9C1), avatarEye = Color(0xFF56346C)
     )
 
     val Mocha = MiriaCharacterPalette(
-        id = "mocha",
-        name = "Mocha",
-        bgTop = Color(0xFFF9C79B),
-        bgMid = Color(0xFFF3B687),
-        bgLower = Color(0xFFFCE8CA),
-        tileColor = Color(0xFFC59C8A),
-        accentPill = Color(0xFFD9B6A4),
-        micGlow = Color(0xFFF2C6A1),
-        micStroke = Color(0xFF3F3617),
-        avatarPrimary = Color(0xFFC9A08C),
-        avatarSecondary = Color(0xFFF3E0D4),
-        avatarBlush = Color(0xFFF0B5A5),
-        avatarEye = Color(0xFF4D3426)
+        id = "mocha", name = "Mocha",
+        bgTop = Color(0xFFF9C79B), bgMid = Color(0xFFF3B687), bgLower = Color(0xFFFCE8CA),
+        tileColor = Color(0xFFC59C8A), accentPill = Color(0xFFD9B6A4),
+        micGlow = Color(0xFFF2C6A1), micStroke = Color(0xFF3F3617),
+        avatarPrimary = Color(0xFFC9A08C), avatarSecondary = Color(0xFFF3E0D4),
+        avatarBlush = Color(0xFFF0B5A5), avatarEye = Color(0xFF4D3426)
     )
 
     val CallPink = MiriaCharacterPalette(
-        id = "call_pink",
-        name = "Call Pink",
-        bgTop = Color(0xFFF4ACE0),
-        bgMid = Color(0xFFFACDE8),
-        bgLower = Color(0xFFFCE5F2),
-        tileColor = Color(0xFFF4ACE0),
-        accentPill = Color(0xFFF5B7DF),
-        micGlow = Color(0xFFF5799C),
-        micStroke = Color(0xFF481149),
-        avatarPrimary = Color(0xFFF0B3DA),
-        avatarSecondary = Color(0xFFFCE0F0),
-        avatarBlush = Color(0xFFF5A3BC),
-        avatarEye = Color(0xFF5A3378)
+        id = "call_pink", name = "Call Pink",
+        bgTop = Color(0xFFF4ACE0), bgMid = Color(0xFFFACDE8), bgLower = Color(0xFFFCE5F2),
+        tileColor = Color(0xFFF4ACE0), accentPill = Color(0xFFF5B7DF),
+        micGlow = Color(0xFFF5799C), micStroke = Color(0xFF481149),
+        avatarPrimary = Color(0xFFF0B3DA), avatarSecondary = Color(0xFFFCE0F0),
+        avatarBlush = Color(0xFFF5A3BC), avatarEye = Color(0xFF5A3378)
     )
 
     val SummaryLavender = MiriaCharacterPalette(
-        id = "summary_lavender",
-        name = "Milky Way",
-        bgTop = Color(0xFFB3B0E8),
-        bgMid = Color(0xFFC7C5F0),
-        bgLower = Color(0xFFE6E4F7),
-        tileColor = Color(0xFFB9B2E5),
-        accentPill = Color(0xFFB9B2E5),
-        micGlow = Color(0xFFB9B2E5),
-        micStroke = Color(0xFF2B254A),
-        avatarPrimary = Color(0xFFC5C1EC),
-        avatarSecondary = Color(0xFFECEAF9),
-        avatarBlush = Color(0xFFF0C2D2),
-        avatarEye = Color(0xFF433C75)
+        id = "summary_lavender", name = "Milky Way",
+        bgTop = Color(0xFFB3B0E8), bgMid = Color(0xFFC7C5F0), bgLower = Color(0xFFE6E4F7),
+        tileColor = Color(0xFFB9B2E5), accentPill = Color(0xFFB9B2E5),
+        micGlow = Color(0xFFB9B2E5), micStroke = Color(0xFF2B254A),
+        avatarPrimary = Color(0xFFC5C1EC), avatarSecondary = Color(0xFFECEAF9),
+        avatarBlush = Color(0xFFF0C2D2), avatarEye = Color(0xFF433C75)
     )
 
-    val PickerOrder = listOf(
-        Sprout,
-        Lemon,
-        DawnMist,
-        ClearBreath,
-        NoonNap,
-        Mocha
-    )
+    val PickerOrder = listOf(Sprout, Lemon, DawnMist, ClearBreath, NoonNap, Mocha)
 }
 
 val LocalMiriaPalette = staticCompositionLocalOf { MiriaPalettes.DawnMist }
+val LocalMiriaFontFamily = staticCompositionLocalOf { MiSansFontFamily }
+val LocalMiriaWeightShift = staticCompositionLocalOf { 0 }
 
-val MiriaTypography = Typography(
+@Composable
+fun miriaWeight(base: FontWeight): FontWeight = base.shiftBy(LocalMiriaWeightShift.current)
+
+fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typography(
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.Bold.shiftBy(weightShift),
         fontSize = 27.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.015).em,
         color = MiriaColors.BodyDark
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.SemiBold.shiftBy(weightShift),
         fontSize = 20.sp,
         lineHeight = 25.sp,
         letterSpacing = (-0.015).em,
         color = MiriaColors.FocusedReply
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.SemiBold.shiftBy(weightShift),
         fontSize = 17.sp,
         lineHeight = 22.sp,
         letterSpacing = (-0.01).em,
         color = MiriaColors.DrawerRow
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.Medium.shiftBy(weightShift),
         fontSize = 16.sp,
         lineHeight = 21.sp,
         letterSpacing = (-0.015).em,
         color = MiriaColors.BodyText
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.Medium.shiftBy(weightShift),
         fontSize = 14.sp,
         lineHeight = 18.sp,
         letterSpacing = (-0.01).em,
         color = MiriaColors.SecondaryText
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontFamily = fontFamily,
+        fontWeight = FontWeight.Medium.shiftBy(weightShift),
         fontSize = 13.sp,
         lineHeight = 16.sp,
         letterSpacing = (-0.01).em,
@@ -320,13 +309,27 @@ private val MiriaLightColorScheme = lightColorScheme(
 @Composable
 fun MiriaTheme(
     palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
+    fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(LocalMiriaPalette provides palette) {
+    val config = LocalConfiguration.current
+    val weightShift = resolveWeightShift(fontWeightSetting, config.fontWeightAdjustment)
+    val typography = miriaTypography(MiSansFontFamily, weightShift)
+
+    CompositionLocalProvider(
+        LocalMiriaPalette provides palette,
+        LocalMiriaFontFamily provides MiSansFontFamily,
+        LocalMiriaWeightShift provides weightShift
+    ) {
         MaterialTheme(
             colorScheme = MiriaLightColorScheme,
-            typography = MiriaTypography,
-            content = content
-        )
+            typography = typography
+        ) {
+            CompositionLocalProvider(
+                LocalTextStyle provides typography.bodyLarge
+            ) {
+                content()
+            }
+        }
     }
 }

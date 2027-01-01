@@ -57,6 +57,7 @@ fun AttachmentSheet(
     onDismiss: () -> Unit,
     onSelectAttachment: (String) -> Unit,
     onStartCallDemo: () -> Unit,
+    onTryBrowserDemo: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = LocalMiriaPalette.current
@@ -174,6 +175,41 @@ fun AttachmentSheet(
             }
 
             Spacer(modifier = Modifier.height(14.pt))
+
+            // Quick AI browser demo prompt row
+            MiriaFeatheredPill(
+                color = MiriaColors.OptionRow,
+                cornerRadius = 18.pt,
+                featherRadius = 6.dp,
+                inset = 1.5.dp,
+                contentPadding = PaddingValues(horizontal = 14.pt, vertical = 12.pt),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.pt)
+                    .tactilePress(onClick = onTryBrowserDemo)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "試試代瀏覽：幫我找濟州島的海景民宿",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.5.sp,
+                        color = MiriaColors.BodyDark,
+                        maxLines = 1
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = Color(0xFF56555E),
+                        modifier = Modifier.size(18.pt)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.pt))
 
             // Call assistant action row
             MiriaFeatheredPill(
