@@ -226,15 +226,15 @@
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
     <string name="perm_all_ready">所有權限皆已就緒</string>
-    <string name="history_title">歷史對話</string>
-    <string name="history_clear_all">全部清除</string>
-    <string name="history_empty">尚無歷史對話</string>
+    <string name="history_title">副聊天室</string>
+    <string name="history_clear_all">全部刪除</string>
+    <string name="history_empty">尚無副聊天室</string>
     <string name="history_no_messages">沒有訊息</string>
     <string name="history_current">目前</string>
-    <string name="history_delete_title">刪除這段對話？</string>
-    <string name="history_delete_body">「%1$s」及其所有訊息將被永久刪除。</string>
-    <string name="history_clear_title">清除所有歷史對話？</string>
-    <string name="history_clear_body">所有對話及其訊息都將被永久刪除。已儲存的記憶會保留。</string>
+    <string name="history_delete_title">刪除這個副聊天室？</string>
+    <string name="history_delete_body">「%1$s」及其所有訊息將被永久刪除。主聊天室會保留。</string>
+    <string name="history_clear_title">刪除所有副聊天室？</string>
+    <string name="history_clear_body">所有副聊天室及其訊息都將被永久刪除。主聊天室和已儲存的記憶會保留。</string>
     <string name="message_copy">複製</string>
     <string name="message_actions">訊息操作</string>
     <plurals name="history_message_count">
@@ -247,4 +247,7 @@
     <string name="models_multi_hint">已選 %1$d 個 · 點選模型以新增或移除</string>
     <string name="models_custom_label">新增自訂模型</string>
     <string name="models_custom_add">新增</string>
+    <string name="chat_main_title">主聊天室</string>
+    <string name="chat_new_side">+ 新建副聊天室</string>
+    <string name="chat_untitled_side">新副聊天室</string>
 </resources>

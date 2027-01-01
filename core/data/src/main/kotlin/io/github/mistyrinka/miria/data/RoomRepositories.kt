@@ -134,6 +134,8 @@ class ConversationRepository(private val dao: ConversationDao) {
         return id
     }
 
+    suspend fun firstConversationId(): String? = dao.firstConversationId()
+
     suspend fun exists(conversationId: String): Boolean = dao.getConversation(conversationId) != null
 
     fun observeHistory(): Flow<List<ConversationHistoryItem>> =

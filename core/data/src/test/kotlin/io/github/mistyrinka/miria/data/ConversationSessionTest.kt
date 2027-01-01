@@ -44,6 +44,8 @@ class ConversationSessionTest {
         override suspend fun deleteMessagesForConversation(conversationId: String) {
             messages.value = messages.value.filterNot { it.conversationId == conversationId }
         }
+        override suspend fun firstConversationId(): String? =
+            conversations.value.minByOrNull { it.createdAtMs }?.id
         override suspend fun getConversation(id: String) = conversations.value.firstOrNull { it.id == id }
         override fun observeAllMessages(): Flow<List<MessageEntity>> = messages
         override suspend fun deleteMessage(conversationId: String, messageId: String) {
@@ -67,9 +69,10 @@ class ConversationSessionTest {
             )
         )
         val session = ConversationSession(repo, firstStore)
-        assertEquals(LoadedConversation(null), session.restore())
-
-        val first = session.create("First conversation")
+        // An existing conversation from an older version becomes Main chat.
+        val first = repo.createConversation("First conversation")
+        assertEquals(first, session.restore().id)
+        assertEquals(first, firstStore.mainConversationId())
         val firstMessage = repo.appendMessage(first, MessageRole.USER, "Hello")
         val reply = repo.appendMessage(first, MessageRole.ASSISTANT, "Hi")
         val second = session.create("Second conversation")
@@ -119,18 +122,65 @@ class ConversationSessionTest {
             assertFalse(repo.exists(third))
             assertFalse(dao.messages.value.any { it.id == thirdMessage.id })
 
+            // Side chat remains active across restoration.
+            val fourth = restarted.create("Fourth")
+            restarted.open(fourth)
+            assertEquals(fourth, restarted.restore().id)
+            assertEquals(first, restarted.ensureMain())
+            var mainProtected = false
+            try {
+                restarted.deleteConversation(first, fourth)
+            } catch (_: IllegalStateException) {
+                mainProtected = true
+            }
+            assertTrue(mainProtected)
+            assertTrue(repo.exists(first))
+
             reopenedStore.setLastActiveConversationId("missing")
             assertEquals(first, restarted.restore().id)
             reopenedStore.setLastActiveConversationId(null)
             assertEquals(first, restarted.restore().id)
 
-            restarted.clearAll()
-            assertTrue(repo.listConversations().isEmpty())
-            assertTrue(dao.messages.value.isEmpty())
-            assertNull(reopenedStore.lastActiveConversationId())
-            assertEquals(LoadedConversation(null), restarted.restore())
+            val mainMessage = repo.appendMessage(first, MessageRole.USER, "Keep main message")
+            repo.appendMessage(fourth, MessageRole.USER, "Remove side message")
+            restarted.open(fourth)
+            val cleared = restarted.clearAll()
+            assertEquals(first, cleared.id)
+            assertEquals(listOf(first), repo.listConversations().map { it.id })
+            assertEquals(listOf(mainMessage.id), dao.messages.value.map { it.id })
+            assertEquals(first, reopenedStore.lastActiveConversationId())
+            assertEquals(first, reopenedStore.mainConversationId())
+            assertEquals(cleared, restarted.restore())
         } finally {
             secondJob.cancelAndJoin()
         }
+    }
+
+    @Test
+    fun firstSideChatCreatesAndPreservesMainChat() = runBlocking {
+        val prefs = object : ActiveConversationStore {
+            var active: String? = null
+            var main: String? = null
+            override suspend fun lastActiveConversationId() = active
+            override suspend fun setLastActiveConversationId(id: String?) { active = id }
+            override suspend fun mainConversationId() = main
+            override suspend fun setMainConversationId(id: String) { main = id }
+        }
+        val repo = ConversationRepository(FakeDao())
+        val session = ConversationSession(repo, prefs)
+        assertEquals(LoadedConversation(null), session.restore(createMainForDemo = true))
+
+        val side = session.create()
+        val main = checkNotNull(prefs.main)
+        assertNotEquals(main, side)
+        assertEquals(setOf(main, side), repo.listConversations().map { it.id }.toSet())
+        assertEquals(side, session.restore().id)
+        assertEquals(main, session.openMain().id)
+
+        session.open(side)
+        val replacement = session.deleteConversation(side, side)
+        assertEquals(main, replacement?.id)
+        assertEquals(main, prefs.active)
+        assertEquals(listOf(main), repo.listConversations().map { it.id })
     }
 }

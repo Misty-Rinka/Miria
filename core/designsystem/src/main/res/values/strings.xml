@@ -16,7 +16,7 @@
     <!-- Drawer -->
     <string name="drawer_qotd_label">Question of the day</string>
     <string name="drawer_qotd_title">30 minutes to spare?</string>
-    <string name="drawer_new_chat">New conversation</string>
+    <string name="drawer_new_chat">New side chat</string>
     <string name="drawer_models">AI Sources</string>
     <string name="drawer_memory">Memory</string>
     <string name="drawer_character">Character</string>
@@ -235,15 +235,15 @@ related chats.</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="perm_all_ready">All permissions are ready</string>
-    <string name="history_title">History</string>
-    <string name="history_clear_all">Clear all</string>
-    <string name="history_empty">No conversations yet</string>
+    <string name="history_title">Side chats</string>
+    <string name="history_clear_all">Delete all</string>
+    <string name="history_empty">No side chats yet</string>
     <string name="history_no_messages">No messages</string>
     <string name="history_current">Current</string>
-    <string name="history_delete_title">Delete conversation?</string>
-    <string name="history_delete_body">“%1$s” and all of its messages will be permanently deleted.</string>
-    <string name="history_clear_title">Clear all conversation history?</string>
-    <string name="history_clear_body">All conversations and their messages will be permanently deleted. Saved memories will be kept.</string>
+    <string name="history_delete_title">Delete side chat?</string>
+    <string name="history_delete_body">“%1$s” and all of its messages will be permanently deleted. Main chat will be kept.</string>
+    <string name="history_clear_title">Delete all side chats?</string>
+    <string name="history_clear_body">All side chats and their messages will be permanently deleted. Main chat and saved memories will be kept.</string>
     <string name="message_copy">Copy</string>
     <string name="message_actions">Message actions</string>
     <plurals name="history_message_count">
@@ -256,4 +256,7 @@ related chats.</string>
     <string name="models_multi_hint">%1$d selected · Tap models to add or remove them</string>
     <string name="models_custom_label">Add a custom model</string>
     <string name="models_custom_add">Add</string>
+    <string name="chat_main_title">Main chat</string>
+    <string name="chat_new_side">+ New side chat</string>
+    <string name="chat_untitled_side">New side chat</string>
 </resources>

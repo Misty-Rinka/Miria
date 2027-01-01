@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +38,8 @@ import java.util.Locale
 fun ConversationHistoryScreen(
     conversations: List<ConversationHistoryItem>,
     activeConversationId: String?,
+    mainConversationId: String?,
+    onNewSideChat: () -> Unit,
     onOpen: (String) -> Unit,
     onDelete: (String) -> Unit,
     onClearAll: () -> Unit,
@@ -54,6 +57,8 @@ fun ConversationHistoryScreen(
     val dark = LocalMiriaDark.current
     val danger = if (dark) Color(0xFFFF9C9C) else Color(0xFFB3261E)
     var deleting by remember { mutableStateOf<ConversationHistoryItem?>(null) }
+    val mainChat = conversations.firstOrNull { it.id == mainConversationId }
+    val sideChats = conversations.filterNot { it.id == mainConversationId }
     var clearing by remember { mutableStateOf(false) }
 
     Column(
@@ -86,7 +91,7 @@ fun ConversationHistoryScreen(
                 color = MiriaColors.BodyDark,
                 modifier = Modifier.weight(1f)
             )
-            if (conversations.isNotEmpty()) {
+            if (sideChats.isNotEmpty()) {
                 TextButton(onClick = { clearing = true }) {
                     Text(
                         stringResource(R.string.history_clear_all),
@@ -97,7 +102,86 @@ fun ConversationHistoryScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
-        if (conversations.isEmpty()) {
+        // Main chat stays pinned above the scrolling side-chat list.
+        val mainShape = RoundedCornerShape(18.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(mainShape)
+                .background(if (dark) Color(0xFF28263F) else Color(0xFFEEEBF9))
+                .border(1.dp, if (dark) Color(0xFF514B78) else Color(0xFFD6D0EF), mainShape)
+                .clickable { mainConversationId?.let(onOpen) }
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.chat_main_title),
+                        fontFamily = fontFamily,
+                        fontSize = 17.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = MiriaColors.BodyDark
+                    )
+                    if (mainConversationId != null && mainConversationId == activeConversationId) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.history_current),
+                            fontFamily = fontFamily,
+                            fontSize = 11.5.sp,
+                            color = if (dark) Color(0xFFD5D0FF) else Color(0xFF554C99)
+                        )
+                    }
+                }
+                Text(
+                    text = mainChat?.snippet?.ifBlank { stringResource(R.string.history_no_messages) }
+                        ?: stringResource(R.string.history_no_messages),
+                    fontFamily = fontFamily,
+                    fontSize = 14.sp,
+                    color = MiriaColors.SecondaryText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (mainChat != null) {
+                    Text(
+                        text = pluralStringResource(R.plurals.history_message_count, mainChat.messageCount, mainChat.messageCount),
+                        fontFamily = fontFamily,
+                        fontSize = 12.sp,
+                        color = MiriaColors.SecondaryText
+                    )
+                }
+            }
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowForward,
+                contentDescription = null,
+                tint = MiriaColors.SecondaryText
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.history_title),
+                fontFamily = fontFamily,
+                fontSize = 16.sp,
+                fontWeight = miriaWeight(FontWeight.SemiBold),
+                color = MiriaColors.BodyDark,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onNewSideChat) {
+                Text(
+                    text = stringResource(R.string.chat_new_side),
+                    fontFamily = fontFamily,
+                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                    color = if (dark) Color(0xFFD5D0FF) else Color(0xFF554C99)
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (sideChats.isEmpty()) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.history_empty),
@@ -112,9 +196,9 @@ fun ConversationHistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
-                items(conversations, key = { it.id }) { conversation ->
+                items(sideChats, key = { it.id }) { conversation ->
                     val title = if (conversation.title == "New chat" && conversation.messageCount == 0) {
-                        stringResource(R.string.drawer_new_chat)
+                        stringResource(R.string.chat_untitled_side)
                     } else conversation.title
                     val active = conversation.id == activeConversationId
                     val shape = RoundedCornerShape(18.dp)
@@ -207,7 +291,7 @@ fun ConversationHistoryScreen(
                     else stringResource(
                         R.string.history_delete_body,
                         if (target?.title == "New chat" && target.messageCount == 0)
-                            stringResource(R.string.drawer_new_chat) else target?.title.orEmpty()
+                            stringResource(R.string.chat_untitled_side) else target?.title.orEmpty()
                     ),
                     fontFamily = fontFamily,
                     color = MiriaColors.SecondaryText

@@ -77,6 +77,9 @@ interface ConversationDao {
     @Query("DELETE FROM messages WHERE conversationId = :conversationId")
     suspend fun deleteMessagesForConversation(conversationId: String)
 
+    @Query("SELECT id FROM conversations ORDER BY createdAtMs ASC, rowid ASC LIMIT 1")
+    suspend fun firstConversationId(): String?
+
     @Query("SELECT * FROM conversations WHERE id = :id LIMIT 1")
     suspend fun getConversation(id: String): ConversationEntity?
 

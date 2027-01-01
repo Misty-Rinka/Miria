@@ -208,6 +208,7 @@ fun MiriaApp(
     var conversationReady by remember { mutableStateOf(false) }
     var conversationTransition by remember { mutableStateOf(false) }
     var skipDemoModeTransitionReload by remember { mutableStateOf(false) }
+    var mainConversationId by remember { mutableStateOf<String?>(null) }
     var history by remember { mutableStateOf<List<ConversationHistoryItem>>(emptyList()) }
 
     LaunchedEffect(conversationRepo) {
@@ -265,7 +266,8 @@ fun MiriaApp(
             themeMode = saved.themeMode
             if (first) {
                 try {
-                    val restored = conversationSession.restore()
+                    val restored = conversationSession.restore(createMainForDemo = saved.demoModeEnabled)
+                    mainConversationId = appPrefs.activeConversationStore.mainConversationId()
                     applyConversation(restored, saved.demoModeEnabled)
                 } catch (e: CancellationException) {
                     throw e
@@ -375,7 +377,7 @@ fun MiriaApp(
 
         streamingJob = scope.launch {
             try {
-                val convId = state.conversationId ?: conversationSession.create(prompt.take(36)).also {
+                val convId = state.conversationId ?: conversationSession.openMain().id!!.also {
                     state = state.copy(conversationId = it)
                 }
                 conversationSession.markActive(convId)
@@ -542,6 +544,7 @@ fun MiriaApp(
         stopChatGeneration()
         val demo = state.demoModeEnabled
         val newId = conversationSession.create()
+        mainConversationId = conversationSession.ensureMain()
         applyConversation(LoadedConversation(newId), demo)
         state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Chat, inputText = "")
     }
@@ -566,6 +569,7 @@ fun MiriaApp(
     }
 
     fun deleteConversation(id: String) = changeConversation {
+        if (id == conversationSession.ensureMain()) return@changeConversation
         val current = state.conversationId
         if (id == current) stopChatGeneration()
         val replacement = conversationSession.deleteConversation(id, current)
@@ -576,10 +580,16 @@ fun MiriaApp(
     }
 
     fun clearAllConversations() = changeConversation {
-        stopChatGeneration()
-        val cleared = conversationSession.clearAll()
-        applyConversation(cleared, state.demoModeEnabled)
-        state = state.copy(messages = emptyList())
+        val main = conversationSession.ensureMain()
+        if (state.conversationId == main) {
+            // Keep any response in Main chat running while removing side chats.
+            for (c in conversationRepo.listConversations()) {
+                if (c.id != main) conversationSession.deleteConversation(c.id, main)
+            }
+        } else {
+            stopChatGeneration()
+            applyConversation(conversationSession.clearAll(), state.demoModeEnabled)
+        }
     }
 
     fun appendLocalUserMessage(text: String) {
@@ -588,7 +598,7 @@ fun MiriaApp(
             state = state.copy(messages = state.messages + ChatMessage(id = id, isUser = true, text = text))
         } else {
             changeConversation {
-                val convId = state.conversationId ?: conversationSession.create(text.take(36)).also {
+                val convId = state.conversationId ?: conversationSession.openMain().id!!.also {
                     state = state.copy(conversationId = it)
                 }
                 conversationSession.markActive(convId)
@@ -724,19 +734,21 @@ fun MiriaApp(
                                         appPrefs.setMemoryStorageMode(memMode)
                                         appPrefs.setOnboardingCompleted(true)
                                         if (realMode) {
+                                            val main = conversationSession.ensureMain()
+                                            mainConversationId = main
                                             val existing = if (keepExisting) {
                                                 conversationSession.open(previousId!!)
                                             } else {
                                                 conversationSession.restore()
                                             }
-                                            if (existing?.id != null) {
-                                                applyConversation(existing, false)
-                                            } else {
-                                                val id = conversationSession.create()
+                                            if (existing?.id == main && existing.messages.isEmpty()) {
                                                 val savedGreeting = conversationRepo.appendMessage(
-                                                    id, MessageRole.ASSISTANT, greeting
+                                                    main, MessageRole.ASSISTANT, greeting
                                                 )
-                                                applyConversation(LoadedConversation(id, listOf(savedGreeting)), false)
+                                                conversationSession.markActive(main)
+                                                applyConversation(LoadedConversation(main, listOf(savedGreeting)), false)
+                                            } else {
+                                                applyConversation(existing ?: conversationSession.openMain(), false)
                                             }
                                         } else {
                                             applyConversation(LoadedConversation(null), true)
@@ -759,7 +771,10 @@ fun MiriaApp(
                                 },
                                 onNewChatClick = { startNewConversation() },
                                 onHistoryClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.History)
+                                    scope.launch {
+                                        mainConversationId = conversationSession.ensureMain()
+                                        state = state.copy(isDrawerOpen = false, screen = MiriaScreen.History)
+                                    }
                                 },
                                 onModelsClick = {
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.ModelsSettings)
@@ -1044,7 +1059,9 @@ fun MiriaApp(
                         MiriaScreen.History -> {
                             ConversationHistoryScreen(
                                 conversations = history,
+                                mainConversationId = mainConversationId,
                                 activeConversationId = state.conversationId,
+                                onNewSideChat = { startNewConversation() },
                                 onOpen = { openConversation(it) },
                                 onDelete = { deleteConversation(it) },
                                 onClearAll = { clearAllConversations() },

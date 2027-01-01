@@ -935,7 +935,9 @@ class MiriaScreenshotTest {
                             ConversationHistoryItem("h2", "晚餐食譜", "番茄和雞蛋很容易做。", 3, today - 86_400_000),
                             ConversationHistoryItem("h3", "New chat", "", 0, today - 172_800_000)
                         ),
-                        activeConversationId = "h1",
+                        activeConversationId = "h2",
+                        mainConversationId = "h1",
+                        onNewSideChat = {},
                         onOpen = {}, onDelete = {}, onClearAll = {}, onBack = {}
                     )
                 }
@@ -957,7 +959,9 @@ class MiriaScreenshotTest {
                             ConversationHistoryItem("h2", "晚餐食譜", "番茄和雞蛋很容易做。", 3, today - 86_400_000),
                             ConversationHistoryItem("h3", "New chat", "", 0, today - 172_800_000)
                         ),
-                        activeConversationId = "h1",
+                        activeConversationId = "h2",
+                        mainConversationId = "h1",
+                        onNewSideChat = {},
                         onOpen = {}, onDelete = {}, onClearAll = {}, onBack = {}
                     )
                 }
