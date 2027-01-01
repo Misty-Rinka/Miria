@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.pt
@@ -84,343 +86,297 @@ private val sampleListings = listOf(
     )
 )
 
+private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float =
+    start + (stop - start) * fraction
+
 /**
- * Collapsed 3D-tilted translucent browser card floating to the right of the character
- * (spec: x 205..375 pt, y 105..215 pt).
+ * Single continuous morphing browser surface interpolating smoothly between
+ * collapsed 3D-tilted card (expandProgress = 0f) and expanded flat browser (expandProgress = 1f).
+ * Reversible mid-flight over the measured 500 ms easing curve.
  */
 @Composable
-fun CollapsedBrowserCard(
-    onExpand: () -> Unit,
+fun MorphingBrowserCard(
+    expandProgress: Float,
+    onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val p = expandProgress.coerceIn(0f, 1f)
     val density = LocalDensity.current.density
-    Box(
-        modifier = modifier
-            .size(width = 186.pt, height = 132.pt)
-            .tactilePress(onClick = onExpand)
-    ) {
-        // Faint second ghost layer offset up-left
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .offset(x = (-6).pt, y = (-5).pt)
-                .graphicsLayer {
-                    rotationY = 26f
-                    rotationX = 8f
-                    rotationZ = 4f
-                    cameraDistance = 12f * density
-                    alpha = 0.42f
-                }
-                .clip(RoundedCornerShape(16.pt))
-                .background(Color.White.copy(alpha = 0.65f))
-                .blur(3.dp)
-        )
 
-        // Primary 3D tilted translucent card
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val expandedWidth = maxWidth - 28.pt
+        val collapsedWidth = 186.pt
+        val cardWidth = lerp(collapsedWidth, expandedWidth, p)
+        val cardHeight = lerp(132.pt, 232.pt, p)
+
+        val collapsedX = maxWidth - collapsedWidth - 16.pt
+        val expandedX = 14.pt
+        val cardX = lerp(collapsedX, expandedX, p)
+        val cardY = lerp(104.pt, 296.pt, p)
+
+        val rotY = lerpFloat(26f, 0f, p)
+        val rotX = lerpFloat(8f, 0f, p)
+        val rotZ = lerpFloat(4f, 0f, p)
+        val cornerRadius = lerp(16.pt, 22.pt, p)
+        val surfaceAlpha = lerpFloat(0.80f, 1.0f, p)
+        val contentBlur = lerp(2.0.dp, 0.dp, p)
+        val ghostAlpha = lerpFloat(0.42f, 0f, p)
+
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    rotationY = 26f
-                    rotationX = 8f
-                    rotationZ = 4f
-                    cameraDistance = 12f * density
-                    alpha = 0.78f
-                }
-                .clip(RoundedCornerShape(16.pt))
-                .background(Color.White.copy(alpha = 0.84f))
-                .border(
-                    width = 1.dp,
-                    color = Color.White.copy(alpha = 0.9f),
-                    shape = RoundedCornerShape(16.pt)
-                )
-                .padding(8.pt)
+                .offset(x = cardX, y = cardY)
+                .size(width = cardWidth, height = cardHeight)
+                .tactilePress(onClick = onToggle)
         ) {
+            // Faint ghost second layer (fades out smoothly during expansion)
+            if (ghostAlpha > 0.01f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .offset(x = (-6).pt * (1f - p), y = (-5).pt * (1f - p))
+                        .graphicsLayer {
+                            rotationY = rotY
+                            rotationX = rotX
+                            rotationZ = rotZ
+                            cameraDistance = 12f * density
+                            alpha = ghostAlpha
+                        }
+                        .clip(RoundedCornerShape(cornerRadius))
+                        .background(Color.White.copy(alpha = 0.65f))
+                        .blur(3.dp)
+                )
+            }
+
+            // Primary morphing browser surface
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(2.2.dp),
-                verticalArrangement = Arrangement.spacedBy(5.pt)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Jeju Stay",
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1F2A33)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color(0xFFEDEDF2))
-                            .padding(horizontal = 6.pt, vertical = 2.pt)
-                    ) {
-                        Text(
-                            text = "Oceanfront stays",
-                            fontSize = 6.5.sp,
-                            color = Color(0xFF42454E)
-                        )
+                    .graphicsLayer {
+                        rotationY = rotY
+                        rotationX = rotX
+                        rotationZ = rotZ
+                        cameraDistance = 12f * density
+                        alpha = surfaceAlpha
                     }
-                }
+                    .clip(RoundedCornerShape(cornerRadius))
+                    .background(Color.White.copy(alpha = lerpFloat(0.88f, 1.0f, p)))
+                    .border(
+                        width = 0.9.dp,
+                        color = Color(0xFFEAE9F2).copy(alpha = lerpFloat(0.95f, 0.85f, p)),
+                        shape = RoundedCornerShape(cornerRadius)
+                    )
+            ) {
+                // Toolbar chrome smoothly reveals as card expands
+                val toolbarHeight = lerp(0.dp, 30.pt, ((p - 0.15f) / 0.85f).coerceIn(0f, 1f))
+                val toolbarAlpha = ((p - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                if (toolbarHeight > 1.dp) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(toolbarHeight)
+                            .alpha(toolbarAlpha)
+                            .background(Color(0xFFFAFAFC))
+                            .padding(horizontal = 11.pt),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.5.pt)) {
+                            Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficPink))
+                            Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficYellow))
+                            Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficGreen))
+                        }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.pt)
-                ) {
-                    sampleListings.forEach { item ->
-                        ListingThumb(
-                            listing = item,
+                        Spacer(modifier = Modifier.width(8.pt))
+
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronLeft,
+                            contentDescription = "Back",
+                            tint = Color(0xFF6B6D76),
+                            modifier = Modifier.size(13.pt)
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = "Forward",
+                            tint = Color(0xFFB5B6BE),
+                            modifier = Modifier.size(13.pt)
+                        )
+                        Spacer(modifier = Modifier.width(2.pt))
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Reload",
+                            tint = Color(0xFF6B6D76),
+                            modifier = Modifier.size(11.pt)
+                        )
+
+                        Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(46.pt),
-                            cornerRadiusDp = 6f,
-                            showHeart = false
+                                .padding(horizontal = 6.pt)
+                                .clip(CircleShape)
+                                .background(Color(0xFFF3F3F7))
+                                .padding(horizontal = 8.pt, vertical = 3.pt),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.pt)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = null,
+                                    tint = Color(0xFF8C8E96),
+                                    modifier = Modifier.size(8.5.pt)
+                                )
+                                Text(
+                                    text = "jejustay.example/search",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color(0xFF4F515A),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+
+                        Icon(
+                            imageVector = Icons.Outlined.IosShare,
+                            contentDescription = "Share",
+                            tint = Color(0xFF6B6D76),
+                            modifier = Modifier.size(11.5.pt)
+                        )
+                        Spacer(modifier = Modifier.width(6.pt))
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "New tab",
+                            tint = Color(0xFF6B6D76),
+                            modifier = Modifier.size(12.5.pt)
                         )
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.pt)
+                // Page content smoothly unblurs & expands from miniature to full scale
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(if (contentBlur > 0.2.dp) Modifier.blur(contentBlur) else Modifier)
+                        .padding(
+                            horizontal = lerp(8.pt, 12.pt, p),
+                            vertical = lerp(7.pt, 10.pt, p)
+                        ),
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    sampleListings.forEach { item ->
-                        Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(lerp(3.pt, 5.pt, p))
+                        ) {
+                            if (p > 0.35f) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Waves,
+                                    contentDescription = null,
+                                    tint = Color(0xFF3E9E8C),
+                                    modifier = Modifier
+                                        .size(15.pt)
+                                        .alpha(((p - 0.35f) / 0.65f).coerceIn(0f, 1f))
+                                )
+                            }
                             Text(
-                                text = item.title,
-                                fontSize = 6.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF2B2C32),
+                                text = "Jeju Stay",
+                                fontSize = lerpFloat(8.5f, 14f, p).sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.02).em,
+                                color = Color(0xFF142126),
                                 maxLines = 1
                             )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color(0xFFF1F1F4))
+                                .padding(
+                                    horizontal = lerp(6.pt, 14.pt, p),
+                                    vertical = lerp(2.pt, 5.pt, p)
+                                )
+                        ) {
                             Text(
-                                text = item.price,
-                                fontSize = 5.5.sp,
-                                color = Color(0xFF70737E),
+                                text = "Oceanfront stays",
+                                fontSize = lerpFloat(6.5f, 10.5f, p).sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF363840),
                                 maxLines = 1
                             )
+                        }
+
+                        if (p > 0.45f) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.pt),
+                                modifier = Modifier.alpha(((p - 0.45f) / 0.55f).coerceIn(0f, 1f))
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.FavoriteBorder,
+                                    contentDescription = null,
+                                    tint = Color(0xFF555860),
+                                    modifier = Modifier.size(13.pt)
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.Menu,
+                                    contentDescription = null,
+                                    tint = Color(0xFF555860),
+                                    modifier = Modifier.size(13.pt)
+                                )
+                            }
+                        }
+                    }
+
+                    if (p > 0.3f) {
+                        Text(
+                            text = "3 places by the sea",
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.015).em,
+                            color = MiriaColors.BodyDark,
+                            modifier = Modifier.alpha(((p - 0.3f) / 0.7f).coerceIn(0f, 1f))
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(lerp(4.pt, 7.pt, p))
+                    ) {
+                        sampleListings.forEach { item ->
+                            Column(modifier = Modifier.weight(1f)) {
+                                ListingThumb(
+                                    listing = item,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(lerp(52.pt, 73.pt, p)),
+                                    cornerRadiusDp = lerpFloat(6f, 10f, p),
+                                    showHeart = p > 0.5f
+                                )
+                                Spacer(modifier = Modifier.height(lerp(3.pt, 6.pt, p)))
+                                Text(
+                                    text = item.title,
+                                    fontSize = lerpFloat(6.5f, 11.5f, p).sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-0.015).em,
+                                    color = MiriaColors.BodyDark,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = item.price,
+                                    fontSize = lerpFloat(5.5f, 9.5f, p).sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MiriaColors.SecondaryText,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Expanded flat browser card (spec: x 14..379 pt, y 301..528 pt, corner radius 22 pt).
- */
-@Composable
-fun ExpandedBrowserCard(
-    onCollapse: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.pt)
-            .clip(RoundedCornerShape(22.pt))
-            .background(Color.White)
-            .border(
-                width = 0.8.dp,
-                color = Color(0xFFEBEAF2),
-                shape = RoundedCornerShape(22.pt)
-            )
-    ) {
-        // Browser chrome toolbar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .tactilePress(onClick = onCollapse)
-                .background(Color(0xFFFAFAFC))
-                .padding(horizontal = 11.pt, vertical = 8.pt),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Pastel traffic lights (6 pt diameter)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.5.pt)) {
-                Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficPink))
-                Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficYellow))
-                Box(Modifier.size(6.pt).clip(CircleShape).background(MiriaColors.TrafficGreen))
-            }
-
-            Spacer(modifier = Modifier.width(8.pt))
-
-            Icon(
-                imageVector = Icons.Rounded.ChevronLeft,
-                contentDescription = "Back",
-                tint = Color(0xFF6B6D76),
-                modifier = Modifier.size(13.pt)
-            )
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = "Forward",
-                tint = Color(0xFFB5B6BE),
-                modifier = Modifier.size(13.pt)
-            )
-            Spacer(modifier = Modifier.width(2.pt))
-            Icon(
-                imageVector = Icons.Rounded.Refresh,
-                contentDescription = "Reload",
-                tint = Color(0xFF6B6D76),
-                modifier = Modifier.size(11.pt)
-            )
-
-            // Centered address pill
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 6.pt)
-                    .clip(CircleShape)
-                    .background(Color(0xFFF3F3F7))
-                    .padding(horizontal = 8.pt, vertical = 3.pt),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.pt)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Lock,
-                        contentDescription = null,
-                        tint = Color(0xFF8C8E96),
-                        modifier = Modifier.size(8.5.pt)
-                    )
-                    Text(
-                        text = "jejustay.example/search",
-                        fontSize = 9.5.sp,
-                        color = Color(0xFF4F515A),
-                        maxLines = 1
-                    )
-                }
-            }
-
-            Icon(
-                imageVector = Icons.Outlined.IosShare,
-                contentDescription = "Share",
-                tint = Color(0xFF6B6D76),
-                modifier = Modifier.size(11.5.pt)
-            )
-            Spacer(modifier = Modifier.width(6.pt))
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = "New tab",
-                tint = Color(0xFF6B6D76),
-                modifier = Modifier.size(12.5.pt)
-            )
-        }
-
-        // Static placeholder web page content
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(horizontal = 12.pt, vertical = 10.pt)
-        ) {
-            // Site header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.pt)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Waves,
-                        contentDescription = null,
-                        tint = Color(0xFF3E9E8C),
-                        modifier = Modifier.size(15.pt)
-                    )
-                    Text(
-                        text = "Jeju Stay",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.02).em,
-                        color = Color(0xFF142126)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Color(0xFFF1F1F4))
-                        .padding(horizontal = 14.pt, vertical = 5.pt)
-                ) {
-                    Text(
-                        text = "Oceanfront stays",
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF363840)
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(6.pt)) {
-                    Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        tint = Color(0xFF555860),
-                        modifier = Modifier.size(13.pt)
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.Menu,
-                        contentDescription = null,
-                        tint = Color(0xFF555860),
-                        modifier = Modifier.size(13.pt)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.pt))
-
-            Text(
-                text = "3 places by the sea",
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.015).em,
-                color = MiriaColors.BodyDark
-            )
-
-            Spacer(modifier = Modifier.height(8.pt))
-
-            // 3 listing cards (photo ~109 x 73 pt, gap 7 pt, radius 10 pt)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(7.pt)
-            ) {
-                sampleListings.forEach { item ->
-                    Column(modifier = Modifier.weight(1f)) {
-                        ListingThumb(
-                            listing = item,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(73.pt),
-                            cornerRadiusDp = 10f,
-                            showHeart = true
-                        )
-                        Spacer(modifier = Modifier.height(6.pt))
-                        Text(
-                            text = item.title,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.015).em,
-                            color = MiriaColors.BodyDark,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = item.price,
-                            fontSize = 9.5.sp,
-                            color = MiriaColors.SecondaryText,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.pt))
         }
     }
 }
@@ -437,7 +393,6 @@ private fun ListingThumb(
             .clip(RoundedCornerShape(cornerRadiusDp.pt))
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Sky gradient
             drawRect(
                 brush = Brush.verticalGradient(
                     0.0f to listing.skyTop,
@@ -445,13 +400,11 @@ private fun ListingThumb(
                     1.0f to listing.seaColor
                 )
             )
-            // Horizon sea band
             drawRect(
                 color = listing.seaColor,
                 topLeft = Offset(0f, size.height * 0.56f),
                 size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.44f)
             )
-            // Minimalist architectural cottage silhouette
             drawRect(
                 color = listing.accentColor,
                 topLeft = Offset(size.width * 0.10f, size.height * 0.44f),
@@ -501,8 +454,8 @@ fun BrowserContextChip(
     ) {
         Text(
             text = label,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Normal,
+            fontSize = 15.5.sp,
+            fontWeight = FontWeight.Medium,
             letterSpacing = (-0.015).em,
             color = Color(0xFF45464E)
         )

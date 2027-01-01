@@ -1,10 +1,8 @@
 package io.github.mistyrinka.miria.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,39 +10,47 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.model.BrowserMode
 import io.github.mistyrinka.miria.model.ChatMessage
 import io.github.mistyrinka.miria.model.MiriaUiState
 import io.github.mistyrinka.miria.ui.components.BrowserContextChip
-import io.github.mistyrinka.miria.ui.components.CollapsedBrowserCard
-import io.github.mistyrinka.miria.ui.components.ExpandedBrowserCard
 import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
+import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette
@@ -64,24 +70,57 @@ fun ChatScreen(
     onCollapseBrowser: () -> Unit,
     onDismissContextChip: () -> Unit,
     modifier: Modifier = Modifier,
-    animateNewMessages: Boolean = true
+    animateNewMessages: Boolean = true,
+    simulatedImeBottom: Dp = 0.dp
 ) {
     val palette = LocalMiriaPalette.current
+    val density = LocalDensity.current
+    val scrollState = rememberScrollState()
+
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val liveImeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val imeBottom = maxOf(liveImeBottom, simulatedImeBottom)
+    val inputBottomPadding = if (imeBottom > 0.dp) imeBottom + 12.dp else maxOf(navBottom + 16.dp, 38.pt)
+
+    // Single continuous reversible browser morph progress (0 = collapsed, 1 = expanded)
+    val browserExpandProgress by animateFloatAsState(
+        targetValue = if (state.browserMode == BrowserMode.Expanded) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (state.browserMode == BrowserMode.Expanded) {
+                MiriaMotion.BROWSER_EXPAND_MS
+            } else {
+                MiriaMotion.BROWSER_COLLAPSE_MS
+            },
+            easing = MiriaMotion.Easing
+        ),
+        label = "browserMorphProgress"
+    )
+
+    // Keep latest message visible above the input bar when messages arrive or keyboard opens
+    val imeBottomPx = with(density) { imeBottom.toPx() }
+    LaunchedEffect(state.messages.size, imeBottomPx > 0f) {
+        if (imeBottomPx > 0f || state.messages.size > 2) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.chatBackgroundBrush())
     ) {
-        // 1. Placeholder character slot (left-cropped, x 0..200 pt, y 54..255 pt)
+        // 1. Placeholder character slot starting at y = 0 so aura extends behind status bar with zero cut
         PlaceholderAvatar(
             palette = palette,
             cropLeft = true,
             fadeBottom = true,
             fadeColor = Color.White,
+            scale = 1.04f,
+            verticalCenterFraction = 0.56f,
             modifier = Modifier
-                .offset(x = (-10).pt, y = 50.pt)
-                .size(width = 215.pt, height = 205.pt)
+                .offset(x = (-10).pt, y = 0.dp)
+                .size(width = 230.pt, height = 260.pt)
                 .tactilePress(onClick = onCharacterClick)
         )
 
@@ -95,50 +134,25 @@ fun ChatScreen(
                 onClick = onStatusClick,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 144.pt, end = 48.pt)
+                    .padding(top = maxOf(statusTop + 92.dp, 144.pt), end = 48.pt)
             )
         }
 
-        // 3. Collapsed 3D browser card (right of character, x ~205..375, y ~105..215)
-        AnimatedVisibility(
-            visible = state.browserMode == BrowserMode.Collapsed,
-            enter = fadeIn(tween(MiriaMotion.BROWSER_COLLAPSE_MS, easing = MiriaMotion.Easing)),
-            exit = fadeOut(tween(MiriaMotion.BROWSER_EXPAND_MS, easing = MiriaMotion.Easing)),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 104.pt, end = 16.pt)
-        ) {
-            CollapsedBrowserCard(onExpand = onExpandBrowser)
-        }
-
-        // 4. Main conversation + expanded browser column
+        // 3. Main conversation column
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 100.pt)
-                .verticalScroll(rememberScrollState())
+                .padding(bottom = inputBottomPadding + 62.pt)
+                .verticalScroll(scrollState)
         ) {
             when (state.browserMode) {
                 BrowserMode.None -> {
                     Spacer(modifier = Modifier.height(328.pt))
                 }
 
-                BrowserMode.Collapsed -> {
-                    Spacer(modifier = Modifier.height(304.pt))
-                    state.contextChipLabel?.let { label ->
-                        BrowserContextChip(
-                            label = label,
-                            onDismiss = onDismissContextChip,
-                            modifier = Modifier.padding(start = 22.pt)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(36.pt))
-                }
-
-                BrowserMode.Expanded -> {
-                    Spacer(modifier = Modifier.height(296.pt))
-                    ExpandedBrowserCard(onCollapse = onCollapseBrowser)
-                    Spacer(modifier = Modifier.height(22.pt))
+                BrowserMode.Collapsed, BrowserMode.Expanded -> {
+                    val topOffset = lerp(304.pt, 548.pt, browserExpandProgress)
+                    Spacer(modifier = Modifier.height(topOffset))
                     state.contextChipLabel?.let { label ->
                         BrowserContextChip(
                             label = label,
@@ -150,7 +164,6 @@ fun ChatScreen(
                 }
             }
 
-            // Message list
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(20.pt)
@@ -164,7 +177,21 @@ fun ChatScreen(
             }
         }
 
-        // 5. Bottom input row (38 pt above canvas bottom)
+        // 4. Continuous single-surface morphing browser card (collapsed <-> expanded)
+        if (state.browserMode != BrowserMode.None) {
+            MorphingBrowserCard(
+                expandProgress = browserExpandProgress,
+                onToggle = {
+                    if (state.browserMode == BrowserMode.Expanded) {
+                        onCollapseBrowser()
+                    } else {
+                        onExpandBrowser()
+                    }
+                }
+            )
+        }
+
+        // 5. Bottom input row riding smoothly above soft keyboard (WindowInsets.ime)
         MiriaInputRow(
             value = state.inputText,
             onValueChange = onInputChange,
@@ -172,7 +199,7 @@ fun ChatScreen(
             onMicOrSendClick = onMicOrSendClick,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 38.pt)
+                .padding(bottom = inputBottomPadding)
         )
     }
 }
@@ -205,14 +232,14 @@ fun StatusSummaryWidget(
                     text = date,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.5.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.Medium,
                     color = MiriaColors.StatusTime
                 )
                 Text(
                     text = day,
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
             }
@@ -222,7 +249,7 @@ fun StatusSummaryWidget(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
                     append(eventPrefix)
                     append(" ")
                 }
@@ -276,7 +303,7 @@ fun ChatMessageItem(
                 Text(
                     text = message.text,
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
                     letterSpacing = (-0.015).em,
                     color = if (message.isCallee) Color(0xFF4C3942) else MiriaColors.BodyDark
@@ -302,7 +329,7 @@ fun ChatMessageItem(
                     Text(
                         text = message.text,
                         fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 16.sp,
                         letterSpacing = (-0.015).em,
                         color = MiriaColors.BodyText
@@ -312,7 +339,7 @@ fun ChatMessageItem(
                 Text(
                     text = message.text,
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
                     letterSpacing = (-0.015).em,

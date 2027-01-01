@@ -7,11 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +46,8 @@ fun CharacterPickerScreen(
 ) {
     val row1 = MiriaPalettes.PickerOrder.take(3)
     val row2 = MiriaPalettes.PickerOrder.drop(3).take(3)
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = modifier
@@ -51,9 +57,8 @@ fun CharacterPickerScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 60.pt)
+                .padding(top = maxOf(statusTop + 12.dp, 60.pt))
         ) {
-            // Preview card (spec: x 19..373 pt, y 60..324 pt, radius ~68 pt)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -80,11 +85,10 @@ fun CharacterPickerScreen(
 
             Spacer(modifier = Modifier.height(32.pt))
 
-            // Screen title "Character" (spec: x 24 pt, y 360..380 pt, 27 pt bold)
             Text(
                 text = "Character",
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 fontSize = 27.sp,
                 letterSpacing = (-0.02).em,
                 color = MiriaColors.BodyDark,
@@ -93,7 +97,6 @@ fun CharacterPickerScreen(
 
             Spacer(modifier = Modifier.height(16.pt))
 
-            // Row 1 tiles (spec: 113 x 116 pt, column gap 9-10 pt)
             CharacterTileRow(
                 items = row1,
                 selectedId = selected.id,
@@ -102,7 +105,6 @@ fun CharacterPickerScreen(
 
             Spacer(modifier = Modifier.height(18.pt))
 
-            // Row 2 tiles
             CharacterTileRow(
                 items = row2,
                 selectedId = selected.id,
@@ -111,7 +113,6 @@ fun CharacterPickerScreen(
 
             Spacer(modifier = Modifier.height(16.pt))
 
-            // Peeking 3rd row tile (matches spec visual)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -134,7 +135,6 @@ fun CharacterPickerScreen(
             }
         }
 
-        // Done pill button (spec: x 20..372 pt, y 766..820 pt, height 54 pt)
         MiriaFeatheredPill(
             color = selected.accentPill,
             cornerRadius = 27.pt,
@@ -144,7 +144,7 @@ fun CharacterPickerScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 20.pt)
-                .padding(bottom = 32.pt)
+                .padding(bottom = maxOf(navBottom + 16.dp, 32.pt))
                 .fillMaxWidth()
                 .height(54.pt)
                 .tactilePress(onClick = onDone)
@@ -152,7 +152,7 @@ fun CharacterPickerScreen(
             Text(
                 text = "Done",
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
                 letterSpacing = (-0.015).em,
                 color = MiriaColors.BodyDark
@@ -216,7 +216,7 @@ private fun CharacterTileRow(
                         Text(
                             text = item.name,
                             fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             color = MiriaColors.BodyDark,
                             maxLines = 1
@@ -226,7 +226,7 @@ private fun CharacterTileRow(
                     Text(
                         text = item.name,
                         fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 13.sp,
                         color = MiriaColors.BodyDark,
                         maxLines = 1,

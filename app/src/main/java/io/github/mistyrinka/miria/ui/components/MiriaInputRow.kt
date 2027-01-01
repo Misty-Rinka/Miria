@@ -51,7 +51,7 @@ fun MiriaInputRow(
             .padding(horizontal = 16.pt),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // '+' feathered circle (48 pt)
+        // '+' feathered circle (48 pt) -> opens Attachment Sheet
         Box(
             modifier = Modifier
                 .size(48.pt)
@@ -66,7 +66,7 @@ fun MiriaInputRow(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Add,
-                contentDescription = "Menu",
+                contentDescription = "Attach",
                 tint = MiriaColors.BodyDark,
                 modifier = Modifier.size(22.pt)
             )
@@ -103,7 +103,7 @@ fun MiriaInputRow(
                         Text(
                             text = placeholder,
                             fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Normal,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.Placeholder,
@@ -117,7 +117,7 @@ fun MiriaInputRow(
                         cursorBrush = SolidColor(palette.micStroke),
                         textStyle = TextStyle(
                             fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Normal,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.BodyDark
@@ -209,6 +209,7 @@ fun MiriaCallInputRow(
                         Text(
                             text = "Message Miria only",
                             fontFamily = FontFamily.SansSerif,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
                             letterSpacing = (-0.015).em,
                             color = MiriaColors.Placeholder
@@ -220,6 +221,7 @@ fun MiriaCallInputRow(
                         singleLine = true,
                         textStyle = TextStyle(
                             fontFamily = FontFamily.SansSerif,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
                             color = MiriaColors.BodyDark
                         ),

@@ -1,10 +1,12 @@
 package io.github.mistyrinka.miria.ui.screens
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,33 +14,38 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Copyright
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -54,30 +61,50 @@ import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.pt
+import kotlinx.coroutines.launch
 
 @Composable
 fun DrawerHost(
     isOpen: Boolean,
-    onClose: () -> Unit,
+    onOpenChange: (Boolean) -> Unit,
     onQuestionCardClick: () -> Unit,
     onCharacterClick: () -> Unit,
     onSummaryClick: () -> Unit,
-    onCallDemoClick: () -> Unit,
-    onBrowserDemoClick: () -> Unit,
+    onCreditsClick: () -> Unit,
+    onDisplayClick: () -> Unit,
+    onPrivacyClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+    onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dragProgressOverride: Float? = null,
     content: @Composable () -> Unit
 ) {
-    val progress by animateFloatAsState(
-        targetValue = if (isOpen) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (isOpen) MiriaMotion.DRAWER_OPEN_MS else MiriaMotion.DRAWER_CLOSE_MS,
-            easing = MiriaMotion.Easing
-        ),
-        label = "drawerProgress"
-    )
-
     val density = LocalDensity.current
-    val translateXPx = with(density) { 264.pt.toPx() } * progress
+    val maxTranslatePx = with(density) { 264.pt.toPx() }
+    val leftEdgeSlopPx = with(density) { 96.dp.toPx() }
+    val scope = rememberCoroutineScope()
+
+    val animProgress = remember { Animatable(if (isOpen) 1f else 0f) }
+
+    LaunchedEffect(isOpen, dragProgressOverride) {
+        if (dragProgressOverride != null) {
+            animProgress.snapTo(dragProgressOverride.coerceIn(0f, 1f))
+        } else {
+            val target = if (isOpen) 1f else 0f
+            if (animProgress.targetValue != target) {
+                animProgress.animateTo(
+                    targetValue = target,
+                    animationSpec = tween(
+                        durationMillis = if (isOpen) MiriaMotion.DRAWER_OPEN_MS else MiriaMotion.DRAWER_CLOSE_MS,
+                        easing = MiriaMotion.Easing
+                    )
+                )
+            }
+        }
+    }
+
+    val progress = dragProgressOverride ?: animProgress.value
+    val translateXPx = maxTranslatePx * progress
     val scale = 1f - (0.15f * progress) // 1.0 -> 0.85
     val cornerRadius = (82f * progress).pt
 
@@ -85,17 +112,71 @@ fun DrawerHost(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .pointerInput(maxTranslatePx, isOpen) {
+                var trackingDrag = false
+                val velocityTracker = VelocityTracker()
+
+                detectHorizontalDragGestures(
+                    onDragStart = { startOffset ->
+                        // Allow opening from left edge (or anywhere when already open)
+                        trackingDrag = isOpen || startOffset.x <= leftEdgeSlopPx
+                        velocityTracker.resetTracking()
+                    },
+                    onDragCancel = {
+                        if (trackingDrag) {
+                            trackingDrag = false
+                            val settleOpen = animProgress.value > 0.35f
+                            scope.launch {
+                                animProgress.animateTo(
+                                    targetValue = if (settleOpen) 1f else 0f,
+                                    animationSpec = spring(dampingRatio = 0.86f, stiffness = 360f)
+                                )
+                                onOpenChange(settleOpen)
+                            }
+                        }
+                    },
+                    onDragEnd = {
+                        if (trackingDrag) {
+                            trackingDrag = false
+                            val vx = velocityTracker.calculateVelocity().x
+                            val settleOpen = when {
+                                vx > 450f -> true
+                                vx < -450f -> false
+                                else -> animProgress.value > 0.35f
+                            }
+                            scope.launch {
+                                animProgress.animateTo(
+                                    targetValue = if (settleOpen) 1f else 0f,
+                                    initialVelocity = vx / maxTranslatePx,
+                                    animationSpec = spring(dampingRatio = 0.86f, stiffness = 360f)
+                                )
+                                onOpenChange(settleOpen)
+                            }
+                        }
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        if (trackingDrag) {
+                            change.consume()
+                            velocityTracker.addPosition(change.uptimeMillis, change.position)
+                            val next = (animProgress.value + dragAmount / maxTranslatePx).coerceIn(0f, 1f)
+                            scope.launch {
+                                animProgress.snapTo(next)
+                            }
+                        }
+                    }
+                )
+            }
     ) {
         // 1. Drawer menu underneath (revealed on the left)
         DrawerMenuContent(
             onQuestionCardClick = onQuestionCardClick,
             onCharacterClick = onCharacterClick,
             onSummaryClick = onSummaryClick,
-            onCreditsClick = onBrowserDemoClick,
-            onDisplayClick = onCallDemoClick,
-            onPrivacyClick = onClose,
-            onLanguageClick = onClose,
-            onSignOutClick = onClose
+            onCreditsClick = onCreditsClick,
+            onDisplayClick = onDisplayClick,
+            onPrivacyClick = onPrivacyClick,
+            onLanguageClick = onLanguageClick,
+            onSignOutClick = onSignOutClick
         )
 
         // 2. Pushed & scaled chat panel on top
@@ -107,11 +188,11 @@ fun DrawerHost(
                     translationX = translateXPx
                     scaleX = scale
                     scaleY = scale
-                    clip = progress > 0.01f
+                    clip = progress > 0.005f
                     shape = RoundedCornerShape(cornerRadius)
                 }
                 .then(
-                    if (progress > 0.01f) {
+                    if (progress > 0.005f) {
                         Modifier.border(
                             width = 1.dp,
                             color = Color(0xFFE7E8F4),
@@ -124,15 +205,15 @@ fun DrawerHost(
         ) {
             content()
 
-            // Tap pushed panel to close drawer
-            if (isOpen) {
+            // Tap pushed panel to close drawer when open
+            if (progress > 0.5f) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = onClose
+                            onClick = { onOpenChange(false) }
                         )
                 )
             }
@@ -151,6 +232,9 @@ private fun DrawerMenuContent(
     onLanguageClick: () -> Unit,
     onSignOutClick: () -> Unit
 ) {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -161,8 +245,8 @@ private fun DrawerMenuContent(
                 .fillMaxSize()
                 .padding(start = 24.pt)
         ) {
-            // Wordmark slot (spec: x 24..138 pt, y 84..128 pt)
-            Spacer(modifier = Modifier.height(82.pt))
+            // Wordmark slot (respects status bar inset safely)
+            Spacer(modifier = Modifier.height(maxOf(statusTop + 28.dp, 82.pt)))
             MiriaWordmark()
 
             Spacer(modifier = Modifier.height(28.pt))
@@ -182,10 +266,10 @@ private fun DrawerMenuContent(
                 Column(verticalArrangement = Arrangement.spacedBy(3.pt)) {
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = FontWeight.Normal)) {
+                            withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = FontWeight.Medium)) {
                                 append("Question of the day ")
                             }
-                            withStyle(SpanStyle(color = Color(0xFF45444D), fontWeight = FontWeight.SemiBold)) {
+                            withStyle(SpanStyle(color = Color(0xFF3E3D46), fontWeight = FontWeight.Bold)) {
                                 append("+10 C")
                             }
                         },
@@ -196,7 +280,7 @@ private fun DrawerMenuContent(
                     Text(
                         text = "30 minutes to spare?",
                         fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 15.5.sp,
                         letterSpacing = (-0.015).em,
                         color = MiriaColors.BodyDark
@@ -206,7 +290,7 @@ private fun DrawerMenuContent(
 
             Spacer(modifier = Modifier.height(26.pt))
 
-            // Menu rows (52 pt pitch, icon x ~28, label x ~63)
+            // Menu rows (52 pt pitch, each routes to its own dedicated screen)
             DrawerRowItem(icon = Icons.Rounded.Person, label = "Character", onClick = onCharacterClick)
             DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = "Summary", onClick = onSummaryClick)
             DrawerRowItem(icon = Icons.Outlined.Copyright, label = "Credits", onClick = onCreditsClick)
@@ -215,11 +299,11 @@ private fun DrawerMenuContent(
             DrawerRowItem(icon = Icons.Outlined.Language, label = "Language", onClick = onLanguageClick)
         }
 
-        // Bottom sign out row (spec: y 792..808 pt, gray #515053)
+        // Bottom sign out row (respects navigation bar inset)
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 28.pt, bottom = 44.pt)
+                .padding(start = 28.pt, bottom = maxOf(navBottom + 20.dp, 44.pt))
                 .tactilePress(onClick = onSignOutClick),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -233,7 +317,7 @@ private fun DrawerMenuContent(
             Text(
                 text = "Sign out",
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 fontSize = 16.5.sp,
                 letterSpacing = (-0.01).em,
                 color = MiriaColors.SignOut
@@ -266,8 +350,8 @@ private fun DrawerRowItem(
         Text(
             text = label,
             fontFamily = FontFamily.SansSerif,
-            fontWeight = FontWeight.Medium,
-            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.5.sp,
             letterSpacing = (-0.015).em,
             color = MiriaColors.DrawerRow
         )

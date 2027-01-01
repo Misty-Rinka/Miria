@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +51,9 @@ fun QuestionOfDaySheet(
     onSelectOption: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -59,29 +66,28 @@ fun QuestionOfDaySheet(
                 )
             )
     ) {
-        // Dimmed peeking date summary in background upper-right
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 138.pt, end = 52.pt),
+                .padding(top = maxOf(statusTop + 86.dp, 138.pt), end = 52.pt),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "31",
                 fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Light,
+                fontWeight = FontWeight.Normal,
                 fontSize = 44.sp,
                 color = Color(0xFFA2A0AE)
             )
             Text(
                 text = "Dec · Thursday",
                 fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Medium,
                 fontSize = 12.5.sp,
                 color = Color(0xFFA8A6B2)
             )
         }
 
-        // White sheet (spec: x 8..386 pt, top y 294 pt, top corner radius ~36 pt)
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -96,12 +102,12 @@ fun QuestionOfDaySheet(
                     color = Color(0xFFECEAF3),
                     shape = RoundedCornerShape(topStart = 36.pt, topEnd = 36.pt)
                 )
-                .padding(horizontal = 20.pt),
+                .padding(horizontal = 20.pt)
+                .padding(bottom = navBottom),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(8.pt))
 
-            // Grabber bar
             Box(
                 modifier = Modifier
                     .size(width = 56.pt, height = 4.pt)
@@ -111,7 +117,6 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(14.pt))
 
-            // Header: close × | Question of the day | +10 C
             Box(modifier = Modifier.fillMaxWidth()) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
@@ -126,7 +131,7 @@ fun QuestionOfDaySheet(
                 Text(
                     text = "Question of the day",
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 16.5.sp,
                     letterSpacing = (-0.015).em,
                     color = MiriaColors.BodyDark,
@@ -143,7 +148,7 @@ fun QuestionOfDaySheet(
                     Text(
                         text = "+10 C",
                         fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 12.5.sp,
                         color = MiriaColors.BodyDark
                     )
@@ -152,7 +157,6 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(22.pt))
 
-            // Centered soft character preview card (y ~370..510 pt)
             Box(
                 modifier = Modifier
                     .size(width = 196.pt, height = 140.pt)
@@ -177,7 +181,6 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(20.pt))
 
-            // Two-line question (y 534..580 pt)
             Text(
                 text = "You’re early for an appointment.\nWhat will you do with 30 minutes?",
                 fontFamily = FontFamily.SansSerif,
@@ -191,10 +194,10 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(10.pt))
 
-            // Helper caption (y 594..624 pt)
             Text(
                 text = "Your answer is sent to the AI along with\nrelated chats.",
                 fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Medium,
                 fontSize = 13.sp,
                 lineHeight = 17.sp,
                 color = Color(0xFF6B6A72),
@@ -203,7 +206,6 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(22.pt))
 
-            // Option A (y 646..694 pt)
             QuestionOptionRow(
                 letter = "A",
                 label = "Find a café nearby",
@@ -212,7 +214,6 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(14.pt))
 
-            // Option B (y 709..758 pt)
             QuestionOptionRow(
                 letter = "B",
                 label = "Finish one task",
@@ -221,11 +222,10 @@ fun QuestionOfDaySheet(
 
             Spacer(modifier = Modifier.height(24.pt))
 
-            // Later button (y 787..796 pt)
             Text(
                 text = "Later",
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 14.5.sp,
                 color = Color(0xFF6E6D76),
                 modifier = Modifier.tactilePress(onClick = onDismiss)
@@ -267,7 +267,7 @@ private fun QuestionOptionRow(
                     Text(
                         text = letter,
                         fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.5.sp,
                         color = MiriaColors.BodyDark
                     )
@@ -276,7 +276,7 @@ private fun QuestionOptionRow(
                 Text(
                     text = label,
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.5.sp,
                     letterSpacing = (-0.015).em,
                     color = MiriaColors.BodyDark

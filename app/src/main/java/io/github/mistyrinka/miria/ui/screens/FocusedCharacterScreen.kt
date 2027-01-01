@@ -4,11 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
@@ -20,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
@@ -38,20 +45,39 @@ fun FocusedCharacterScreen(
     onDismiss: () -> Unit,
     onPlusClick: () -> Unit,
     onMicOrSendClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    simulatedImeBottom: Dp = 0.dp
 ) {
     val palette = LocalMiriaPalette.current
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val liveImeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val imeBottom = maxOf(liveImeBottom, simulatedImeBottom)
+    val inputBottomPadding = if (imeBottom > 0.dp) imeBottom + 12.dp else maxOf(navBottom + 16.dp, 38.pt)
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.focusedBackgroundBrush())
     ) {
-        // Top-left chevron down (spec: x 23..38 pt, y 79..88 pt)
+        // Large centred placeholder character extending smoothly behind status bar with zero cut
+        PlaceholderAvatar(
+            palette = palette,
+            cropLeft = false,
+            fadeBottom = true,
+            fadeColor = Color.White,
+            scale = 1.06f,
+            verticalCenterFraction = 0.62f,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .size(width = 393.pt, height = 490.pt)
+        )
+
+        // Top-left chevron down respecting status bar inset
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 18.pt, top = 70.pt)
+                .padding(start = 18.pt, top = maxOf(statusTop + 16.dp, 70.pt))
                 .size(32.pt)
                 .tactilePress(onClick = onDismiss),
             contentAlignment = Alignment.Center
@@ -64,31 +90,18 @@ fun FocusedCharacterScreen(
             )
         }
 
-        // Large centred placeholder character (eyes around y 294..321 pt, fades ~470..490 pt)
-        PlaceholderAvatar(
-            palette = palette,
-            cropLeft = false,
-            fadeBottom = true,
-            fadeColor = Color.White,
-            scale = 1.08f,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 138.pt)
-                .size(width = 330.pt, height = 350.pt)
-        )
-
-        // Centered dialogue lines (previous y ~608 pt, current y ~640 pt)
+        // Centered dialogue lines (shift upward smoothly if keyboard is open)
         Column(
             modifier = Modifier
-                .align(Alignment.TopCenter)
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(top = 602.pt, start = 28.pt, end = 28.pt),
+                .padding(bottom = inputBottomPadding + 148.pt, start = 28.pt, end = 28.pt),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = previousLine,
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 fontSize = 15.5.sp,
                 letterSpacing = (-0.015).em,
                 color = MiriaColors.FocusedPrevious,
@@ -100,7 +113,7 @@ fun FocusedCharacterScreen(
             Text(
                 text = currentReply,
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 letterSpacing = (-0.02).em,
                 color = MiriaColors.FocusedReply,
@@ -108,7 +121,7 @@ fun FocusedCharacterScreen(
             )
         }
 
-        // Bottom input row with theme-tinted mic
+        // Bottom input row riding smoothly above soft keyboard
         MiriaInputRow(
             value = inputText,
             onValueChange = onInputChange,
@@ -116,7 +129,7 @@ fun FocusedCharacterScreen(
             onMicOrSendClick = onMicOrSendClick,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 38.pt)
+                .padding(bottom = inputBottomPadding)
         )
     }
 }

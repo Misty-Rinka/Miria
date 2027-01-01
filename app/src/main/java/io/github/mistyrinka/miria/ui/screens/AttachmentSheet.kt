@@ -1,0 +1,280 @@
+package io.github.mistyrinka.miria.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
+import io.github.mistyrinka.miria.ui.components.tactilePress
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette
+import io.github.mistyrinka.miria.ui.theme.MiriaColors
+import io.github.mistyrinka.miria.ui.theme.pt
+
+/**
+ * Restrained glass/feathered attachment sheet triggered by the '+' button.
+ */
+@Composable
+fun AttachmentSheet(
+    onDismiss: () -> Unit,
+    onSelectAttachment: (String) -> Unit,
+    onStartCallDemo: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalMiriaPalette.current
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFF1F1C2E).copy(alpha = 0.16f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 8.pt)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                )
+                .clip(RoundedCornerShape(topStart = 36.pt, topEnd = 36.pt))
+                .background(MiriaColors.Sheet.copy(alpha = 0.96f))
+                .border(
+                    width = 1.dp,
+                    color = Color(0xFFECEAF3),
+                    shape = RoundedCornerShape(topStart = 36.pt, topEnd = 36.pt)
+                )
+                .padding(horizontal = 20.pt)
+                .padding(bottom = navBottom + 26.pt),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(8.pt))
+
+            // Grabber bar
+            Box(
+                modifier = Modifier
+                    .size(width = 56.pt, height = 4.pt)
+                    .clip(CircleShape)
+                    .background(Color(0xFFC8C7CE))
+            )
+
+            Spacer(modifier = Modifier.height(14.pt))
+
+            // Header
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Close",
+                    tint = Color(0xFF3E3D45),
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(20.pt)
+                        .tactilePress(onClick = onDismiss)
+                )
+
+                Text(
+                    text = "Add to chat",
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.5.sp,
+                    letterSpacing = (-0.015).em,
+                    color = MiriaColors.BodyDark,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.pt))
+
+            // 2x2 feathered quick tiles: Photos, Camera, Files, Location
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.pt)
+            ) {
+                AttachmentTile(
+                    icon = Icons.Outlined.PhotoLibrary,
+                    label = "Photos",
+                    tint = palette.micStroke,
+                    onClick = { onSelectAttachment("Photo attached") },
+                    modifier = Modifier.weight(1f)
+                )
+                AttachmentTile(
+                    icon = Icons.Outlined.PhotoCamera,
+                    label = "Camera",
+                    tint = palette.micStroke,
+                    onClick = { onSelectAttachment("Camera snapshot") },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.pt))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.pt)
+            ) {
+                AttachmentTile(
+                    icon = Icons.Outlined.Description,
+                    label = "Files",
+                    tint = palette.micStroke,
+                    onClick = { onSelectAttachment("Document attached") },
+                    modifier = Modifier.weight(1f)
+                )
+                AttachmentTile(
+                    icon = Icons.Outlined.LocationOn,
+                    label = "Location",
+                    tint = palette.micStroke,
+                    onClick = { onSelectAttachment("Current location") },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.pt))
+
+            // Call assistant action row
+            MiriaFeatheredPill(
+                color = palette.accentPill.copy(alpha = 0.55f),
+                cornerRadius = 18.pt,
+                featherRadius = 6.dp,
+                inset = 1.5.dp,
+                contentPadding = PaddingValues(horizontal = 14.pt, vertical = 12.pt),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.pt)
+                    .tactilePress(onClick = onStartCallDemo)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.pt)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Call,
+                                contentDescription = null,
+                                tint = palette.micStroke,
+                                modifier = Modifier.size(16.pt)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.pt))
+                        Text(
+                            text = "Place a call with Miria",
+                            fontFamily = FontFamily.SansSerif,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.5.sp,
+                            letterSpacing = (-0.015).em,
+                            color = MiriaColors.BodyDark
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = Color(0xFF56555E),
+                        modifier = Modifier.size(18.pt)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AttachmentTile(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    MiriaFeatheredPill(
+        color = MiriaColors.OptionRow,
+        cornerRadius = 20.pt,
+        featherRadius = 6.dp,
+        inset = 1.5.dp,
+        contentPadding = PaddingValues(horizontal = 14.pt, vertical = 14.pt),
+        modifier = modifier
+            .height(66.pt)
+            .tactilePress(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.pt)
+                    .clip(CircleShape)
+                    .background(Color.White),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = tint,
+                    modifier = Modifier.size(18.pt)
+                )
+            }
+            Spacer(modifier = Modifier.width(11.pt))
+            Text(
+                text = label,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.5.sp,
+                letterSpacing = (-0.015).em,
+                color = MiriaColors.BodyDark
+            )
+        }
+    }
+}

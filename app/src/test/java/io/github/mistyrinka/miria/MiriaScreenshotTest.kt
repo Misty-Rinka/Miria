@@ -1,5 +1,9 @@
 package io.github.mistyrinka.miria
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
@@ -9,6 +13,7 @@ import io.github.mistyrinka.miria.model.browserCollapsedMessages
 import io.github.mistyrinka.miria.model.browserExpandedMessages
 import io.github.mistyrinka.miria.model.defaultCallMessages
 import io.github.mistyrinka.miria.model.defaultIdleMessages
+import io.github.mistyrinka.miria.ui.screens.AttachmentSheet
 import io.github.mistyrinka.miria.ui.screens.CallScreen
 import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
 import io.github.mistyrinka.miria.ui.screens.ChatScreen
@@ -22,7 +27,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * JVM screenshot tests rendering every Miria screen at ~411×891 dp (1080×2340 @ 420 dpi).
+ * JVM screenshot tests rendering every Miria screen at ~411×891 dp (1080×2340 @ 420 dpi),
+ * including attachment sheet, mid-drag drawer state, and simulated soft keyboard (IME) state.
  */
 class MiriaScreenshotTest {
 
@@ -149,12 +155,16 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = true,
-                    onClose = {},
+                    onOpenChange = {},
                     onQuestionCardClick = {},
                     onCharacterClick = {},
                     onSummaryClick = {},
-                    onCallDemoClick = {},
-                    onBrowserDemoClick = {}
+                    onCreditsClick = {},
+                    onDisplayClick = {},
+                    onPrivacyClick = {},
+                    onLanguageClick = {},
+                    onSignOutClick = {},
+                    dragProgressOverride = 1f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(
@@ -209,6 +219,98 @@ class MiriaScreenshotTest {
                     settings = io.github.mistyrinka.miria.model.SummarySettings(),
                     onUpdate = {},
                     onDone = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen10_attachment_sheet() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            messages = defaultIdleMessages()
+                        ),
+                        onInputChange = {},
+                        onPlusClick = {},
+                        onMicOrSendClick = {},
+                        onCharacterClick = {},
+                        onStatusClick = {},
+                        onExpandBrowser = {},
+                        onCollapseBrowser = {},
+                        onDismissContextChip = {},
+                        animateNewMessages = false
+                    )
+                    AttachmentSheet(
+                        onDismiss = {},
+                        onSelectAttachment = {},
+                        onStartCallDemo = {}
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun screen11_drawer_mid_drag() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                DrawerHost(
+                    isOpen = false,
+                    onOpenChange = {},
+                    onQuestionCardClick = {},
+                    onCharacterClick = {},
+                    onSummaryClick = {},
+                    onCreditsClick = {},
+                    onDisplayClick = {},
+                    onPrivacyClick = {},
+                    onLanguageClick = {},
+                    onSignOutClick = {},
+                    dragProgressOverride = 0.5f
+                ) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            messages = defaultIdleMessages()
+                        ),
+                        onInputChange = {},
+                        onPlusClick = {},
+                        onMicOrSendClick = {},
+                        onCharacterClick = {},
+                        onStatusClick = {},
+                        onExpandBrowser = {},
+                        onCollapseBrowser = {},
+                        onDismissContextChip = {},
+                        animateNewMessages = false
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun screen12_chat_ime_open() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                ChatScreen(
+                    state = MiriaUiState(
+                        browserMode = BrowserMode.None,
+                        messages = defaultIdleMessages(),
+                        inputText = "Remind me at 6 PM"
+                    ),
+                    onInputChange = {},
+                    onPlusClick = {},
+                    onMicOrSendClick = {},
+                    onCharacterClick = {},
+                    onStatusClick = {},
+                    onExpandBrowser = {},
+                    onCollapseBrowser = {},
+                    onDismissContextChip = {},
+                    animateNewMessages = false,
+                    simulatedImeBottom = 290.dp
                 )
             }
         }

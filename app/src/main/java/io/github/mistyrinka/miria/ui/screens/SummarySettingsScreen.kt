@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -52,6 +55,8 @@ fun SummarySettingsScreen(
     val selectedFill = MiriaColors.ChipSelectedPurple
     val unselectedFill = MiriaColors.ChipUnselected
     val previewTextColor = if (settings.textColor == "White") Color.White else MiriaColors.StatusEvent
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = modifier
@@ -61,9 +66,8 @@ fun SummarySettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 60.pt)
+                .padding(top = maxOf(statusTop + 12.dp, 60.pt))
         ) {
-            // Top preview card (spec: x 20..373 pt, y 60..324 pt, radius ~68 pt)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -82,12 +86,12 @@ fun SummarySettingsScreen(
                     cropLeft = true,
                     fadeBottom = true,
                     fadeColor = previewPalette.bgLower,
+                    verticalCenterFraction = 0.50f,
                     modifier = Modifier
                         .offset(x = (-10).pt, y = 18.pt)
                         .size(width = 210.pt, height = 210.pt)
                 )
 
-                // Live summary preview on right side of card
                 if (settings.content != "Off") {
                     Column(
                         modifier = Modifier
@@ -102,6 +106,7 @@ fun SummarySettingsScreen(
                             Text(
                                 text = "12.31",
                                 fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Medium,
                                 fontSize = 13.5.sp,
                                 color = if (settings.textColor == "White") Color.White.copy(alpha = 0.85f) else MiriaColors.StatusTime
                             )
@@ -109,14 +114,14 @@ fun SummarySettingsScreen(
                                 text = "Thu",
                                 fontFamily = FontFamily.SansSerif,
                                 fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 color = previewTextColor
                             )
                         }
                         Spacer(modifier = Modifier.height(6.pt))
                         Text(
                             text = buildAnnotatedString {
-                                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
                                     append("Moonrise ")
                                 }
                                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
@@ -134,12 +139,11 @@ fun SummarySettingsScreen(
 
             Spacer(modifier = Modifier.height(30.pt))
 
-            // Title & subtitle (spec: y 360..384, subtitle y 395..409)
             Column(modifier = Modifier.padding(horizontal = 24.pt)) {
                 Text(
                     text = "Summary",
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     fontSize = 27.sp,
                     letterSpacing = (-0.02).em,
                     color = MiriaColors.BodyDark
@@ -148,13 +152,13 @@ fun SummarySettingsScreen(
                 Text(
                     text = "See it right above.",
                     fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 14.5.sp,
                     color = MiriaColors.SecondaryText
                 )
 
                 Spacer(modifier = Modifier.height(22.pt))
 
-                // Content section
                 SectionHeader("Content")
                 Spacer(modifier = Modifier.height(10.pt))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.pt)) {
@@ -179,7 +183,6 @@ fun SummarySettingsScreen(
 
                 Spacer(modifier = Modifier.height(22.pt))
 
-                // Layout section
                 SectionHeader("Layout")
                 Spacer(modifier = Modifier.height(10.pt))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.pt)) {
@@ -196,7 +199,6 @@ fun SummarySettingsScreen(
 
                 Spacer(modifier = Modifier.height(22.pt))
 
-                // Text color section
                 SectionHeader("Text color")
                 Spacer(modifier = Modifier.height(10.pt))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.pt)) {
@@ -225,23 +227,22 @@ fun SummarySettingsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.pt)) {
                     SettingChip(
                         label = "Small",
-                        selected = false,
+                        selected = settings.textSize == "Small",
                         selectedFill = selectedFill,
                         unselectedFill = unselectedFill,
-                        onClick = {}
+                        onClick = { onUpdate(settings.copy(textSize = "Small")) }
                     )
                     SettingChip(
                         label = "Regular",
-                        selected = true,
+                        selected = settings.textSize == "Regular",
                         selectedFill = selectedFill,
                         unselectedFill = unselectedFill,
-                        onClick = {}
+                        onClick = { onUpdate(settings.copy(textSize = "Regular")) }
                     )
                 }
             }
         }
 
-        // Done pill button (spec: x 20..372 pt, y 766..821 pt, height 54 pt)
         MiriaFeatheredPill(
             color = selectedFill,
             cornerRadius = 27.pt,
@@ -251,7 +252,7 @@ fun SummarySettingsScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 20.pt)
-                .padding(bottom = 32.pt)
+                .padding(bottom = maxOf(navBottom + 16.dp, 32.pt))
                 .fillMaxWidth()
                 .height(54.pt)
                 .tactilePress(onClick = onDone)
@@ -259,7 +260,7 @@ fun SummarySettingsScreen(
             Text(
                 text = "Done",
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
                 letterSpacing = (-0.015).em,
                 color = MiriaColors.BodyDark
@@ -273,7 +274,7 @@ private fun SectionHeader(text: String) {
     Text(
         text = text,
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         color = MiriaColors.SecondaryText
     )
@@ -297,7 +298,7 @@ private fun SettingChip(
         Text(
             text = label,
             fontFamily = FontFamily.SansSerif,
-            fontWeight = FontWeight.Normal,
+            fontWeight = FontWeight.Medium,
             fontSize = 14.5.sp,
             letterSpacing = (-0.01).em,
             color = MiriaColors.BodyDark
@@ -332,7 +333,7 @@ private fun ColorSettingChip(
             Text(
                 text = label,
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 fontSize = 14.5.sp,
                 color = MiriaColors.BodyDark
             )

@@ -8,7 +8,11 @@ enum class MiriaScreen {
     Focused,
     Call,
     CharacterPicker,
-    SummarySettings
+    SummarySettings,
+    Credits,
+    Display,
+    Privacy,
+    Language
 }
 
 enum class BrowserMode {
@@ -39,8 +43,15 @@ data class MiriaUiState(
     val browserMode: BrowserMode = BrowserMode.None,
     val isDrawerOpen: Boolean = false,
     val isQuestionSheetOpen: Boolean = false,
+    val isAttachmentSheetOpen: Boolean = false,
+    val isSignOutDialogOpen: Boolean = false,
     val palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
     val summarySettings: SummarySettings = SummarySettings(),
+    val selectedLanguage: String = "English",
+    val blurMaterialEnabled: Boolean = true,
+    val reducedMotionEnabled: Boolean = false,
+    val onDeviceVoiceEnabled: Boolean = true,
+    val memoryEnabled: Boolean = true,
     val statusDate: String = "12.31",
     val statusDay: String = "Thu",
     val statusEventPrefix: String = "Boarding",

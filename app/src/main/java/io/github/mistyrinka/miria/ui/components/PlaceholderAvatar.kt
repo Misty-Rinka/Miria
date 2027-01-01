@@ -24,7 +24,8 @@ import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
 /**
  * Original minimalist placeholder companion avatar for Miria.
  * Uses soft atmospheric geometric shapes + true DstIn alpha bottom fade so it dissolves
- * seamlessly into any background gradient without copying any third-party character artwork.
+ * seamlessly into any background gradient, and accepts topHeadroomFraction so the soft
+ * aura bleeds behind the status bar with zero horizontal clipping line.
  */
 @Composable
 fun PlaceholderAvatar(
@@ -33,7 +34,8 @@ fun PlaceholderAvatar(
     cropLeft: Boolean = false,
     fadeBottom: Boolean = true,
     fadeColor: Color = Color.White,
-    scale: Float = 1f
+    scale: Float = 1f,
+    verticalCenterFraction: Float = if (cropLeft) 0.56f else 0.48f
 ) {
     Box(modifier = modifier) {
         Canvas(
@@ -44,23 +46,23 @@ fun PlaceholderAvatar(
             val w = size.width
             val h = size.height
             val centerX = if (cropLeft) w * 0.28f else w * 0.50f
-            val centerY = if (cropLeft) h * 0.44f else h * 0.48f
-            val radius = (minOf(w, h) * 0.41f) * scale
+            val centerY = h * verticalCenterFraction
+            val radius = (minOf(w, h) * 0.36f) * scale
 
-            // Soft outer aura glow
+            // Soft outer aura glow extending freely into top status bar area
             drawSoftCircle(
-                center = Offset(centerX, centerY - radius * 0.06f),
-                radius = radius * 1.18f,
-                color = palette.avatarPrimary.copy(alpha = 0.52f),
-                blurRadius = radius * 0.36f
+                center = Offset(centerX, centerY - radius * 0.14f),
+                radius = radius * 1.24f,
+                color = palette.avatarPrimary.copy(alpha = 0.50f),
+                blurRadius = radius * 0.38f
             )
 
             // Soft crown / hair-like atmospheric halo
             drawSoftCircle(
-                center = Offset(centerX, centerY - radius * 0.36f),
-                radius = radius * 0.90f,
-                color = palette.avatarPrimary.copy(alpha = 0.68f),
-                blurRadius = radius * 0.26f
+                center = Offset(centerX, centerY - radius * 0.38f),
+                radius = radius * 0.92f,
+                color = palette.avatarPrimary.copy(alpha = 0.66f),
+                blurRadius = radius * 0.28f
             )
 
             // Main luminous face orb
@@ -87,7 +89,7 @@ fun PlaceholderAvatar(
                 blurRadius = radius * 0.20f
             )
 
-            // Minimalist geometric eyes (soft luminous orbs)
+            // Minimalist geometric eyes
             val eyeSpacing = radius * 0.36f
             val eyeY = centerY + radius * 0.02f
             val eyeR = radius * 0.145f
@@ -138,8 +140,8 @@ fun PlaceholderAvatar(
                 drawRect(
                     brush = Brush.verticalGradient(
                         0.00f to Color.Black,
-                        0.56f to Color.Black,
-                        0.88f to Color.Transparent,
+                        0.62f to Color.Black,
+                        0.90f to Color.Transparent,
                         1.00f to Color.Transparent
                     ),
                     blendMode = BlendMode.DstIn

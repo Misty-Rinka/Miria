@@ -1,5 +1,6 @@
 package io.github.mistyrinka.miria
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -24,12 +25,18 @@ import io.github.mistyrinka.miria.model.browserCollapsedMessages
 import io.github.mistyrinka.miria.model.browserExpandedMessages
 import io.github.mistyrinka.miria.model.defaultCallMessages
 import io.github.mistyrinka.miria.model.defaultIdleMessages
+import io.github.mistyrinka.miria.ui.screens.AttachmentSheet
 import io.github.mistyrinka.miria.ui.screens.CallScreen
 import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
 import io.github.mistyrinka.miria.ui.screens.ChatScreen
+import io.github.mistyrinka.miria.ui.screens.CreditsScreen
+import io.github.mistyrinka.miria.ui.screens.DisplaySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.DrawerHost
 import io.github.mistyrinka.miria.ui.screens.FocusedCharacterScreen
+import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.PrivacySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.QuestionOfDaySheet
+import io.github.mistyrinka.miria.ui.screens.SignOutConfirmDialog
 import io.github.mistyrinka.miria.ui.screens.SummarySettingsScreen
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.MiriaTheme
@@ -40,6 +47,24 @@ fun MiriaApp(
 ) {
     var state by remember { mutableStateOf(initialState) }
 
+    // System & predictive back navigation
+    val canHandleBack = state.isSignOutDialogOpen ||
+        state.isAttachmentSheetOpen ||
+        state.isQuestionSheetOpen ||
+        state.isDrawerOpen ||
+        state.screen != MiriaScreen.Chat
+
+    BackHandler(enabled = canHandleBack) {
+        state = when {
+            state.isSignOutDialogOpen -> state.copy(isSignOutDialogOpen = false)
+            state.isAttachmentSheetOpen -> state.copy(isAttachmentSheetOpen = false)
+            state.isQuestionSheetOpen -> state.copy(isQuestionSheetOpen = false)
+            state.isDrawerOpen -> state.copy(isDrawerOpen = false)
+            state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat)
+            else -> state
+        }
+    }
+
     MiriaTheme(palette = state.palette) {
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedContent(
@@ -49,12 +74,8 @@ fun MiriaApp(
                         MiriaScreen.Focused -> MiriaMotion.FOCUSED_IN_MS
                         MiriaScreen.SummarySettings -> MiriaMotion.SUMMARY_MS
                         MiriaScreen.CharacterPicker -> MiriaMotion.PICKER_TO_CHAT_MS
-                        MiriaScreen.Chat -> if (initialState.screen == MiriaScreen.Focused) {
-                            MiriaMotion.FOCUSED_OUT_MS
-                        } else {
-                            MiriaMotion.PICKER_TO_CHAT_MS
-                        }
-                        MiriaScreen.Call -> MiriaMotion.FOCUSED_IN_MS
+                        MiriaScreen.Chat -> MiriaMotion.FOCUSED_OUT_MS
+                        else -> MiriaMotion.SUMMARY_MS
                     }
                     fadeIn(tween(duration, easing = MiriaMotion.Easing)) togetherWith
                         fadeOut(tween(duration, easing = MiriaMotion.Easing))
@@ -65,7 +86,7 @@ fun MiriaApp(
                     MiriaScreen.Chat -> {
                         DrawerHost(
                             isOpen = state.isDrawerOpen,
-                            onClose = { state = state.copy(isDrawerOpen = false) },
+                            onOpenChange = { open -> state = state.copy(isDrawerOpen = open) },
                             onQuestionCardClick = {
                                 state = state.copy(isDrawerOpen = false, isQuestionSheetOpen = true)
                             },
@@ -75,22 +96,26 @@ fun MiriaApp(
                             onSummaryClick = {
                                 state = state.copy(isDrawerOpen = false, screen = MiriaScreen.SummarySettings)
                             },
-                            onCallDemoClick = {
-                                state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Call)
+                            onCreditsClick = {
+                                state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Credits)
                             },
-                            onBrowserDemoClick = {
-                                state = state.copy(
-                                    isDrawerOpen = false,
-                                    browserMode = BrowserMode.Collapsed,
-                                    contextChipLabel = "Jeju Stay",
-                                    messages = browserCollapsedMessages()
-                                )
+                            onDisplayClick = {
+                                state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Display)
+                            },
+                            onPrivacyClick = {
+                                state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Privacy)
+                            },
+                            onLanguageClick = {
+                                state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Language)
+                            },
+                            onSignOutClick = {
+                                state = state.copy(isDrawerOpen = false, isSignOutDialogOpen = true)
                             }
                         ) {
                             ChatScreen(
                                 state = state,
                                 onInputChange = { state = state.copy(inputText = it) },
-                                onPlusClick = { state = state.copy(isDrawerOpen = true) },
+                                onPlusClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                 onMicOrSendClick = {
                                     val text = state.inputText.trim()
                                     if (text.isNotEmpty()) {
@@ -162,9 +187,7 @@ fun MiriaApp(
                             inputText = state.inputText,
                             onInputChange = { state = state.copy(inputText = it) },
                             onDismiss = { state = state.copy(screen = MiriaScreen.Chat) },
-                            onPlusClick = {
-                                state = state.copy(screen = MiriaScreen.Chat, isDrawerOpen = true)
-                            },
+                            onPlusClick = { state = state.copy(isAttachmentSheetOpen = true) },
                             onMicOrSendClick = {
                                 val text = state.inputText.trim()
                                 if (text.isNotEmpty()) {
@@ -207,9 +230,71 @@ fun MiriaApp(
                             onDone = { state = state.copy(screen = MiriaScreen.Chat) }
                         )
                     }
+
+                    MiriaScreen.Credits -> {
+                        CreditsScreen(onBack = { state = state.copy(screen = MiriaScreen.Chat) })
+                    }
+
+                    MiriaScreen.Display -> {
+                        DisplaySettingsScreen(
+                            state = state,
+                            onToggleBlur = { state = state.copy(blurMaterialEnabled = it) },
+                            onToggleReducedMotion = { state = state.copy(reducedMotionEnabled = it) },
+                            onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                        )
+                    }
+
+                    MiriaScreen.Privacy -> {
+                        PrivacySettingsScreen(
+                            state = state,
+                            onToggleOnDeviceVoice = { state = state.copy(onDeviceVoiceEnabled = it) },
+                            onToggleMemory = { state = state.copy(memoryEnabled = it) },
+                            onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                        )
+                    }
+
+                    MiriaScreen.Language -> {
+                        LanguageSettingsScreen(
+                            selectedLanguage = state.selectedLanguage,
+                            onSelectLanguage = { state = state.copy(selectedLanguage = it) },
+                            onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                        )
+                    }
                 }
             }
 
+            // Attachment bottom sheet ('+' button)
+            AnimatedVisibility(
+                visible = state.isAttachmentSheetOpen,
+                enter = slideInVertically(
+                    initialOffsetY = { it / 2 },
+                    animationSpec = tween(MiriaMotion.QUESTION_SHEET_MS, easing = MiriaMotion.Easing)
+                ) + fadeIn(tween(MiriaMotion.QUESTION_SHEET_MS, easing = MiriaMotion.Easing)),
+                exit = slideOutVertically(
+                    targetOffsetY = { it / 2 },
+                    animationSpec = tween(MiriaMotion.QUESTION_SHEET_MS, easing = MiriaMotion.Easing)
+                ) + fadeOut(tween(MiriaMotion.QUESTION_SHEET_MS, easing = MiriaMotion.Easing))
+            ) {
+                AttachmentSheet(
+                    onDismiss = { state = state.copy(isAttachmentSheetOpen = false) },
+                    onSelectAttachment = { label ->
+                        val idx = state.messages.size + 1
+                        state = state.copy(
+                            isAttachmentSheetOpen = false,
+                            messages = state.messages + ChatMessage(
+                                id = "att_$idx",
+                                isUser = true,
+                                text = label
+                            )
+                        )
+                    },
+                    onStartCallDemo = {
+                        state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.Call)
+                    }
+                )
+            }
+
+            // Question of the day sheet overlay
             AnimatedVisibility(
                 visible = state.isQuestionSheetOpen,
                 enter = slideInVertically(
@@ -232,6 +317,25 @@ fun MiriaApp(
                                 isUser = true,
                                 text = choice
                             )
+                        )
+                    }
+                )
+            }
+
+            // Sign out confirmation dialog stub
+            AnimatedVisibility(
+                visible = state.isSignOutDialogOpen,
+                enter = fadeIn(tween(220, easing = MiriaMotion.Easing)),
+                exit = fadeOut(tween(200, easing = MiriaMotion.Easing))
+            ) {
+                SignOutConfirmDialog(
+                    onDismiss = { state = state.copy(isSignOutDialogOpen = false) },
+                    onConfirm = {
+                        state = state.copy(
+                            isSignOutDialogOpen = false,
+                            messages = defaultIdleMessages(),
+                            browserMode = BrowserMode.None,
+                            contextChipLabel = null
                         )
                     }
                 )
