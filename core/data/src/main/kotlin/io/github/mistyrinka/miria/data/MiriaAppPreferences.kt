@@ -15,7 +15,39 @@ import kotlinx.serialization.json.Json
 
 private val Context.miriaAppDataStore by preferencesDataStore(name = "miria_app_prefs")
 
-enum class ThemeMode { FOLLOW_SYSTEM, LIGHT, DARK }
+enum class ThemeMode {
+    FOLLOW_SYSTEM, LIGHT, DARK;
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        FOLLOW_SYSTEM -> systemDark
+        LIGHT -> false
+        DARK -> true
+    }
+
+    companion object {
+        fun parse(raw: String?): ThemeMode =
+            entries.firstOrNull { it.name == raw } ?: FOLLOW_SYSTEM
+    }
+}
+
+/** Synchronous mirror used to choose the correct theme before the first frame. */
+class StartupThemePreferences(context: Context) {
+    private val prefs = context.getSharedPreferences("miria_startup_theme", Context.MODE_PRIVATE)
+
+    fun hasValue(): Boolean = prefs.contains(KEY)
+
+    fun read(): ThemeMode = ThemeMode.parse(prefs.getString(KEY, null))
+
+    fun write(mode: ThemeMode, synchronous: Boolean = false) {
+        if (hasValue() && prefs.getString(KEY, null) == mode.name) return
+        val editor = prefs.edit().putString(KEY, mode.name)
+        if (synchronous) editor.commit() else editor.apply()
+    }
+
+    companion object {
+        private const val KEY = "theme_mode"
+    }
+}
 
 data class MiriaAppSettings(
     val providers: List<ProviderConfig> = emptyList(),
@@ -31,6 +63,8 @@ data class MiriaAppSettings(
 }
 
 class MiriaAppPreferences(private val context: Context) {
+    val startupTheme = StartupThemePreferences(context)
+
     val activeConversationStore: ActiveConversationStore =
         DataStoreActiveConversationStore(context.miriaAppDataStore)
 
@@ -64,7 +98,7 @@ class MiriaAppPreferences(private val context: Context) {
             memoryStorageMode = memMode,
             autoMemoryExtraction = prefs[keyAutoMemory] ?: true,
             onboardingCompleted = prefs[keyOnboardingDone] ?: false,
-            themeMode = prefs[keyThemeMode]?.let { raw -> ThemeMode.entries.firstOrNull { it.name == raw } } ?: ThemeMode.FOLLOW_SYSTEM
+            themeMode = ThemeMode.parse(prefs[keyThemeMode])
         )
     }
 

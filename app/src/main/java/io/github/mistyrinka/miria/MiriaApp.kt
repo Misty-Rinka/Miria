@@ -98,6 +98,9 @@ import java.util.UUID
 @Composable
 fun MiriaApp(
     initialState: MiriaUiState = MiriaUiState(),
+    showStartupSplash: Boolean = false,
+    initialThemeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
+    onThemeModeChanged: (ThemeMode) -> Unit = {},
     onMoveTaskToBack: () -> Unit = {},
     onDarkThemeChanged: (Boolean) -> Unit = {},
     oauthCallbackUri: android.net.Uri? = null,
@@ -116,7 +119,9 @@ fun MiriaApp(
     val conversationSession = remember(conversationRepo, appPrefs) {
         ConversationSession(conversationRepo, appPrefs.activeConversationStore)
     }
-    var themeMode by remember { mutableStateOf(ThemeMode.FOLLOW_SYSTEM) }
+    var startupFontReady by remember { mutableStateOf(false) }
+    var startupLanguageReady by remember { mutableStateOf(false) }
+    var themeMode by remember { mutableStateOf(initialThemeMode) }
     val usageRepo = remember(db) { UsageRepository(db.usageDao()) }
     var usageRecords by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.UsageRecord>>(emptyList()) }
     var permissionStatus by remember { mutableStateOf(MiriaPermissions.read(baseContext)) }
@@ -196,12 +201,14 @@ fun MiriaApp(
     LaunchedEffect(fontPrefs) {
         fontPrefs.fontWeightSettingFlow.collect { saved ->
             state = state.copy(fontWeightSetting = saved)
+            startupFontReady = true
         }
     }
 
     LaunchedEffect(languagePrefs) {
         languagePrefs.languageOptionFlow.collect { saved ->
             state = state.copy(languageOption = saved)
+            startupLanguageReady = true
         }
     }
 
@@ -264,6 +271,7 @@ fun MiriaApp(
                 screen = if (showOnboarding) MiriaScreen.Onboarding else state.screen
             )
             themeMode = saved.themeMode
+            appPrefs.startupTheme.write(saved.themeMode)
             if (first) {
                 try {
                     val restored = conversationSession.restore(createMainForDemo = saved.demoModeEnabled)
@@ -647,13 +655,23 @@ fun MiriaApp(
     }
 
     CompositionLocalProvider(LocalContext provides localizedContext) {
-        val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+        val configuredDark = androidx.compose.foundation.isSystemInDarkTheme()
+        val appCompatMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode()
+        // The activity may have launched with an explicit theme. Preserve the real
+        // system setting if the user subsequently switches back to following the system.
+        val systemDark = if (
+            appCompatMode == androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES ||
+            appCompatMode == androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+        ) actualSystemIsDark() else configuredDark
         val darkTheme = when (themeMode) {
             ThemeMode.DARK -> true
             ThemeMode.LIGHT -> false
             ThemeMode.FOLLOW_SYSTEM -> systemDark
         }
-        androidx.compose.runtime.SideEffect { onDarkThemeChanged(darkTheme) }
+        androidx.compose.runtime.SideEffect {
+            onDarkThemeChanged(darkTheme)
+            onThemeModeChanged(themeMode)
+        }
         MiriaTheme(palette = state.palette, fontWeightSetting = state.fontWeightSetting, darkTheme = darkTheme) {
             Box(modifier = Modifier.fillMaxSize()) {
                 AnimatedContent(
@@ -1022,6 +1040,7 @@ fun MiriaApp(
                                 themeMode = themeMode,
                                 onSelectThemeMode = { mode ->
                                     themeMode = mode
+                                    appPrefs.startupTheme.write(mode)
                                     scope.launch { appPrefs.setThemeMode(mode) }
                                 },
                                 onBack = { state = state.copy(screen = MiriaScreen.Chat) }
@@ -1175,6 +1194,14 @@ fun MiriaApp(
                                 contextChipLabel = null
                             )
                         }
+                    )
+                }
+
+                if (showStartupSplash) {
+                    MiriaStartupHandoff(
+                        ready = conversationReady && startupFontReady && startupLanguageReady,
+                        dark = darkTheme,
+                        reducedMotion = state.reducedMotionEnabled
                     )
                 }
             }

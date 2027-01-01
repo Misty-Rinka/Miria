@@ -1094,4 +1094,18 @@ class MiriaScreenshotTest {
             resetLocale()
         }
     }
+
+    @Test
+    fun screen46_startup_splash() {
+        paparazzi.snapshot {
+            MiriaStartupSplash(dark = false, animate = false)
+        }
+    }
+
+    @Test
+    fun screen47_startup_splash_dark() {
+        paparazzi.snapshot {
+            MiriaStartupSplash(dark = true, animate = false)
+        }
+    }
 }

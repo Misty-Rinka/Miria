@@ -70,7 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
-import io.github.mistyrinka.miria.ui.components.MiriaWordmark
+import io.github.mistyrinka.miria.ui.components.MiriaDotMatrixWordmark
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
@@ -362,7 +362,7 @@ private fun DrawerMenuContent(
                 .padding(bottom = maxOf(navBottom + 20.dp, 44.pt) + 56.pt)
         ) {
             Spacer(modifier = Modifier.height(maxOf(statusTop + 28.dp, 82.pt)))
-            MiriaWordmark()
+            MiriaDotMatrixWordmark()
 
             Spacer(modifier = Modifier.height(28.pt))
 
