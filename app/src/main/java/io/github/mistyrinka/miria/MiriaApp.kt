@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -47,6 +48,13 @@ import io.github.mistyrinka.miria.data.MiriaLanguageOption
 import io.github.mistyrinka.miria.data.MiriaLanguagePreferences
 import io.github.mistyrinka.miria.data.RoomMemoryStore
 import io.github.mistyrinka.miria.data.SecureKeyVault
+import io.github.mistyrinka.miria.core.llm.OpenRouterOAuth
+import io.github.mistyrinka.miria.core.model.UsageAggregator
+import io.github.mistyrinka.miria.data.UsageRepository
+import io.github.mistyrinka.miria.ui.screens.OpenRouterOAuthUiResult
+import io.github.mistyrinka.miria.ui.screens.PermissionsSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.MiriaPermissions
+import io.github.mistyrinka.miria.ui.screens.UsageSettingsScreen
 import io.github.mistyrinka.miria.model.BrowserMode
 import io.github.mistyrinka.miria.model.ChatMessage
 import io.github.mistyrinka.miria.model.MiriaScreen
@@ -83,7 +91,9 @@ import java.util.UUID
 @Composable
 fun MiriaApp(
     initialState: MiriaUiState = MiriaUiState(),
-    onMoveTaskToBack: () -> Unit = {}
+    onMoveTaskToBack: () -> Unit = {},
+    oauthCallbackUri: android.net.Uri? = null,
+    onOAuthCallbackConsumed: () -> Unit = {}
 ) {
     val baseContext = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -95,9 +105,51 @@ fun MiriaApp(
     val db = remember(baseContext) { MiriaDatabase.getInstance(baseContext) }
     val memoryStore = remember(db) { RoomMemoryStore(db.memoryDao()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
-
+    val usageRepo = remember(db) { UsageRepository(db.usageDao()) }
+    var usageRecords by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.UsageRecord>>(emptyList()) }
+    var permissionStatus by remember { mutableStateOf(MiriaPermissions.read(baseContext)) }
+    var permissionRefresh by remember { mutableIntStateOf(0) }
+    var openRouterResult by remember { mutableStateOf(OpenRouterOAuthUiResult()) }
+    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissionRefresh++ }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) permissionRefresh++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(permissionRefresh) {
+        permissionStatus = MiriaPermissions.read(baseContext)
+    }
+    LaunchedEffect(usageRepo) {
+        usageRepo.observeAll().collect { usageRecords = it }
+    }
     var state by remember { mutableStateOf(initialState) }
     var initializedOnboardingCheck by remember { mutableStateOf(false) }
+
+    LaunchedEffect(oauthCallbackUri) {
+        val uri = oauthCallbackUri ?: return@LaunchedEffect
+        val code = uri.getQueryParameter("code")
+        val prefs = baseContext.getSharedPreferences("miria_oauth", android.content.Context.MODE_PRIVATE)
+        val verifier = prefs.getString("openrouter_verifier", null)
+        onOAuthCallbackConsumed()
+        if (code.isNullOrBlank() || verifier.isNullOrBlank()) {
+            openRouterResult = OpenRouterOAuthUiResult(error = uri.getQueryParameter("error") ?: "missing code")
+        } else {
+            openRouterResult = OpenRouterOAuthUiResult(pending = true)
+            val exchanged = runCatching { OpenRouterOAuth().exchangeCode(code, verifier) }
+            prefs.edit().remove("openrouter_verifier").apply()
+            openRouterResult = exchanged.fold(
+                onSuccess = { OpenRouterOAuthUiResult(key = it) },
+                onFailure = { OpenRouterOAuthUiResult(error = it.message ?: "exchange failed") }
+            )
+        }
+        state = state.copy(screen = MiriaScreen.ModelsSettings)
+    }
+
     var browserTaskJob by remember { mutableStateOf<Job?>(null) }
     var streamingJob by remember { mutableStateOf<Job?>(null) }
     var exitHintJob by remember { mutableStateOf<Job?>(null) }
@@ -294,6 +346,19 @@ fun MiriaApp(
                         }
                         is AgentEvent.Completed -> {
                             val finalText = event.finalText.ifBlank { streamed.toString() }
+                            event.usage?.let { u ->
+                                launch {
+                                    usageRepo.record(
+                                        providerId = providerCfg.id,
+                                        providerName = providerCfg.displayName,
+                                        model = providerCfg.modelName,
+                                        promptTokens = u.promptTokens,
+                                        completionTokens = u.completionTokens,
+                                        totalTokens = u.totalTokens,
+                                        estimated = u.estimated
+                                    )
+                                }
+                            }
                             val toolCap = event.toolLog.takeIf { it.isNotEmpty() }?.joinToString(" · ")
                             state = state.copy(
                                 isStreaming = false,
@@ -415,6 +480,8 @@ fun MiriaApp(
                 state.browserMode == BrowserMode.Expanded -> state.copy(browserMode = BrowserMode.Collapsed, showExitHintPill = false)
                 state.screen == MiriaScreen.FontSettings || state.screen == MiriaScreen.AboutLicenses ->
                     state.copy(screen = MiriaScreen.Display, showExitHintPill = false)
+                state.screen == MiriaScreen.Permissions ->
+                    state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
                 state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat, showExitHintPill = false)
                 else -> state
             }
@@ -460,6 +527,12 @@ fun MiriaApp(
                                 onTestConnection = { cfg, key ->
                                     LlmProviderFactory.create(cfg, key).testConnection()
                                 },
+                                permissionStatus = permissionStatus,
+                                onGrantPermission = { permission -> permissionLauncher.launch(arrayOf(permission)) },
+                                onGrantAllPermissions = {
+                                    val missing = MiriaPermissions.missing(baseContext)
+                                    if (missing.isNotEmpty()) permissionLauncher.launch(missing)
+                                },
                                 onSkipDemoMode = {
                                     scope.launch {
                                         appPrefs.setDemoModeEnabled(true)
@@ -480,8 +553,8 @@ fun MiriaApp(
                                 },
                                 onComplete = { provider, apiKey, memMode ->
                                     scope.launch {
-                                        if (provider != null && apiKey.isNotBlank()) {
-                                            keyVault.saveApiKey(provider.id, apiKey)
+                                        if (provider != null) {
+                                            if (apiKey.isNotBlank()) keyVault.saveApiKey(provider.id, apiKey)
                                             appPrefs.upsertProvider(provider, setAsDefault = true)
                                             appPrefs.setDemoModeEnabled(false)
                                         }
@@ -605,6 +678,25 @@ fun MiriaApp(
                                     val effectiveKey = key.ifBlank { keyVault.getApiKey(cfg.id) }
                                     LlmProviderFactory.create(cfg, effectiveKey).testConnection()
                                 },
+                                onFetchModels = { cfg, key ->
+                                    val effectiveKey = key.ifBlank { keyVault.getApiKey(cfg.id) }
+                                    runCatching { LlmProviderFactory.create(cfg, effectiveKey).listModels() }
+                                },
+                                onStartOpenRouterOAuth = {
+                                    val pkce = OpenRouterOAuth.generatePkce()
+                                    baseContext.getSharedPreferences("miria_oauth", android.content.Context.MODE_PRIVATE)
+                                        .edit().putString("openrouter_verifier", pkce.verifier).apply()
+                                    val url = OpenRouterOAuth().authorizationUrl(pkce.challenge)
+                                    openRouterResult = OpenRouterOAuthUiResult(pending = true)
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                openRouterResult = openRouterResult,
+                                onConsumeOpenRouterResult = { openRouterResult = OpenRouterOAuthUiResult() },
                                 onRerunOnboarding = {
                                     state = state.copy(screen = MiriaScreen.Onboarding)
                                 },
@@ -715,7 +807,16 @@ fun MiriaApp(
                         }
 
                         MiriaScreen.Credits -> {
-                            CreditsSettingsScreen(
+                            val startOfToday = java.util.Calendar.getInstance().apply {
+                                set(java.util.Calendar.HOUR_OF_DAY, 0)
+                                set(java.util.Calendar.MINUTE, 0)
+                                set(java.util.Calendar.SECOND, 0)
+                                set(java.util.Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                            UsageSettingsScreen(
+                                summary = UsageAggregator.summarize(usageRecords, startOfToday),
+                                providers = state.providers,
+                                onClearHistory = { scope.launch { usageRepo.clearAll() } },
                                 onBack = { state = state.copy(screen = MiriaScreen.Chat) }
                             )
                         }
@@ -756,7 +857,20 @@ fun MiriaApp(
                                 memoryEnabled = state.memoryEnabled,
                                 onToggleVoice = { state = state.copy(onDeviceVoiceEnabled = it) },
                                 onToggleMemory = { state = state.copy(memoryEnabled = it) },
+                                onOpenPermissions = { state = state.copy(screen = MiriaScreen.Permissions) },
                                 onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                            )
+                        }
+
+                        MiriaScreen.Permissions -> {
+                            PermissionsSettingsScreen(
+                                status = permissionStatus,
+                                onGrant = { permission -> permissionLauncher.launch(arrayOf(permission)) },
+                                onGrantAll = {
+                                    val missing = MiriaPermissions.missing(baseContext)
+                                    if (missing.isNotEmpty()) permissionLauncher.launch(missing)
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Privacy) }
                             )
                         }
 

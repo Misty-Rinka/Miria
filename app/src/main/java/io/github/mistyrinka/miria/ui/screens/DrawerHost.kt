@@ -31,7 +31,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Copyright
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.rounded.Person
@@ -397,7 +397,7 @@ private fun DrawerMenuContent(
             DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
             DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = stringResource(R.string.drawer_summary), onClick = onSummaryClick)
-            DrawerRowItem(icon = Icons.Outlined.Copyright, label = stringResource(R.string.drawer_credits), onClick = onCreditsClick)
+            DrawerRowItem(icon = Icons.Outlined.BarChart, label = stringResource(R.string.drawer_credits), onClick = onCreditsClick)
             DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_display), onClick = onDisplayClick)
             DrawerRowItem(icon = Icons.Outlined.FrontHand, label = stringResource(R.string.drawer_privacy), onClick = onPrivacyClick)
             DrawerRowItem(icon = Icons.Outlined.Language, label = stringResource(R.string.drawer_language), onClick = onLanguageClick)

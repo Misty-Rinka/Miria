@@ -260,7 +260,7 @@ fun SummarySettingsScreen(
                 .padding(top = 10.dp, bottom = navBottom + 20.dp)
                 .tactilePress(onClick = onDone)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MiriaColors.BodyDark)
+                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
                 .padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -269,7 +269,7 @@ fun SummarySettingsScreen(
                 fontFamily = fontFamily,
                 fontSize = 15.5.sp,
                 fontWeight = miriaWeight(FontWeight.SemiBold),
-                color = Color.White
+                color = MiriaColors.BodyDark
             )
         }
     }

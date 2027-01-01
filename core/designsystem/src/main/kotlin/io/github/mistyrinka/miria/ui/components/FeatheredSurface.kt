@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -136,4 +137,47 @@ fun MiriaWordmark(
         letterSpacing = (-0.035).em,
         color = color
     )
+}
+
+/**
+ * Soft, theme-tinted primary action button matching the Character picker's "Done" pill:
+ * a feathered pastel [accentPill] surface with dark label text instead of a solid black fill.
+ */
+@Composable
+fun MiriaSoftButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    height: Dp = 52.dp,
+    fontSize: androidx.compose.ui.unit.TextUnit = 15.5.sp,
+    leadingIcon: (@Composable () -> Unit)? = null
+) {
+    val palette = io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current
+    val fontFamily = io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily.current
+    MiriaFeatheredPill(
+        color = if (enabled) palette.accentPill else palette.accentPill.copy(alpha = 0.45f),
+        cornerRadius = 26.dp,
+        featherRadius = 7.dp,
+        inset = 2.dp,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        modifier = modifier
+            .height(height)
+            .tactilePress(enabled = enabled, onClick = onClick)
+    ) {
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+        ) {
+            leadingIcon?.invoke()
+            Text(
+                text = text,
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) MiriaColors.BodyDark else MiriaColors.BodyDark.copy(alpha = 0.45f),
+                maxLines = 1
+            )
+        }
+    }
 }

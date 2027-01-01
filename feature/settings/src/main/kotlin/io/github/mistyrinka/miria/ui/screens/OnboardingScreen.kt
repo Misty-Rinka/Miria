@@ -62,8 +62,8 @@ import io.github.mistyrinka.miria.core.model.ProviderConfig
 import io.github.mistyrinka.miria.core.model.ProviderType
 import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
-import io.github.mistyrinka.miria.ui.components.MiriaWordmark
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
+import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
@@ -91,6 +91,9 @@ fun OnboardingScreen(
     onSelectFontWeight: (MiriaFontWeightSetting) -> Unit,
     onTestConnection: suspend (ProviderConfig, String) -> ConnectionTestResult,
     onSkipDemoMode: () -> Unit,
+    permissionStatus: MiriaPermissionStatus = MiriaPermissionStatus(),
+    onGrantPermission: (String) -> Unit = {},
+    onGrantAllPermissions: () -> Unit = {},
     onComplete: (provider: ProviderConfig?, apiKey: String, memoryMode: MemoryStorageMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -100,7 +103,7 @@ fun OnboardingScreen(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
-    var step by remember { mutableIntStateOf(initialStep.coerceIn(0, 4)) }
+    var step by remember { mutableIntStateOf(initialStep.coerceIn(0, 5)) }
     var selectedType by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE) }
     var baseUrl by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE.defaultBaseUrl) }
     var modelName by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE.defaultModel) }
@@ -127,7 +130,7 @@ fun OnboardingScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                repeat(5) { idx ->
+                repeat(6) { idx ->
                     val active = idx == step
                     Box(
                         modifier = Modifier
@@ -173,8 +176,6 @@ fun OnboardingScreen(
                                 verticalCenterFraction = 0.50f,
                                 modifier = Modifier.size(210.dp)
                             )
-                            Spacer(Modifier.height(10.dp))
-                            MiriaWordmark()
                             Spacer(Modifier.height(14.dp))
                             Text(
                                 text = stringResource(R.string.onboarding_welcome_title),
@@ -199,8 +200,55 @@ fun OnboardingScreen(
                         }
                     }
 
-                    // Step 1: Choose provider
+                    // Step 1: Permissions review
                     1 -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = stringResource(R.string.perm_title),
+                                fontFamily = fontFamily,
+                                fontSize = 24.sp,
+                                fontWeight = miriaWeight(FontWeight.SemiBold),
+                                letterSpacing = (-0.5f).sp,
+                                color = MiriaColors.BodyDark
+                            )
+                            Text(
+                                text = stringResource(R.string.perm_subtitle),
+                                fontFamily = fontFamily,
+                                fontSize = 14.sp,
+                                fontWeight = miriaWeight(FontWeight.Medium),
+                                color = MiriaColors.SecondaryText,
+                                lineHeight = 20.sp
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            PermissionsReviewContent(status = permissionStatus, onGrant = onGrantPermission)
+                            Spacer(Modifier.height(4.dp))
+                            MiriaSoftButton(
+                                text = stringResource(R.string.perm_grant_all),
+                                onClick = onGrantAllPermissions,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                text = stringResource(R.string.perm_later),
+                                fontFamily = fontFamily,
+                                fontSize = 14.sp,
+                                fontWeight = miriaWeight(FontWeight.Medium),
+                                color = MiriaColors.SecondaryText,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .clickable { step = 2 }
+                                    .padding(vertical = 6.dp, horizontal = 12.dp)
+                            )
+                        }
+                    }
+
+                    // Step 2: Choose provider
+                    2 -> {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -259,8 +307,8 @@ fun OnboardingScreen(
                         }
                     }
 
-                    // Step 2: Enter API Key + Base URL / Model + Test Connection
-                    2 -> {
+                    // Step 3: Enter API Key + Base URL / Model + Test Connection
+                    3 -> {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -408,8 +456,8 @@ fun OnboardingScreen(
                         }
                     }
 
-                    // Step 3: Memory storage choice
-                    3 -> {
+                    // Step 4: Memory storage choice
+                    4 -> {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -448,7 +496,7 @@ fun OnboardingScreen(
                         }
                     }
 
-                    // Step 4: Optional Language + Font Weight quick pick
+                    // Step 5: Optional Language + Font Weight quick pick
                     else -> {
                         Column(
                             modifier = Modifier
@@ -573,23 +621,11 @@ fun OnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (step == 0) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .tactilePress(onClick = { step = 1 })
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MiriaColors.BodyDark)
-                            .padding(vertical = 15.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.onboarding_get_started),
-                            fontFamily = fontFamily,
-                            fontSize = 15.5.sp,
-                            fontWeight = miriaWeight(FontWeight.SemiBold),
-                            color = Color.White
-                        )
-                    }
+                    MiriaSoftButton(
+                        text = stringResource(R.string.onboarding_get_started),
+                        onClick = { step = 1 },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(
                         text = stringResource(R.string.onboarding_skip_demo),
                         fontFamily = fontFamily,
@@ -622,45 +658,33 @@ fun OnboardingScreen(
                                 color = MiriaColors.BodyDark
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .weight(2f)
-                                .tactilePress(onClick = {
-                                    if (step < 4) {
-                                        step++
+                        MiriaSoftButton(
+                            text = if (step < 5) stringResource(R.string.next)
+                            else stringResource(R.string.onboarding_finish),
+                            onClick = {
+                                if (step < 5) {
+                                    step++
+                                } else {
+                                    val provider = if (apiKey.isNotBlank() || baseUrl.isNotBlank()) {
+                                        ProviderConfig(
+                                            id = UUID.randomUUID().toString(),
+                                            displayName = when (selectedType) {
+                                                ProviderType.OPENAI_COMPATIBLE -> "OpenAI"
+                                                ProviderType.ANTHROPIC -> "Anthropic"
+                                                ProviderType.GEMINI -> "Gemini"
+                                            },
+                                            type = selectedType,
+                                            baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
+                                            modelName = modelName.trim().ifBlank { selectedType.defaultModel }
+                                        )
                                     } else {
-                                        val provider = if (apiKey.isNotBlank() || baseUrl.isNotBlank()) {
-                                            ProviderConfig(
-                                                id = UUID.randomUUID().toString(),
-                                                displayName = when (selectedType) {
-                                                    ProviderType.OPENAI_COMPATIBLE -> "OpenAI"
-                                                    ProviderType.ANTHROPIC -> "Anthropic"
-                                                    ProviderType.GEMINI -> "Gemini"
-                                                },
-                                                type = selectedType,
-                                                baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
-                                                modelName = modelName.trim().ifBlank { selectedType.defaultModel }
-                                            )
-                                        } else {
-                                            null
-                                        }
-                                        onComplete(provider, apiKey.trim(), memoryMode)
+                                        null
                                     }
-                                })
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MiriaColors.BodyDark)
-                                .padding(vertical = 15.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (step < 4) stringResource(R.string.next)
-                                else stringResource(R.string.onboarding_finish),
-                                fontFamily = fontFamily,
-                                fontSize = 15.sp,
-                                fontWeight = miriaWeight(FontWeight.SemiBold),
-                                color = Color.White
-                            )
-                        }
+                                    onComplete(provider, apiKey.trim(), memoryMode)
+                                }
+                            },
+                            modifier = Modifier.weight(2f)
+                        )
                     }
                 }
             }

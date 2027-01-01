@@ -1,11 +1,15 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,15 +28,18 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,16 +50,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import io.github.mistyrinka.miria.core.designsystem.R
 import io.github.mistyrinka.miria.core.model.ConnectionTestResult
 import io.github.mistyrinka.miria.core.model.ProviderConfig
+import io.github.mistyrinka.miria.core.model.ProviderDashboards
 import io.github.mistyrinka.miria.core.model.ProviderType
+import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
@@ -60,6 +73,14 @@ import io.github.mistyrinka.miria.ui.theme.miriaWeight
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+/** Result of the OpenRouter PKCE flow, delivered by the host activity after the deep-link callback. */
+data class OpenRouterOAuthUiResult(
+    val key: String? = null,
+    val error: String? = null,
+    val pending: Boolean = false
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ModelsSettingsScreen(
     providers: List<ProviderConfig>,
@@ -71,36 +92,162 @@ fun ModelsSettingsScreen(
     onSelectDefault: (String) -> Unit,
     onToggleDemoMode: (Boolean) -> Unit,
     onTestConnection: suspend (ProviderConfig, String) -> ConnectionTestResult,
+    onFetchModels: suspend (ProviderConfig, String) -> Result<List<String>> = { _, _ -> Result.success(emptyList()) },
+    onStartOpenRouterOAuth: () -> Unit = {},
+    openRouterResult: OpenRouterOAuthUiResult = OpenRouterOAuthUiResult(),
+    onConsumeOpenRouterResult: () -> Unit = {},
     onRerunOnboarding: () -> Unit,
     onBack: () -> Unit,
     initialShowEditor: Boolean = false,
+    initialEditingId: String? = null,
+    initialFetchedModels: List<String> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val fontFamily = LocalMiriaFontFamily.current
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var showEditor by remember { mutableStateOf(initialShowEditor) }
-    var editingId by remember { mutableStateOf<String?>(null) }
-    var selectedType by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE) }
-    var displayName by remember { mutableStateOf("OpenAI") }
-    var baseUrl by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE.defaultBaseUrl) }
-    var modelName by remember { mutableStateOf(ProviderType.OPENAI_COMPATIBLE.defaultModel) }
+    val initialEditing = initialEditingId?.let { id -> providers.firstOrNull { it.id == id } }
+    var showEditor by remember { mutableStateOf(initialShowEditor || initialEditing != null) }
+    var editingId by remember { mutableStateOf(initialEditing?.id) }
+    var draftId by remember { mutableStateOf(initialEditing?.id ?: UUID.randomUUID().toString()) }
+    var selectedType by remember { mutableStateOf(initialEditing?.type ?: ProviderType.OPENAI_COMPATIBLE) }
+    var displayName by remember { mutableStateOf(initialEditing?.displayName ?: "OpenAI") }
+    var baseUrl by remember { mutableStateOf(initialEditing?.baseUrl ?: ProviderType.OPENAI_COMPATIBLE.defaultBaseUrl) }
+    var modelName by remember { mutableStateOf(initialEditing?.modelName ?: ProviderType.OPENAI_COMPATIBLE.defaultModel) }
+    var billingUrl by remember { mutableStateOf(initialEditing?.billingUrl.orEmpty()) }
     var apiKey by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<ConnectionTestResult?>(null) }
+    var fetching by remember { mutableStateOf(false) }
+    var fetchedModels by remember { mutableStateOf(initialFetchedModels) }
+    var fetchMessage by remember { mutableStateOf<String?>(null) }
+    var fetchFailed by remember { mutableStateOf(false) }
+    var modelQuery by remember { mutableStateOf("") }
+    var clipboardBaseline by remember { mutableStateOf<String?>(null) }
+    var clipboardOffer by remember { mutableStateOf<String?>(null) }
+    var oauthMessage by remember { mutableStateOf<String?>(null) }
+    var oauthFailed by remember { mutableStateOf(false) }
+    var awaitingKey by remember { mutableStateOf(false) }
+
+    val foundTemplate = stringResource(R.string.sources_models_found)
+    val failedTemplate = stringResource(R.string.sources_models_failed)
+    val oauthOk = stringResource(R.string.sources_openrouter_ok)
+    val oauthFailTemplate = stringResource(R.string.sources_openrouter_failed)
+
+    fun draftConfig() = ProviderConfig(
+        id = editingId ?: draftId,
+        displayName = displayName.trim().ifBlank { selectedType.name },
+        type = selectedType,
+        baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
+        modelName = modelName.trim().ifBlank { selectedType.defaultModel },
+        billingUrl = billingUrl.trim()
+    )
+
+    fun fetchModels() {
+        if (fetching) return
+        fetching = true
+        fetchMessage = null
+        scope.launch {
+            val result = onFetchModels(draftConfig(), apiKey.trim())
+            fetching = false
+            result.fold(
+                onSuccess = { list ->
+                    fetchedModels = list
+                    fetchFailed = false
+                    fetchMessage = String.format(foundTemplate, list.size)
+                },
+                onFailure = { e ->
+                    fetchFailed = true
+                    fetchMessage = String.format(failedTemplate, e.message ?: e.javaClass.simpleName)
+                }
+            )
+        }
+    }
 
     fun openNewEditor() {
         editingId = null
+        draftId = UUID.randomUUID().toString()
         selectedType = ProviderType.OPENAI_COMPATIBLE
         displayName = "OpenAI"
         baseUrl = selectedType.defaultBaseUrl
         modelName = selectedType.defaultModel
+        billingUrl = ""
         apiKey = ""
         testResult = null
+        fetchedModels = emptyList()
+        fetchMessage = null
+        oauthMessage = null
+        clipboardOffer = null
         showEditor = true
+    }
+
+    fun openEditor(p: ProviderConfig) {
+        editingId = p.id
+        draftId = p.id
+        selectedType = p.type
+        displayName = p.displayName
+        baseUrl = p.baseUrl
+        modelName = p.modelName
+        billingUrl = p.billingUrl
+        apiKey = ""
+        testResult = null
+        fetchedModels = emptyList()
+        fetchMessage = null
+        oauthMessage = null
+        clipboardOffer = null
+        showEditor = true
+    }
+
+    fun openUrl(url: String) {
+        if (url.isBlank()) return
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    // OpenRouter PKCE result: fill the key, save the source, then fetch its models.
+    LaunchedEffect(openRouterResult) {
+        val key = openRouterResult.key
+        if (key != null) {
+            if (!showEditor) openNewEditor()
+            apiKey = key
+            selectedType = ProviderType.OPENAI_COMPATIBLE
+            baseUrl = "https://openrouter.ai/api/v1"
+            if (displayName.isBlank() || displayName == "OpenAI") displayName = "OpenRouter"
+            if (modelName.isBlank() || modelName == ProviderType.OPENAI_COMPATIBLE.defaultModel) modelName = "openrouter/auto"
+            oauthFailed = false
+            oauthMessage = oauthOk
+            val cfg = draftConfig()
+            onSaveProvider(cfg, key, providers.isEmpty())
+            editingId = cfg.id
+            onConsumeOpenRouterResult()
+            fetchModels()
+        } else if (openRouterResult.error != null) {
+            oauthFailed = true
+            oauthMessage = String.format(oauthFailTemplate, openRouterResult.error)
+            onConsumeOpenRouterResult()
+        }
+    }
+
+    // Clipboard auto-detect: returning from the browser with a new clipboard string offers to fill it.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, showEditor) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && showEditor) {
+                val clip = clipboard.getText()?.text?.trim().orEmpty()
+                val baseline = clipboardBaseline
+                if (awaitingKey && clip.isNotEmpty() && clip != baseline && clip != apiKey && looksLikeApiKey(clip)) {
+                    clipboardOffer = clip
+                }
+                clipboardBaseline = clip
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Column(
@@ -119,7 +266,7 @@ fun ModelsSettingsScreen(
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .tactilePress(onClick = onBack)
+                    .tactilePress(onClick = { if (showEditor) showEditor = false else onBack() })
                     .clip(CircleShape)
                     .background(Color(0x12000000)),
                 contentAlignment = Alignment.Center
@@ -133,36 +280,29 @@ fun ModelsSettingsScreen(
             }
 
             if (!showEditor) {
-                Row(
-                    modifier = Modifier
-                        .tactilePress(onClick = ::openNewEditor)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(MiriaColors.BodyDark)
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.models_add_provider),
-                        fontFamily = fontFamily,
-                        fontSize = 13.5.sp,
-                        fontWeight = miriaWeight(FontWeight.SemiBold),
-                        color = Color.White
-                    )
-                }
+                MiriaSoftButton(
+                    text = stringResource(R.string.models_add_provider),
+                    onClick = ::openNewEditor,
+                    height = 38.dp,
+                    fontSize = 13.5.sp,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = MiriaColors.BodyDark,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                )
             }
         }
 
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = stringResource(R.string.models_title),
+            text = if (showEditor) {
+                stringResource(if (editingId != null) R.string.sources_edit_title else R.string.sources_new_title)
+            } else stringResource(R.string.models_title),
             fontFamily = fontFamily,
             fontSize = 24.sp,
             fontWeight = miriaWeight(FontWeight.SemiBold),
@@ -187,7 +327,6 @@ fun ModelsSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (showEditor) {
-                // Provider editor card
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -216,14 +355,21 @@ fun ModelsSettingsScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) MiriaColors.BodyDark else Color.White)
-                                    .border(1.dp, Color(0x16000000), RoundedCornerShape(12.dp))
+                                    .background(if (selected) MiriaColors.ChipSelectedPurple else Color.White)
+                                    .border(
+                                        width = if (selected) 1.5.dp else 1.dp,
+                                        color = if (selected) MiriaColors.BodyDark.copy(alpha = 0.55f) else Color(0x16000000),
+                                        shape = RoundedCornerShape(12.dp)
+                                    )
                                     .clickable {
                                         selectedType = t
-                                        displayName = shortName
-                                        baseUrl = t.defaultBaseUrl
-                                        modelName = t.defaultModel
+                                        if (editingId == null) {
+                                            displayName = shortName
+                                            baseUrl = t.defaultBaseUrl
+                                            modelName = t.defaultModel
+                                        }
                                         testResult = null
+                                        fetchedModels = emptyList()
                                     }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
@@ -233,7 +379,7 @@ fun ModelsSettingsScreen(
                                     fontFamily = fontFamily,
                                     fontSize = 13.sp,
                                     fontWeight = miriaWeight(FontWeight.SemiBold),
-                                    color = if (selected) Color.White else MiriaColors.BodyDark
+                                    color = MiriaColors.BodyDark
                                 )
                             }
                         }
@@ -249,13 +395,8 @@ fun ModelsSettingsScreen(
                         value = baseUrl,
                         onValueChange = { baseUrl = it }
                     )
-                    LabeledField(
-                        label = stringResource(R.string.models_model_name),
-                        value = modelName,
-                        onValueChange = { modelName = it }
-                    )
 
-                    // API Key input with Paste button
+                    // API key: any format is accepted; only surrounding whitespace is trimmed on save.
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -274,9 +415,7 @@ fun ModelsSettingsScreen(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color.White)
                                     .border(1.dp, Color(0x18000000), RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        clipboard.getText()?.text?.trim()?.let { apiKey = it }
-                                    }
+                                    .clickable { clipboard.getText()?.text?.trim()?.let { apiKey = it } }
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -309,17 +448,92 @@ fun ModelsSettingsScreen(
                                 onValueChange = { apiKey = it },
                                 singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
-                                textStyle = TextStyle(
-                                    fontFamily = fontFamily,
-                                    fontSize = 14.sp,
-                                    color = MiriaColors.BodyDark
-                                ),
+                                textStyle = TextStyle(fontFamily = fontFamily, fontSize = 14.sp, color = MiriaColors.BodyDark),
                                 modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        val editingSaved = editingId?.let(hasSavedKey) == true
+                        Text(
+                            text = if (editingSaved) stringResource(R.string.sources_key_keep)
+                            else stringResource(R.string.sources_key_optional),
+                            fontFamily = fontFamily,
+                            fontSize = 12.sp,
+                            color = MiriaColors.SecondaryText
+                        )
+                    }
+
+                    val isOpenRouter = baseUrl.contains("openrouter.ai", ignoreCase = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (isOpenRouter) {
+                            SmallAction(
+                                text = if (openRouterResult.pending) stringResource(R.string.sources_openrouter_waiting)
+                                else stringResource(R.string.sources_openrouter_connect),
+                                onClick = onStartOpenRouterOAuth
+                            )
+                        }
+                        SmallAction(
+                            text = stringResource(R.string.sources_get_key),
+                            icon = true,
+                            onClick = {
+                                val url = ProviderDashboards.apiKeyConsoleUrl(selectedType, baseUrl)
+                                if (url.isNotBlank()) {
+                                    clipboardBaseline = clipboard.getText()?.text?.trim()
+                                    awaitingKey = true
+                                    openUrl(url)
+                                }
+                            }
+                        )
+                    }
+                    oauthMessage?.let {
+                        Text(
+                            text = it,
+                            fontFamily = fontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = miriaWeight(FontWeight.Medium),
+                            color = if (oauthFailed) Color(0xFFB3261E) else Color(0xFF1F6E43)
+                        )
+                    }
+                    clipboardOffer?.let { offer ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White)
+                                .border(1.dp, Color(0x16000000), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.sources_clipboard_offer),
+                                fontFamily = fontFamily,
+                                fontSize = 12.5.sp,
+                                color = MiriaColors.BodyDark,
+                                modifier = Modifier.weight(1f)
+                            )
+                            SmallAction(text = stringResource(R.string.sources_clipboard_fill), onClick = {
+                                apiKey = offer
+                                clipboardOffer = null
+                                awaitingKey = false
+                                fetchModels()
+                            })
+                            Text(
+                                text = stringResource(R.string.sources_clipboard_dismiss),
+                                fontFamily = fontFamily,
+                                fontSize = 12.5.sp,
+                                color = MiriaColors.SecondaryText,
+                                modifier = Modifier
+                                    .clickable { clipboardOffer = null; awaitingKey = false }
+                                    .padding(4.dp)
                             )
                         }
                     }
 
-                    // Test connection button + status
+                    LabeledField(
+                        label = stringResource(R.string.models_model_name),
+                        value = modelName,
+                        onValueChange = { modelName = it }
+                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -331,18 +545,13 @@ fun ModelsSettingsScreen(
                                 .background(Color.White)
                                 .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
                                 .clickable(enabled = !testing) {
-                                    val draft = ProviderConfig(
-                                        id = editingId ?: UUID.randomUUID().toString(),
-                                        displayName = displayName.ifBlank { selectedType.name },
-                                        type = selectedType,
-                                        baseUrl = baseUrl.trim(),
-                                        modelName = modelName.trim()
-                                    )
                                     testing = true
                                     testResult = null
                                     scope.launch {
-                                        testResult = onTestConnection(draft, apiKey.trim())
+                                        val r = onTestConnection(draftConfig(), apiKey.trim())
                                         testing = false
+                                        testResult = r
+                                        if (r.success) fetchModels()
                                     }
                                 }
                                 .padding(vertical = 11.dp),
@@ -357,36 +566,26 @@ fun ModelsSettingsScreen(
                                 color = MiriaColors.BodyDark
                             )
                         }
-
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(MiriaColors.BodyDark)
-                                .clickable {
-                                    val cfg = ProviderConfig(
-                                        id = editingId ?: UUID.randomUUID().toString(),
-                                        displayName = displayName.ifBlank { selectedType.name },
-                                        type = selectedType,
-                                        baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
-                                        modelName = modelName.trim().ifBlank { selectedType.defaultModel }
-                                    )
-                                    onSaveProvider(cfg, apiKey.trim(), true)
-                                    showEditor = false
-                                }
+                                .background(Color.White)
+                                .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
+                                .clickable(enabled = !fetching) { fetchModels() }
                                 .padding(vertical = 11.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = stringResource(R.string.save),
+                                text = if (fetching) stringResource(R.string.sources_fetching)
+                                else stringResource(R.string.sources_fetch_models),
                                 fontFamily = fontFamily,
                                 fontSize = 13.5.sp,
                                 fontWeight = miriaWeight(FontWeight.SemiBold),
-                                color = Color.White
+                                color = MiriaColors.BodyDark
                             )
                         }
                     }
-
                     testResult?.let { r ->
                         Text(
                             text = if (r.success) stringResource(R.string.models_test_ok, r.latencyMs)
@@ -397,7 +596,98 @@ fun ModelsSettingsScreen(
                             color = if (r.success) Color(0xFF1F6E43) else Color(0xFFB3261E)
                         )
                     }
+                    fetchMessage?.let {
+                        Text(
+                            text = it,
+                            fontFamily = fontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = miriaWeight(FontWeight.Medium),
+                            color = if (fetchFailed) Color(0xFFB3261E) else Color(0xFF1F6E43)
+                        )
+                    }
+                    if (fetchedModels.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White)
+                                .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                        ) {
+                            if (modelQuery.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.sources_search_models),
+                                    fontFamily = fontFamily,
+                                    fontSize = 13.sp,
+                                    color = MiriaColors.SecondaryText
+                                )
+                            }
+                            BasicTextField(
+                                value = modelQuery,
+                                onValueChange = { modelQuery = it },
+                                singleLine = true,
+                                textStyle = TextStyle(fontFamily = fontFamily, fontSize = 13.sp, color = MiriaColors.BodyDark),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        val visible = fetchedModels.filter { modelQuery.isBlank() || it.contains(modelQuery.trim(), ignoreCase = true) }.take(60)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            visible.forEach { m ->
+                                val selected = m == modelName
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(if (selected) MiriaColors.ChipSelectedPurple else Color.White)
+                                        .border(1.dp, if (selected) MiriaColors.BodyDark.copy(alpha = 0.5f) else Color(0x18000000), RoundedCornerShape(999.dp))
+                                        .clickable { modelName = m }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = m,
+                                        fontFamily = fontFamily,
+                                        fontSize = 12.sp,
+                                        fontWeight = miriaWeight(FontWeight.Medium),
+                                        color = MiriaColors.BodyDark
+                                    )
+                                }
+                            }
+                        }
+                    }
 
+                    LabeledField(
+                        label = stringResource(R.string.sources_billing_url),
+                        value = billingUrl,
+                        onValueChange = { billingUrl = it }
+                    )
+
+                    MiriaSoftButton(
+                        text = stringResource(R.string.save),
+                        onClick = {
+                            onSaveProvider(draftConfig(), apiKey.trim(), editingId == null)
+                            showEditor = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 46.dp
+                    )
+                    if (editingId != null) {
+                        Text(
+                            text = stringResource(R.string.sources_delete),
+                            fontFamily = fontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = miriaWeight(FontWeight.Medium),
+                            color = Color(0xFFB3261E),
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .clickable {
+                                    editingId?.let(onDeleteProvider)
+                                    showEditor = false
+                                }
+                                .padding(vertical = 4.dp)
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.cancel),
                         fontFamily = fontFamily,
@@ -412,24 +702,24 @@ fun ModelsSettingsScreen(
                 }
             }
 
-            // Configured providers list
-            if (providers.isEmpty() && !showEditor) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(MiriaColors.ChipUnselected)
-                        .padding(18.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.models_empty),
-                        fontFamily = fontFamily,
-                        fontSize = 14.sp,
-                        fontWeight = miriaWeight(FontWeight.Medium),
-                        color = MiriaColors.SecondaryText
-                    )
+            if (!showEditor) {
+                if (providers.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(MiriaColors.ChipUnselected)
+                            .padding(18.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.models_empty),
+                            fontFamily = fontFamily,
+                            fontSize = 14.sp,
+                            fontWeight = miriaWeight(FontWeight.Medium),
+                            color = MiriaColors.SecondaryText
+                        )
+                    }
                 }
-            } else {
                 providers.forEach { p ->
                     val isDefault = p.id == defaultProviderId || (defaultProviderId == null && p == providers.first())
                     Column(
@@ -439,10 +729,10 @@ fun ModelsSettingsScreen(
                             .background(Color.White)
                             .border(
                                 width = if (isDefault) 1.5.dp else 1.dp,
-                                color = if (isDefault) MiriaColors.BodyDark else Color(0x16000000),
+                                color = if (isDefault) MiriaColors.BodyDark.copy(alpha = 0.7f) else Color(0x16000000),
                                 shape = RoundedCornerShape(18.dp)
                             )
-                            .clickable { onSelectDefault(p.id) }
+                            .clickable { openEditor(p) }
                             .padding(15.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -453,12 +743,13 @@ fun ModelsSettingsScreen(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(
                                     text = p.displayName,
                                     fontFamily = fontFamily,
-                                    fontSize = 15.5.sp,
+                                    fontSize = 17.sp,
                                     fontWeight = miriaWeight(FontWeight.SemiBold),
                                     color = MiriaColors.BodyDark
                                 )
@@ -479,140 +770,199 @@ fun ModelsSettingsScreen(
                                     }
                                 }
                             }
-
-                            Icon(
-                                imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.delete),
-                                tint = MiriaColors.SecondaryText,
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clickable { onDeleteProvider(p.id) }
-                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = stringResource(R.string.sources_edit),
+                                    tint = MiriaColors.BodyDark,
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable { openEditor(p) }
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.DeleteOutline,
+                                    contentDescription = stringResource(R.string.delete),
+                                    tint = MiriaColors.SecondaryText,
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable { onDeleteProvider(p.id) }
+                                )
+                            }
                         }
                         Text(
-                            text = "${p.modelName} · ${p.baseUrl}",
+                            text = protocolLabel(p) + " · " + p.modelName,
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
-                            fontWeight = miriaWeight(FontWeight.Normal),
                             color = MiriaColors.SecondaryText
                         )
-                        if (hasSavedKey(p.id)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Key,
-                                    contentDescription = null,
-                                    tint = Color(0xFF2E6B47),
-                                    modifier = Modifier.size(13.dp)
-                                )
+                        Text(
+                            text = p.baseUrl,
+                            fontFamily = fontFamily,
+                            fontSize = 12.sp,
+                            color = MiriaColors.SecondaryText
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (hasSavedKey(p.id)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Key,
+                                        contentDescription = null,
+                                        tint = Color(0xFF2E6B47),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.models_api_key_saved),
+                                        fontFamily = fontFamily,
+                                        fontSize = 12.sp,
+                                        fontWeight = miriaWeight(FontWeight.Medium),
+                                        color = Color(0xFF2E6B47)
+                                    )
+                                }
+                            } else {
+                                Spacer(Modifier.size(1.dp))
+                            }
+                            if (!isDefault) {
                                 Text(
-                                    text = stringResource(R.string.models_api_key_saved),
+                                    text = stringResource(R.string.models_set_default),
                                     fontFamily = fontFamily,
-                                    fontSize = 12.sp,
-                                    fontWeight = miriaWeight(FontWeight.Medium),
-                                    color = Color(0xFF2E6B47)
+                                    fontSize = 12.5.sp,
+                                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                                    color = MiriaColors.BodyDark,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(MiriaColors.ChipUnselected)
+                                        .clickable { onSelectDefault(p.id) }
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
                         }
                     }
                 }
-            }
 
-            // Demo mode toggle row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
-                    .clickable { onToggleDemoMode(!demoModeEnabled) }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.models_demo_mode),
-                        fontFamily = fontFamily,
-                        fontSize = 15.sp,
-                        fontWeight = miriaWeight(FontWeight.SemiBold),
-                        color = MiriaColors.BodyDark
-                    )
-                    Text(
-                        text = stringResource(R.string.models_demo_mode_desc),
-                        fontFamily = fontFamily,
-                        fontSize = 12.5.sp,
-                        fontWeight = miriaWeight(FontWeight.Normal),
-                        color = MiriaColors.SecondaryText
-                    )
-                }
-                Box(
+                Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (demoModeEnabled) MiriaColors.ChipSelectedPurple else MiriaColors.ChipUnselected)
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                        .clickable { onToggleDemoMode(!demoModeEnabled) }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.models_demo_mode),
+                            fontFamily = fontFamily,
+                            fontSize = 15.sp,
+                            fontWeight = miriaWeight(FontWeight.SemiBold),
+                            color = MiriaColors.BodyDark
+                        )
+                        Text(
+                            text = stringResource(R.string.models_demo_mode_desc),
+                            fontFamily = fontFamily,
+                            fontSize = 12.5.sp,
+                            color = MiriaColors.SecondaryText
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (demoModeEnabled) MiriaColors.ChipSelectedPurple else MiriaColors.ChipUnselected)
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = if (demoModeEnabled) stringResource(R.string.privacy_enabled) else stringResource(R.string.privacy_off),
+                            fontFamily = fontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = miriaWeight(FontWeight.SemiBold),
+                            color = MiriaColors.BodyDark
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tactilePress(onClick = onRerunOnboarding)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Replay,
+                        contentDescription = null,
+                        tint = MiriaColors.BodyDark,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Text(
-                        text = if (demoModeEnabled) stringResource(R.string.privacy_enabled)
-                        else stringResource(R.string.privacy_off),
+                        text = stringResource(R.string.models_rerun_onboarding),
                         fontFamily = fontFamily,
-                        fontSize = 12.5.sp,
-                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        fontSize = 14.5.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
                         color = MiriaColors.BodyDark
                     )
                 }
             }
-
-            // Re-run onboarding guide row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tactilePress(onClick = onRerunOnboarding)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Replay,
-                    contentDescription = null,
-                    tint = MiriaColors.BodyDark,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(R.string.models_rerun_onboarding),
-                    fontFamily = fontFamily,
-                    fontSize = 14.5.sp,
-                    fontWeight = miriaWeight(FontWeight.Medium),
-                    color = MiriaColors.BodyDark
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(28.dp))
         }
 
-        Box(
+        MiriaSoftButton(
+            text = stringResource(R.string.done),
+            onClick = onBack,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = navBottom + 20.dp)
-                .tactilePress(onClick = onBack)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MiriaColors.BodyDark)
-                .padding(vertical = 15.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.done),
-                fontFamily = fontFamily,
-                fontSize = 15.5.sp,
-                fontWeight = miriaWeight(FontWeight.SemiBold),
-                color = Color.White
+        )
+    }
+}
+
+private fun protocolLabel(p: ProviderConfig): String = when {
+    p.baseUrl.contains("openrouter.ai", true) -> "OpenRouter"
+    p.baseUrl.contains("deepseek.com", true) -> "DeepSeek"
+    p.type == ProviderType.ANTHROPIC -> "Anthropic"
+    p.type == ProviderType.GEMINI -> "Gemini"
+    else -> "OpenAI-compatible"
+}
+
+/** Heuristic for clipboard auto-detect: a single token without spaces, reasonably long. */
+internal fun looksLikeApiKey(text: String): Boolean =
+    text.length in 16..512 && text.none { it.isWhitespace() } && text.any { it.isLetterOrDigit() }
+
+@Composable
+private fun SmallAction(text: String, onClick: () -> Unit, icon: Boolean = false) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0x1A000000), RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        if (icon) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = null,
+                tint = MiriaColors.BodyDark,
+                modifier = Modifier.size(14.dp)
             )
         }
+        Text(
+            text = text,
+            fontFamily = LocalMiriaFontFamily.current,
+            fontSize = 12.5.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            color = MiriaColors.BodyDark
+        )
     }
 }
 
@@ -644,11 +994,7 @@ internal fun LabeledField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = fontFamily,
-                    fontSize = 14.sp,
-                    color = MiriaColors.BodyDark
-                ),
+                textStyle = TextStyle(fontFamily = fontFamily, fontSize = 14.sp, color = MiriaColors.BodyDark),
                 modifier = Modifier.fillMaxWidth()
             )
         }

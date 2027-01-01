@@ -223,7 +223,7 @@ fun MemorySettingsScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(14.dp))
-                        .background(MiriaColors.BodyDark)
+                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
                         .clickable {
                             val trimmed = draft.trim()
                             if (trimmed.isNotEmpty()) {
@@ -238,7 +238,7 @@ fun MemorySettingsScreen(
                         fontFamily = fontFamily,
                         fontSize = 13.5.sp,
                         fontWeight = miriaWeight(FontWeight.SemiBold),
-                        color = Color.White
+                        color = MiriaColors.BodyDark
                     )
                 }
             }
@@ -306,7 +306,7 @@ fun MemorySettingsScreen(
                 .padding(bottom = navBottom + 20.dp)
                 .tactilePress(onClick = onBack)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MiriaColors.BodyDark)
+                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
                 .padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -315,7 +315,7 @@ fun MemorySettingsScreen(
                 fontFamily = fontFamily,
                 fontSize = 15.5.sp,
                 fontWeight = miriaWeight(FontWeight.SemiBold),
-                color = Color.White
+                color = MiriaColors.BodyDark
             )
         }
     }

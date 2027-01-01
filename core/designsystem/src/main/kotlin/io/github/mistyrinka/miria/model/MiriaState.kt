@@ -24,6 +24,7 @@ enum class MiriaScreen {
     FontSettings,
     AboutLicenses,
     Privacy,
+    Permissions,
     Language
 }
 

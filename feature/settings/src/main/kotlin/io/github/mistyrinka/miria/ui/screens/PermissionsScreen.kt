@@ -1,0 +1,265 @@
+package io.github.mistyrinka.miria.ui.screens
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import io.github.mistyrinka.miria.core.designsystem.R
+import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
+import io.github.mistyrinka.miria.ui.components.tactilePress
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
+import io.github.mistyrinka.miria.ui.theme.MiriaColors
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
+
+enum class PermissionGrantState { READY, GRANTED, NOT_GRANTED }
+
+data class MiriaPermissionStatus(
+    val notifications: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val microphone: PermissionGrantState = PermissionGrantState.NOT_GRANTED
+)
+
+object MiriaPermissions {
+    /** Runtime permissions Miria may ask for. Network access is install-time and always ready. */
+    fun runtimePermissions(): List<String> = buildList {
+        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        add(Manifest.permission.RECORD_AUDIO)
+    }
+
+    fun read(context: Context): MiriaPermissionStatus {
+        fun granted(permission: String) =
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        val notifications = when {
+            Build.VERSION.SDK_INT < 33 -> PermissionGrantState.READY
+            granted(Manifest.permission.POST_NOTIFICATIONS) -> PermissionGrantState.GRANTED
+            else -> PermissionGrantState.NOT_GRANTED
+        }
+        val mic = if (granted(Manifest.permission.RECORD_AUDIO)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
+        return MiriaPermissionStatus(notifications = notifications, microphone = mic)
+    }
+
+    fun missing(context: Context): Array<String> = runtimePermissions()
+        .filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+        .toTypedArray()
+}
+
+@Composable
+fun PermissionsReviewContent(
+    status: MiriaPermissionStatus,
+    onGrant: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionLabel(stringResource(R.string.perm_required))
+        PermissionRow(
+            name = stringResource(R.string.perm_network_name),
+            description = stringResource(R.string.perm_network_desc),
+            state = PermissionGrantState.READY,
+            onGrant = null
+        )
+        Spacer(Modifier.height(6.dp))
+        SectionLabel(stringResource(R.string.perm_optional))
+        PermissionRow(
+            name = stringResource(R.string.perm_notifications_name),
+            description = stringResource(R.string.perm_notifications_desc),
+            state = status.notifications,
+            onGrant = if (status.notifications == PermissionGrantState.NOT_GRANTED && Build.VERSION.SDK_INT >= 33) {
+                { onGrant(Manifest.permission.POST_NOTIFICATIONS) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_mic_name),
+            description = stringResource(R.string.perm_mic_desc),
+            state = status.microphone,
+            onGrant = if (status.microphone == PermissionGrantState.NOT_GRANTED) {
+                { onGrant(Manifest.permission.RECORD_AUDIO) }
+            } else null
+        )
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        fontFamily = LocalMiriaFontFamily.current,
+        fontSize = 12.5.sp,
+        fontWeight = miriaWeight(FontWeight.SemiBold),
+        color = MiriaColors.SecondaryText,
+        modifier = Modifier.padding(start = 4.dp)
+    )
+}
+
+@Composable
+private fun PermissionRow(
+    name: String,
+    description: String,
+    state: PermissionGrantState,
+    onGrant: (() -> Unit)?
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFFF6F6FA))
+            .border(1.dp, Color(0x12000000), RoundedCornerShape(18.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = name,
+                    fontFamily = fontFamily,
+                    fontSize = 15.5.sp,
+                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                    color = MiriaColors.BodyDark
+                )
+                StatusBadge(state)
+            }
+            Text(
+                text = description,
+                fontFamily = fontFamily,
+                fontSize = 12.5.sp,
+                color = MiriaColors.SecondaryText,
+                lineHeight = 17.sp
+            )
+        }
+        if (onGrant != null) {
+            MiriaSoftButton(
+                text = stringResource(R.string.perm_grant),
+                onClick = onGrant,
+                height = 36.dp,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatusBadge(state: PermissionGrantState) {
+    val (label, bg, fg) = when (state) {
+        PermissionGrantState.READY -> Triple(stringResource(R.string.perm_status_ready), Color(0xFFDDF1E2), Color(0xFF1F6E43))
+        PermissionGrantState.GRANTED -> Triple(stringResource(R.string.perm_status_granted), Color(0xFFDDF1E2), Color(0xFF1F6E43))
+        PermissionGrantState.NOT_GRANTED -> Triple(stringResource(R.string.perm_status_not_granted), Color(0xFFEDEDF3), MiriaColors.SecondaryText)
+    }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(bg)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+    ) {
+        Text(
+            text = label,
+            fontFamily = LocalMiriaFontFamily.current,
+            fontSize = 11.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            color = fg
+        )
+    }
+}
+
+/** Settings → Privacy → Permission management. */
+@Composable
+fun PermissionsSettingsScreen(
+    status: MiriaPermissionStatus,
+    onGrant: (String) -> Unit,
+    onGrantAll: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val fontFamily = LocalMiriaFontFamily.current
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .padding(horizontal = 24.dp)
+    ) {
+        Spacer(Modifier.height(statusTop + 16.dp))
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .tactilePress(onClick = onBack)
+                .clip(CircleShape)
+                .background(Color(0x12000000)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                tint = MiriaColors.BodyDark,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            text = stringResource(R.string.perm_manage),
+            fontFamily = fontFamily,
+            fontSize = 24.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            letterSpacing = (-0.5f).sp,
+            color = MiriaColors.BodyDark
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.perm_subtitle),
+            fontFamily = fontFamily,
+            fontSize = 14.5.sp,
+            fontWeight = miriaWeight(FontWeight.Medium),
+            color = MiriaColors.SecondaryText
+        )
+        Spacer(Modifier.height(20.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            PermissionsReviewContent(status = status, onGrant = onGrant)
+        }
+        MiriaSoftButton(
+            text = stringResource(R.string.perm_grant_all),
+            onClick = onGrantAll,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = navBottom + 20.dp)
+        )
+    }
+}

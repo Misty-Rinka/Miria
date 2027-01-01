@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.core.designsystem.R
 import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
@@ -107,24 +108,13 @@ private fun SubpageScaffold(
             content()
         }
 
-        Box(
+        MiriaSoftButton(
+            text = stringResource(R.string.done),
+            onClick = onBack,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = navBottom + 20.dp)
-                .tactilePress(onClick = onBack)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MiriaColors.BodyDark)
-                .padding(vertical = 15.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.done),
-                fontFamily = fontFamily,
-                fontSize = 15.5.sp,
-                fontWeight = miriaWeight(FontWeight.SemiBold),
-                color = Color.White
-            )
-        }
+        )
     }
 }
 
@@ -298,6 +288,7 @@ fun PrivacySettingsScreen(
     memoryEnabled: Boolean,
     onToggleVoice: (Boolean) -> Unit,
     onToggleMemory: (Boolean) -> Unit,
+    onOpenPermissions: () -> Unit = {},
     onBack: () -> Unit
 ) {
     SubpageScaffold(
@@ -320,6 +311,33 @@ fun PrivacySettingsScreen(
                 selected = memoryEnabled,
                 onClick = { onToggleMemory(!memoryEnabled) }
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White)
+                    .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                    .clickable(onClick = onOpenPermissions)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.perm_manage),
+                        fontFamily = LocalMiriaFontFamily.current,
+                        fontSize = 15.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = MiriaColors.BodyDark
+                    )
+                    Text(
+                        text = stringResource(R.string.perm_manage_desc),
+                        fontFamily = LocalMiriaFontFamily.current,
+                        fontSize = 12.5.sp,
+                        color = MiriaColors.SecondaryText
+                    )
+                }
+            }
         }
     }
 }
@@ -463,7 +481,7 @@ fun SignOutConfirmDialog(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(MiriaColors.BodyDark)
+                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
                         .clickable(onClick = onConfirm)
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
@@ -473,7 +491,7 @@ fun SignOutConfirmDialog(
                         fontFamily = fontFamily,
                         fontSize = 14.5.sp,
                         fontWeight = miriaWeight(FontWeight.SemiBold),
-                        color = Color.White
+                        color = MiriaColors.BodyDark
                     )
                 }
             }
