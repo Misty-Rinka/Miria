@@ -55,6 +55,9 @@ class OpenAiCompatibleProvider(
         val body = buildJsonObject {
             put("model", request.model.ifBlank { config.modelName })
             put("stream", stream)
+            if (stream) {
+                put("stream_options", buildJsonObject { put("include_usage", true) })
+            }
             put("temperature", request.temperature)
             put("max_tokens", request.maxTokens)
             put("messages", buildJsonArray {
@@ -280,6 +283,19 @@ class OpenAiCompatibleProvider(
                     ConnectionTestResult(false, "HTTP ${resp.code}: $body", elapsed)
                 }
             }
+        }
+    }
+
+    override suspend fun listModels(): List<String> = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url("${normalizedBaseUrl()}/models")
+            .apply { if (apiKey.isNotBlank()) header("Authorization", "Bearer $apiKey") }
+            .get()
+            .build()
+        client.newCall(req).execute().use { resp ->
+            val body = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}: ${body.take(160)}")
+            ModelListParser.parseOpenAiStyle(body)
         }
     }
 

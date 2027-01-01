@@ -11,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "conversations")
@@ -101,23 +103,71 @@ interface MemoryDao {
     suspend fun searchFts(ftsQuery: String, limit: Int): List<MemoryEntity>
 }
 
+@Entity(tableName = "usage_records")
+data class UsageRecordEntity(
+    @PrimaryKey val id: String,
+    val timestampMs: Long,
+    val providerId: String,
+    val providerName: String,
+    val model: String,
+    val promptTokens: Int,
+    val completionTokens: Int,
+    val totalTokens: Int,
+    val estimated: Boolean
+)
+
+@Dao
+interface UsageDao {
+    @Query("SELECT * FROM usage_records ORDER BY timestampMs DESC")
+    fun observeAll(): Flow<List<UsageRecordEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: UsageRecordEntity)
+
+    @Query("DELETE FROM usage_records")
+    suspend fun clearAll()
+}
+
 @Database(
     entities = [
         ConversationEntity::class,
         MessageEntity::class,
         MemoryEntity::class,
-        MemoryFtsEntity::class
+        MemoryFtsEntity::class,
+        UsageRecordEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
     abstract fun memoryDao(): MemoryDao
+    abstract fun usageDao(): UsageDao
 
     companion object {
         @Volatile
         private var INSTANCE: MiriaDatabase? = null
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `usage_records` (
+                        `id` TEXT NOT NULL,
+                        `timestampMs` INTEGER NOT NULL,
+                        `providerId` TEXT NOT NULL,
+                        `providerName` TEXT NOT NULL,
+                        `model` TEXT NOT NULL,
+                        `promptTokens` INTEGER NOT NULL,
+                        `completionTokens` INTEGER NOT NULL,
+                        `totalTokens` INTEGER NOT NULL,
+                        `estimated` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
 
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
@@ -125,7 +175,7 @@ abstract class MiriaDatabase : RoomDatabase() {
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
     }
 }

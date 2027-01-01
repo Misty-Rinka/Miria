@@ -73,8 +73,41 @@ enum class StopReason {
 
 data class TokenUsage(
     val promptTokens: Int = 0,
-    val completionTokens: Int = 0
-)
+    val completionTokens: Int = 0,
+    val totalTokens: Int = promptTokens + completionTokens,
+    val estimated: Boolean = false
+) {
+    operator fun plus(other: TokenUsage): TokenUsage = TokenUsage(
+        promptTokens = promptTokens + other.promptTokens,
+        completionTokens = completionTokens + other.completionTokens,
+        totalTokens = totalTokens + other.totalTokens,
+        estimated = estimated || other.estimated
+    )
+}
+
+/** Lightweight character-based token estimate used when a provider omits usage data. */
+object TokenEstimator {
+    fun estimate(text: String): Int {
+        if (text.isEmpty()) return 0
+        var cjk = 0
+        var other = 0
+        for (ch in text) {
+            val c = ch.code
+            val isCjk = c in 0x2E80..0x9FFF || c in 0xAC00..0xD7AF || c in 0xF900..0xFAFF || c in 0xFF00..0xFFEF
+            if (isCjk) cjk++ else other++
+        }
+        return (cjk + (other + 3) / 4).coerceAtLeast(1)
+    }
+
+    fun estimateRequest(request: LlmRequest, outputText: String, toolArgsChars: Int = 0): TokenUsage {
+        val promptChars = request.systemPrompt + request.messages.joinToString("") { it.content + it.toolCalls.joinToString("") { tc -> tc.argumentsJson } }
+        val prompt = estimateTokens(promptChars)
+        val completion = estimateTokens(outputText) + (toolArgsChars + 3) / 4
+        return TokenUsage(prompt, completion, prompt + completion, estimated = true)
+    }
+
+    private fun estimateTokens(text: String) = estimate(text)
+}
 
 sealed interface LlmError {
     val message: String

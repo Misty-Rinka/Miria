@@ -37,7 +37,9 @@ data class ProviderConfig(
     val baseUrl: String = type.defaultBaseUrl,
     val modelName: String = type.defaultModel,
     val embeddingModel: String = type.defaultEmbeddingModel,
-    val temperature: Double = 0.7
+    val temperature: Double = 0.7,
+    /** Optional custom billing / usage dashboard URL; blank = use the preset for this endpoint. */
+    val billingUrl: String = ""
 )
 
 @Serializable

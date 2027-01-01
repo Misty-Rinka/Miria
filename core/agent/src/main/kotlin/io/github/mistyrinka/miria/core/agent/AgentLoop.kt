@@ -9,6 +9,8 @@ import io.github.mistyrinka.miria.core.model.LlmRequest
 import io.github.mistyrinka.miria.core.model.MemoryEntry
 import io.github.mistyrinka.miria.core.model.MessageRole
 import io.github.mistyrinka.miria.core.model.StopReason
+import io.github.mistyrinka.miria.core.model.TokenEstimator
+import io.github.mistyrinka.miria.core.model.TokenUsage
 import io.github.mistyrinka.miria.core.model.ToolCall
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -33,7 +35,11 @@ sealed interface AgentEvent {
     data class ReasoningDelta(val delta: String) : AgentEvent
     data class ToolExecuting(val toolName: String) : AgentEvent
     data class ToolCompleted(val toolName: String, val summary: String, val isError: Boolean) : AgentEvent
-    data class Completed(val finalText: String, val toolLog: List<String>) : AgentEvent
+    data class Completed(
+        val finalText: String,
+        val toolLog: List<String>,
+        val usage: TokenUsage? = null
+    ) : AgentEvent
     data class Failed(val error: LlmError) : AgentEvent
 }
 
@@ -53,6 +59,7 @@ class AgentLoop(
         val toolDefs = toolRegistry.definitions()
         val toolLog = mutableListOf<String>()
         var accumulatedFinalText = StringBuilder()
+        var accumulatedUsage: TokenUsage? = null
 
         for (step in 1..maxSteps) {
             val request = LlmRequest(
@@ -92,6 +99,13 @@ class AgentLoop(
                     is LlmEvent.ToolCallFinished -> Unit
                     is LlmEvent.Finished -> {
                         stopReason = event.reason
+                        val stepUsage = event.usage?.takeIf { it.promptTokens > 0 || it.completionTokens > 0 }
+                            ?: TokenEstimator.estimateRequest(
+                                request = request,
+                                outputText = stepText.toString(),
+                                toolArgsChars = toolArgs.values.sumOf { it.length }
+                            )
+                        accumulatedUsage = accumulatedUsage?.plus(stepUsage) ?: stepUsage
                     }
                     is LlmEvent.Failed -> {
                         stepFailed = event.error
@@ -113,7 +127,7 @@ class AgentLoop(
             }
 
             if (calls.isEmpty() || stopReason != StopReason.TOOL_USE) {
-                emit(AgentEvent.Completed(accumulatedFinalText.toString(), toolLog.toList()))
+                emit(AgentEvent.Completed(accumulatedFinalText.toString(), toolLog.toList(), accumulatedUsage))
                 return@flow
             }
 
@@ -143,6 +157,6 @@ class AgentLoop(
             }
         }
 
-        emit(AgentEvent.Completed(accumulatedFinalText.toString(), toolLog.toList()))
+        emit(AgentEvent.Completed(accumulatedFinalText.toString(), toolLog.toList(), accumulatedUsage))
     }
 }

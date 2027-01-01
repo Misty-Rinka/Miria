@@ -266,6 +266,35 @@ class AnthropicMessagesProvider(
         awaitClose { call.cancel() }
     }.flowOn(Dispatchers.IO)
 
+    override suspend fun listModels(): List<String> = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url(ProviderEndpointUrls.anthropicModelsUrl(config.baseUrl))
+            .header("x-api-key", apiKey)
+            .header("anthropic-version", "2023-06-01")
+            .get()
+            .build()
+        var code = 0
+        val body = client.newCall(req).execute().use { resp ->
+            code = resp.code
+            val b = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful && resp.code != 404) throw IOException("HTTP ${resp.code}: ${b.take(160)}")
+            if (resp.isSuccessful) b else null
+        }
+        if (body != null) return@withContext ModelListParser.parseOpenAiStyle(body, filterNonChat = false)
+        // Some Anthropic-compatible gateways only expose an OpenAI-style /models path; retry there on 404.
+        val fallback = Request.Builder()
+            .url(ProviderEndpointUrls.openAiModelsUrl(config.baseUrl))
+            .header("x-api-key", apiKey)
+            .header("anthropic-version", "2023-06-01")
+            .get()
+            .build()
+        client.newCall(fallback).execute().use { resp ->
+            val b = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw IOException("HTTP $code / ${resp.code}: ${b.take(160)}")
+            ModelListParser.parseOpenAiStyle(b, filterNonChat = false)
+        }
+    }
+
     override suspend fun testConnection(): ConnectionTestResult = withContext(Dispatchers.IO) {
         executeWithIoGuard {
             val start = System.currentTimeMillis()

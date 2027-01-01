@@ -231,6 +231,27 @@ class GeminiProvider(
         awaitClose { call.cancel() }
     }.flowOn(Dispatchers.IO)
 
+    override suspend fun listModels(): List<String> = withContext(Dispatchers.IO) {
+        val collected = linkedSetOf<String>()
+        var pageToken: String? = null
+        var pages = 0
+        do {
+            val req = Request.Builder()
+                .url(ProviderEndpointUrls.geminiModelsUrl(config.baseUrl, apiKey, pageToken))
+                .get()
+                .build()
+            val body = client.newCall(req).execute().use { resp ->
+                val b = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}: ${b.take(160)}")
+                b
+            }
+            collected += ModelListParser.parseGemini(body)
+            pageToken = ModelListParser.geminiNextPageToken(body)
+            pages++
+        } while (pageToken != null && pages < 10)
+        collected.sorted()
+    }
+
     override suspend fun testConnection(): ConnectionTestResult = withContext(Dispatchers.IO) {
         executeWithIoGuard {
             val start = System.currentTimeMillis()

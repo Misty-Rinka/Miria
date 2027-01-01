@@ -18,6 +18,9 @@ interface LlmProvider {
     val capabilities: ModelCapabilities
     fun stream(request: LlmRequest): Flow<LlmEvent>
     suspend fun testConnection(): ConnectionTestResult
+
+    /** Lists model ids exposed by the provider's models endpoint. Throws on HTTP/network failure. */
+    suspend fun listModels(): List<String> = emptyList()
 }
 
 internal val MiriaJson = Json {
