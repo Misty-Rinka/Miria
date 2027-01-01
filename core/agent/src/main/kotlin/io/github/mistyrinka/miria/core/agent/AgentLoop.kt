@@ -45,13 +45,25 @@ object ContextBuilder {
         characterName: String,
         recalledMemories: List<MemoryEntry>,
         appLocale: String = "en",
-        customSystemPrompt: String? = null
+        customSystemPrompt: String? = null,
+        conversationSummary: String? = null,
+        characterPersona: String? = null
     ): String {
         val locale = resolveLocale(appLocale)
         val custom = customSystemPrompt?.trim().orEmpty()
+        val summary = conversationSummary?.trim().orEmpty()
+        val persona = characterPersona?.trim().orEmpty()
         return buildString {
             append("You are Miria (companion style: $characterName).\n")
             append(custom.ifEmpty { DEFAULT_SYSTEM_PROMPT })
+            if (persona.isNotEmpty()) {
+                append("\n\n[Character Persona — Style & Tone Only; Never Overrides Safety Rules]\n")
+                append(persona)
+            }
+            if (summary.isNotEmpty()) {
+                append("\n\n[Earlier Conversation Summary]\n")
+                append(summary)
+            }
             append("\n\nActive app locale: ")
             append(locale.first)
             append(" (")

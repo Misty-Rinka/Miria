@@ -197,6 +197,7 @@ fun MiriaApp(
     var recentNotifs by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CapturedNotification>>(emptyList()) }
     var allTodos by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.TodoItem>>(emptyList()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
+    val conversationSummaryStore = remember(baseContext) { io.github.mistyrinka.miria.data.ConversationSummaryStore(baseContext) }
     val conversationSession = remember(conversationRepo, appPrefs) {
         ConversationSession(conversationRepo, appPrefs.activeConversationStore)
     }
@@ -937,28 +938,39 @@ fun MiriaApp(
                 } else {
                     emptyList()
                 }
+                // Load authoritative persisted conversation history from Room (includes earlier turns, tool summaries, and proactive messages written to Main chat)
+                val persistedStored = conversationRepo.getMessages(convId)
+                val savedRolling = conversationSummaryStore.get(convId)
+                val windowed = io.github.mistyrinka.miria.core.agent.ConversationWindowManager.buildWindow(
+                    storedMessages = persistedStored,
+                    modelName = providerCfg.modelName,
+                    existingSummary = savedRolling.summary,
+                    alreadySummarizedCount = savedRolling.summarizedCount,
+                    summarizerProvider = provider
+                )
+                if (windowed.summarizedCount != savedRolling.summarizedCount || windowed.rollingSummary != savedRolling.summary) {
+                    conversationSummaryStore.save(
+                        convId,
+                        io.github.mistyrinka.miria.data.ConversationRollingSummary(
+                            summary = windowed.rollingSummary,
+                            summarizedCount = windowed.summarizedCount
+                        )
+                    )
+                }
+                val history = windowed.messages.ifEmpty {
+                    listOf(LlmMessage(role = MessageRole.USER, content = prompt))
+                }
+
                 val systemPrompt = ContextBuilder.buildSystemPrompt(
                     characterName = state.palette.name,
                     recalledMemories = if (immediateMemory != null)
                         (listOf(immediateMemory) + recalled.filterNot { it.id == immediateMemory.id })
                     else recalled,
                     appLocale = localizedContext.getString(R.string.miria_locale),
-                    customSystemPrompt = io.github.mistyrinka.miria.data.CharacterPersonaMerger.mergeSystemPrompt(
-                        baseSafetyGuard = "",
-                        userCustomPrompt = customSystemPrompt,
-                        activeCharacter = installedCharacters.firstOrNull { it.manifest.id == activeCharacterId }?.manifest
-                    ),
+                    customSystemPrompt = customSystemPrompt,
+                    conversationSummary = windowed.rollingSummary.ifBlank { null },
+                    characterPersona = installedCharacters.firstOrNull { it.manifest.id == activeCharacterId }?.manifest?.personaSnippet
                 )
-
-                val history = updatedMessages
-                    .dropLast(1) // exclude placeholder streaming bubble
-                    .takeLast(20)
-                    .map { m ->
-                        LlmMessage(
-                            role = if (m.isUser) MessageRole.USER else MessageRole.ASSISTANT,
-                            content = m.text
-                        )
-                    }
 
                 val streamed = StringBuilder()
                 agentLoop.runTurn(
@@ -1042,12 +1054,18 @@ fun MiriaApp(
                     }
                 }
             } catch (_: CancellationException) {
+                val partial = state.messages.firstOrNull { it.id == assistantMsgId }?.text.orEmpty()
+                if (partial.isNotBlank()) {
+                    state.conversationId?.let { cid ->
+                        runCatching { conversationRepo.appendMessage(cid, MessageRole.ASSISTANT, partial, id = assistantMsgId) }
+                    }
+                }
                 state = state.copy(
                     isStreaming = false,
                     activeToolStatus = null,
-                    messages = state.messages.map { m ->
-                        if (m.id == assistantMsgId) m.copy(isStreaming = false) else m
-                    }
+                    messages = state.messages
+                        .filterNot { it.id == assistantMsgId && it.text.isBlank() }
+                        .map { m -> if (m.id == assistantMsgId) m.copy(isStreaming = false) else m }
                 )
             }
         }

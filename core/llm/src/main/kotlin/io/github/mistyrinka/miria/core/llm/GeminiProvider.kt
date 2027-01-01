@@ -3,6 +3,7 @@ package io.github.mistyrinka.miria.core.llm
 import io.github.mistyrinka.miria.core.model.ConnectionTestResult
 import io.github.mistyrinka.miria.core.model.LlmError
 import io.github.mistyrinka.miria.core.model.LlmEvent
+import io.github.mistyrinka.miria.core.model.LlmMessage
 import io.github.mistyrinka.miria.core.model.LlmRequest
 import io.github.mistyrinka.miria.core.model.MessageRole
 import io.github.mistyrinka.miria.core.model.ModelCapabilities
@@ -51,6 +52,21 @@ class GeminiProvider(
 
     private fun normalizedBaseUrl(): String = config.baseUrl.trimEnd('/')
 
+    private fun normalizeGeminiTurns(messages: List<LlmMessage>): List<LlmMessage> {
+        val out = mutableListOf<LlmMessage>()
+        for (m in messages) {
+            if (m.role == MessageRole.SYSTEM) continue
+            if (m.content.isBlank() && m.toolCalls.isEmpty()) continue
+            val prev = out.lastOrNull()
+            if (prev != null && prev.role == m.role && prev.toolCalls.isEmpty() && m.toolCalls.isEmpty() && m.role != MessageRole.TOOL) {
+                out[out.lastIndex] = prev.copy(content = prev.content + "\n\n" + m.content)
+            } else {
+                out += m
+            }
+        }
+        return out
+    }
+
     internal fun buildRequestBody(request: LlmRequest): String {
         val body = buildJsonObject {
             if (request.systemPrompt.isNotBlank()) {
@@ -60,8 +76,9 @@ class GeminiProvider(
                     })
                 })
             }
+            val normalizedMessages = normalizeGeminiTurns(request.messages)
             put("contents", buildJsonArray {
-                for (msg in request.messages) {
+                for (msg in normalizedMessages) {
                     when (msg.role) {
                         MessageRole.SYSTEM -> Unit
                         MessageRole.USER -> {
