@@ -667,4 +667,36 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="memory_chip_remembered_prefix">Remembered</string>
     <string name="memory_chip_edit">Edit</string>
     <string name="memory_chip_undo">Undo</string>
+
+    <!-- v0.11.0 Character Store -->
+    <string name="drawer_character_store">Character Store</string>
+    <string name="settings_character_store">Character Store</string>
+    <string name="character_store_title">Character Store</string>
+    <string name="character_store_subtitle">Community packs · PR-reviewed · Data-only</string>
+    <string name="character_store_search_placeholder">Search characters, authors, or tags…</string>
+    <string name="character_tag_all">All</string>
+    <string name="character_tag_installed">Installed</string>
+    <string name="character_tag_default">Default</string>
+    <string name="character_tag_example">Example</string>
+    <string name="character_tag_cozy">Cozy</string>
+    <string name="character_make_your_own">Make your own</string>
+    <string name="character_import_zip">Import ZIP</string>
+    <string name="character_reset_default">Reset to default Miria</string>
+    <string name="character_badge_active">Active</string>
+    <string name="character_badge_installed">Installed</string>
+    <string name="character_detail_meta">By %1$s · %2$s · v%3$s</string>
+    <string name="character_greeting_label">Greeting</string>
+    <string name="character_persona_label">Persona snippet</string>
+    <string name="character_persona_safety_note">Appended to your system prompt for tone only; safety &amp; prompt-injection guards stay active.</string>
+    <string name="character_action_install">Install character</string>
+    <string name="character_action_apply">Use this character</string>
+    <string name="character_action_uninstall">Uninstall</string>
+    <string name="character_creator_title">Make your own character</string>
+    <string name="character_creator_name_label">Character name</string>
+    <string name="character_creator_author_label">Author</string>
+    <string name="character_creator_license_label">License (required)</string>
+    <string name="character_creator_accent_label">Theme accent color</string>
+    <string name="character_creator_pick_images_hint">Pick preview &amp; layered avatar PNG/WebP images (optional)</string>
+    <string name="character_creator_export_button">Export pack ZIP &amp; apply</string>
+    <string name="character_creator_submit_pr">Open GitHub PR submission guide</string>
 </resources>

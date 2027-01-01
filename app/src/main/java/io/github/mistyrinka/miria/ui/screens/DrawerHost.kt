@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.rounded.Tune
@@ -93,6 +94,7 @@ fun DrawerHost(
     onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
+    onCharacterStoreClick: () -> Unit = {},
     onTodosClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
     onUsageClick: () -> Unit,
@@ -255,6 +257,7 @@ fun DrawerHost(
                 onHistoryClick = onHistoryClick,
                 onSettingsClick = onSettingsClick,
                 onMemoryClick = onMemoryClick,
+                onCharacterStoreClick = onCharacterStoreClick,
                 onTodosClick = onTodosClick,
                 onCharacterClick = onCharacterClick,
                 onUsageClick = onUsageClick,
@@ -330,6 +333,7 @@ private fun DrawerMenuContent(
     onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
+    onCharacterStoreClick: () -> Unit = {},
     onTodosClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
     onUsageClick: () -> Unit,
@@ -393,6 +397,7 @@ private fun DrawerMenuContent(
             DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Outlined.CheckCircle, label = stringResource(R.string.drawer_todos), onClick = onTodosClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
+            DrawerRowItem(icon = Icons.Outlined.Storefront, label = stringResource(R.string.drawer_character_store), onClick = onCharacterStoreClick)
             DrawerRowItem(icon = Icons.Outlined.BarChart, label = stringResource(R.string.drawer_usage), onClick = onUsageClick)
             DrawerRowItem(icon = Icons.Outlined.Settings, label = stringResource(R.string.settings_title), onClick = onSettingsClick)
         }

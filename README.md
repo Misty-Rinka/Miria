@@ -7,6 +7,10 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **社群角色商店與自製角色包（v0.11.0）**：
+  - **免伺服器 GitHub PR 角色商店（[`Misty-Rinka/miria-characters`](https://github.com/Misty-Rinka/miria-characters)）**：所有角色包為純資料包（`manifest.json` + 圖層 PNG／WebP 與可選 Rive `.riv`，禁止任何程式碼），由 GitHub Actions 自動驗證授權、尺寸上限與 SHA-256 校驗碼並產生 `index.json`。
+  - **App 內商店（側邊欄 + 設定）**：支援瀏覽、搜尋、標籤篩選、檢視作者與授權、從 `raw.githubusercontent.com`（自動備援 jsDelivr）快取下載並驗證 SHA-256 與 5 MB 上限、套用／移除與一鍵重設為預設 Miria。
+  - **安全人設合併與自製角色器**：已套用角色的人設片段會安全附加於系統提示詞之後，**絕不覆蓋** Miria 的安全與防 Prompt Injection 保護；內建「自製角色」工具可匯出標準角色包 ZIP、立即本機套用，並一鍵開啟 GitHub PR 投稿指南。
 - **語意記憶系統升級（v0.10.0）**：
   - **本機多語系語意向量 + FTS4 混合召回**：`recall_memory` 與對話召回全面採用混合排序（本機多語系語意向量搭配既有 FTS4 關鍵字、重要度與釘選權重，亦支援可選雲端供應商語意向量與隨需下載 ONNX 模型擴充介面）；背景 `WorkManager` 任務（`MemoryEmbeddingBackfillWorker`）自動替既有記憶補齊向量。
   - **結構化分類、自動去重與低重要度衰減**：支援「事實／偏好／人物／日期與事件」分類，記錄重要度與最後使用時間；自動偵測並合併高度相似記憶，對長期未使用且低重要度的項目逐步衰減（已釘選項目永不衰減）。

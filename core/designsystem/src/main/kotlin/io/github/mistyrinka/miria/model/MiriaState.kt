@@ -48,7 +48,8 @@ enum class MiriaScreen {
     AppControlDisclosure,
     McpSettings,
     VoiceSettings,
-    VoiceMode
+    VoiceMode,
+    CharacterStore
 }
 
 enum class BrowserMode {

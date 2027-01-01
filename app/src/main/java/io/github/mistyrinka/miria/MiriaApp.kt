@@ -168,6 +168,18 @@ fun MiriaApp(
     LaunchedEffect(Unit) {
         io.github.mistyrinka.miria.memory.MemoryEmbeddingBackfillWorker.enqueue(baseContext)
     }
+    val charStorePrefs = remember(baseContext) { io.github.mistyrinka.miria.data.CharacterStorePreferences(baseContext) }
+    val charStoreClient = remember(baseContext) { io.github.mistyrinka.miria.data.CharacterStoreClient(java.io.File(baseContext.cacheDir, "character_store")) }
+    var installedCharacters by remember { mutableStateOf(listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled())) }
+    var activeCharacterId by remember { mutableStateOf("miria") }
+    var storeCatalog by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CharacterIndexEntry>>(emptyList()) }
+    var storeStatusMsg by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(charStorePrefs) {
+        charStorePrefs.installedFlow.collect { installedCharacters = it }
+    }
+    LaunchedEffect(charStorePrefs) {
+        charStorePrefs.activeIdFlow.collect { activeCharacterId = it }
+    }
     var browserSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.BrowserSettings()) }
     val webViewController = remember(baseContext) { io.github.mistyrinka.miria.browser.MiriaWebViewController(baseContext) }
     val browserGuard = remember {
@@ -929,7 +941,11 @@ fun MiriaApp(
                         (listOf(immediateMemory) + recalled.filterNot { it.id == immediateMemory.id })
                     else recalled,
                     appLocale = localizedContext.getString(R.string.miria_locale),
-                    customSystemPrompt = customSystemPrompt,
+                    customSystemPrompt = io.github.mistyrinka.miria.data.CharacterPersonaMerger.mergeSystemPrompt(
+                        baseSafetyGuard = "",
+                        userCustomPrompt = customSystemPrompt,
+                        activeCharacter = installedCharacters.firstOrNull { it.manifest.id == activeCharacterId }?.manifest
+                    ),
                 )
 
                 val history = updatedMessages
@@ -1984,6 +2000,71 @@ fun MiriaApp(
                                     }
                                 },
                                 onBack = { state = state.copy(screen = MiriaScreen.Settings) }
+                            )
+                        }
+
+                        MiriaScreen.CharacterStore -> {
+                            io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
+                                catalog = storeCatalog,
+                                installed = installedCharacters,
+                                activeCharacterId = activeCharacterId,
+                                statusMessage = storeStatusMsg,
+                                onRefreshCatalog = {
+                                    scope.launch {
+                                        charStoreClient.fetchIndex(forceRefresh = true)
+                                            .onSuccess { storeCatalog = it.characters; storeStatusMsg = null }
+                                            .onFailure { storeStatusMsg = it.message }
+                                    }
+                                },
+                                onInstallFromStore = { entry ->
+                                    scope.launch {
+                                        val dest = java.io.File(baseContext.filesDir, "characters")
+                                        charStoreClient.downloadAndVerifyPack(entry, dest)
+                                            .onSuccess {
+                                                charStorePrefs.installOrUpdate(it)
+                                                charStorePrefs.setActive(it.manifest.id)
+                                                storeStatusMsg = null
+                                            }
+                                            .onFailure { storeStatusMsg = it.message }
+                                    }
+                                },
+                                onApplyCharacter = { id ->
+                                    scope.launch { charStorePrefs.setActive(id) }
+                                },
+                                onUninstallCharacter = { id ->
+                                    scope.launch { charStorePrefs.uninstall(id) }
+                                },
+                                onResetToDefault = {
+                                    scope.launch { charStorePrefs.resetToDefaultMiria() }
+                                },
+                                onCreateCustomCharacter = { manifest ->
+                                    scope.launch {
+                                        val zipBytes = io.github.mistyrinka.miria.data.CharacterPackZipper.exportPackZip(manifest)
+                                        val outFile = java.io.File(baseContext.cacheDir, "${manifest.id}-pack.zip")
+                                        outFile.writeBytes(zipBytes)
+                                        charStorePrefs.installOrUpdate(
+                                            io.github.mistyrinka.miria.core.model.InstalledCharacter(
+                                                manifest = manifest,
+                                                localDirPath = outFile.absolutePath,
+                                                installedAtMs = System.currentTimeMillis(),
+                                                isLocalCustom = true
+                                            )
+                                        )
+                                        charStorePrefs.setActive(manifest.id)
+                                        storeStatusMsg = outFile.name
+                                    }
+                                },
+                                onOpenSubmitPrGuide = {
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.CharacterStoreClient.SUBMIT_PR_URL)
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
                             )
                         }
 

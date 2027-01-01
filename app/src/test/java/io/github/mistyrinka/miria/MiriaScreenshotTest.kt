@@ -2848,4 +2848,135 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    // ---- v0.11.0 Character Store (store list, detail, creator; light+dark zh-TW) ----
+
+    private fun sampleCatalogV011(): List<io.github.mistyrinka.miria.core.model.CharacterIndexEntry> = listOf(
+        io.github.mistyrinka.miria.core.model.CharacterIndexEntry(
+            id = "miria",
+            name = mapOf("en" to "Miria", "zh-TW" to "Miria"),
+            author = "Misty-Rinka",
+            license = "GPL-3.0",
+            version = "1.0.0",
+            description = mapOf("zh-TW" to "Miria 預設角色 — 溫和、細心、條理分明的個人 AI 夥伴。"),
+            tags = listOf("default", "calm", "assistant"),
+            isDefault = true
+        ),
+        io.github.mistyrinka.miria.core.model.CharacterIndexEntry(
+            id = "example-kumo",
+            name = mapOf("en" to "Kumo (Example)", "zh-TW" to "小雲 Kumo（範例模板）"),
+            author = "Misty-Rinka",
+            license = "CC0-1.0",
+            version = "1.0.0",
+            description = mapOf("zh-TW" to "開放 CC0 授權的範例角色模板，示範如何透過 PR 投稿角色包。"),
+            tags = listOf("example", "template", "cozy"),
+            isExample = true
+        )
+    )
+
+    @Test
+    fun screen109_character_store_list_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
+                        catalog = sampleCatalogV011(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen110_character_store_list_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
+                        catalog = sampleCatalogV011(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen111_character_store_detail_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterDetailView(
+                        entry = sampleCatalogV011()[1],
+                        installed = null,
+                        isActive = false,
+                        onInstallOrUpdate = {},
+                        onApply = {},
+                        onUninstall = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen112_character_store_detail_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterDetailView(
+                        entry = sampleCatalogV011()[1],
+                        installed = null,
+                        isActive = false,
+                        onInstallOrUpdate = {},
+                        onApply = {},
+                        onUninstall = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen113_character_creator_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterCreatorView(
+                        onCreateAndExport = {},
+                        onOpenSubmitPrGuide = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen114_character_creator_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterCreatorView(
+                        onCreateAndExport = {},
+                        onOpenSubmitPrGuide = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

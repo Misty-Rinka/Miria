@@ -50,6 +50,7 @@ class DrawerWiringTest {
             "src/main/java/io/github/mistyrinka/miria/ui/screens/McpSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/VoiceSettingsScreen.kt",
             "../feature/chat/src/main/kotlin/io/github/mistyrinka/miria/ui/screens/VoiceModeScreen.kt",
+            "../feature/settings/src/main/kotlin/io/github/mistyrinka/miria/ui/screens/CharacterStoreScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/AdvancedSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/ConversationHistoryScreen.kt"
         )

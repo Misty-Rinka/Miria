@@ -658,4 +658,36 @@
     <string name="memory_chip_remembered_prefix">已记住</string>
     <string name="memory_chip_edit">编辑</string>
     <string name="memory_chip_undo">撤销</string>
+
+    <!-- v0.11.0 角色商店 -->
+    <string name="drawer_character_store">角色商店</string>
+    <string name="settings_character_store">角色商店</string>
+    <string name="character_store_title">角色商店</string>
+    <string name="character_store_subtitle">社区投稿 · PR 审核 · 纯数据包</string>
+    <string name="character_store_search_placeholder">搜索角色名称、作者或标签…</string>
+    <string name="character_tag_all">全部</string>
+    <string name="character_tag_installed">已安装</string>
+    <string name="character_tag_default">默认</string>
+    <string name="character_tag_example">示例</string>
+    <string name="character_tag_cozy">温柔</string>
+    <string name="character_make_your_own">自制角色</string>
+    <string name="character_import_zip">导入 ZIP</string>
+    <string name="character_reset_default">重置为默认 Miria</string>
+    <string name="character_badge_active">使用中</string>
+    <string name="character_badge_installed">已安装</string>
+    <string name="character_detail_meta">作者 %1$s · %2$s · v%3$s</string>
+    <string name="character_greeting_label">开场问候</string>
+    <string name="character_persona_label">角色语气与人设片段</string>
+    <string name="character_persona_safety_note">仅附加于系统提示词调整语气，绝不覆盖 Miria 的安全与防注入保护。</string>
+    <string name="character_action_install">安装角色</string>
+    <string name="character_action_apply">应用此角色</string>
+    <string name="character_action_uninstall">卸载角色</string>
+    <string name="character_creator_title">自制角色包</string>
+    <string name="character_creator_name_label">角色名称</string>
+    <string name="character_creator_author_label">作者名称</string>
+    <string name="character_creator_license_label">开源协议（必填）</string>
+    <string name="character_creator_accent_label">主题强调色</string>
+    <string name="character_creator_pick_images_hint">选择预览图与图层 PNG／WebP 头像素材（选填）</string>
+    <string name="character_creator_export_button">导出角色包 ZIP 并应用</string>
+    <string name="character_creator_submit_pr">前往 GitHub PR 投稿指南</string>
 </resources>
