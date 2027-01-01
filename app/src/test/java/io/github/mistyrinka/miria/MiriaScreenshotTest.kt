@@ -2525,4 +2525,158 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    // ---- v0.9.0 Voice (composer recording, voice conversation mode, voice settings; light+dark zh-TW) ----
+
+    @Test
+    fun screen97_voice_composer_recording_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState(
+                    isRecording = true,
+                    amplitude = 0.68f,
+                    partialTranscript = "幫我查一下明天台北的天氣，順便整理待辦"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "早安！想說點什麼都可以直接按住麥克風告訴我。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen98_voice_composer_recording_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState(
+                    isRecording = true,
+                    amplitude = 0.74f,
+                    partialTranscript = "幫我查一下明天台北的天氣，順便整理待辦"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "早安！想說點什麼都可以直接按住麥克風告訴我。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen99_voice_mode_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.VoiceModeScreen(
+                        state = sampleState,
+                        phase = io.github.mistyrinka.miria.core.model.VoiceConversationPhase.SPEAKING,
+                        amplitude = 0.65f,
+                        liveTranscript = "明天台北多雲時晴，氣溫 17 到 22 度，需要幫你設出門提醒嗎？",
+                        onBargeIn = {},
+                        onEnd = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen100_voice_mode_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.VoiceModeScreen(
+                        state = sampleState,
+                        phase = io.github.mistyrinka.miria.core.model.VoiceConversationPhase.SPEAKING,
+                        amplitude = 0.65f,
+                        liveTranscript = "明天台北多雲時晴，氣溫 17 到 22 度，需要幫你設出門提醒嗎？",
+                        onBargeIn = {},
+                        onEnd = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen101_voice_settings_light_zh_tw() {
+        zhTw()
+        try {
+            val settings = io.github.mistyrinka.miria.core.model.VoiceSettings(
+                autoReadReplies = true,
+                onDeviceOnlyPrivacy = false,
+                sttEngine = io.github.mistyrinka.miria.core.model.VoiceSttEngine.ON_DEVICE,
+                ttsEngine = io.github.mistyrinka.miria.core.model.VoiceTtsEngine.ANDROID_TTS,
+                languageTag = "zh-TW",
+                speechRate = 1.0f,
+                cloudTtsVoice = "nova"
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.VoiceSettingsScreen(
+                        settings = settings,
+                        onUpdateSettings = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen102_voice_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            val settings = io.github.mistyrinka.miria.core.model.VoiceSettings(
+                autoReadReplies = true,
+                onDeviceOnlyPrivacy = false,
+                sttEngine = io.github.mistyrinka.miria.core.model.VoiceSttEngine.ON_DEVICE,
+                ttsEngine = io.github.mistyrinka.miria.core.model.VoiceTtsEngine.ANDROID_TTS,
+                languageTag = "zh-TW",
+                speechRate = 1.0f,
+                cloudTtsVoice = "nova"
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.VoiceSettingsScreen(
+                        settings = settings,
+                        onUpdateSettings = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

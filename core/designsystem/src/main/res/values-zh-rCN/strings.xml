@@ -592,4 +592,31 @@
     <string name="mcp_chip_output">输出</string>
     <string name="mcp_confirm_title">确认 MCP 工具调用</string>
     <string name="mcp_confirm_note">Miria 在调用此外部 MCP 工具前已暂停，请检查参数后决定是否允许。</string>
+
+    <!-- v0.9.0 语音 -->
+    <string name="settings_voice">语音</string>
+    <string name="voice_settings_title">语音</string>
+    <string name="voice_mode_title">语音对话</string>
+    <string name="voice_on_device_only_label">仅在本地处理语音</string>
+    <string name="voice_on_device_only_desc">强制所有语音识别与朗读留在设备本地，停用云端 STT 与 TTS。</string>
+    <string name="voice_auto_read_label">自动朗读回复</string>
+    <string name="voice_auto_read_desc">Miria 完成回复后自动朗读内容，输入新消息时立即停止。</string>
+    <string name="voice_stt_engine_label">语音输入引擎（STT）</string>
+    <string name="voice_stt_on_device">Android 本地语音识别（默认）</string>
+    <string name="voice_stt_cloud">云端语音识别（OpenAI Whisper 兼容）</string>
+    <string name="voice_tts_engine_label">语音输出引擎（TTS）</string>
+    <string name="voice_tts_android">Android 系统语音合成（默认）</string>
+    <string name="voice_tts_cloud">云端语音合成（/audio/speech）</string>
+    <string name="voice_language_label">语音语言</string>
+    <string name="voice_speed_label">语速</string>
+    <string name="voice_cloud_voice_label">云端语音音色</string>
+    <string name="voice_slide_to_cancel">滑动取消</string>
+    <string name="voice_send_now">发送</string>
+    <string name="voice_phase_listening">聆听中…</string>
+    <string name="voice_phase_thinking">思考中…</string>
+    <string name="voice_phase_speaking">说话中…</string>
+    <string name="voice_phase_confirm">等待确认</string>
+    <string name="voice_phase_ready">已就绪</string>
+    <string name="voice_barge_in">插话打断</string>
+    <string name="voice_end_session">结束</string>
 </resources>

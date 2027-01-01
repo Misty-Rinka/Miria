@@ -601,4 +601,31 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="mcp_chip_output">Output</string>
     <string name="mcp_confirm_title">Confirm MCP tool call</string>
     <string name="mcp_confirm_note">Miria paused before calling this external MCP tool. Review parameters and allow or cancel.</string>
+
+    <!-- v0.9.0 Voice -->
+    <string name="settings_voice">Voice</string>
+    <string name="voice_settings_title">Voice</string>
+    <string name="voice_mode_title">Voice conversation</string>
+    <string name="voice_on_device_only_label">On-device voice only</string>
+    <string name="voice_on_device_only_desc">Keep speech recognition and synthesis strictly on this device; disables cloud STT and TTS.</string>
+    <string name="voice_auto_read_label">Auto-read replies</string>
+    <string name="voice_auto_read_desc">Speak Miria replies aloud automatically when a response finishes.</string>
+    <string name="voice_stt_engine_label">Speech recognition (STT)</string>
+    <string name="voice_stt_on_device">Android SpeechRecognizer (On-device)</string>
+    <string name="voice_stt_cloud">Cloud STT (OpenAI Whisper-compatible)</string>
+    <string name="voice_tts_engine_label">Speech synthesis (TTS)</string>
+    <string name="voice_tts_android">Android TextToSpeech (Default)</string>
+    <string name="voice_tts_cloud">Cloud TTS (/audio/speech)</string>
+    <string name="voice_language_label">Voice language</string>
+    <string name="voice_speed_label">Speech speed</string>
+    <string name="voice_cloud_voice_label">Cloud TTS voice</string>
+    <string name="voice_slide_to_cancel">Slide to cancel</string>
+    <string name="voice_send_now">Send</string>
+    <string name="voice_phase_listening">Listening…</string>
+    <string name="voice_phase_thinking">Thinking…</string>
+    <string name="voice_phase_speaking">Speaking…</string>
+    <string name="voice_phase_confirm">Waiting for confirmation</string>
+    <string name="voice_phase_ready">Ready</string>
+    <string name="voice_barge_in">Interrupt</string>
+    <string name="voice_end_session">End</string>
 </resources>

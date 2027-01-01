@@ -159,6 +159,12 @@ fun MiriaApp(
     LaunchedEffect(appControlPrefs) {
         appControlPrefs.settingsFlow.collect { appControlSettings = it }
     }
+    val voicePrefs = remember(baseContext) { io.github.mistyrinka.miria.data.VoicePreferences(baseContext) }
+    var voiceSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.VoiceSettings()) }
+    val voiceMachine = remember { io.github.mistyrinka.miria.core.llm.VoiceConversationStateMachine() }
+    LaunchedEffect(voicePrefs) {
+        voicePrefs.settingsFlow.collect { voiceSettings = it }
+    }
     var browserSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.BrowserSettings()) }
     val webViewController = remember(baseContext) { io.github.mistyrinka.miria.browser.MiriaWebViewController(baseContext) }
     val browserGuard = remember {
@@ -226,6 +232,10 @@ fun MiriaApp(
 
     var themeMode by remember { mutableStateOf(initialThemeMode) }
     val usageRepo = remember(db) { UsageRepository(db.usageDao()) }
+    val voiceController = remember(baseContext, usageRepo) { io.github.mistyrinka.miria.voice.MiriaVoiceController(baseContext, usageRepo) }
+    androidx.compose.runtime.DisposableEffect(voiceController) {
+        onDispose { voiceController.release() }
+    }
     var usageRecords by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.UsageRecord>>(emptyList()) }
     var permissionStatus by remember { mutableStateOf(MiriaPermissions.read(baseContext)) }
     var permissionRefresh by remember { mutableIntStateOf(0) }
@@ -1486,7 +1496,44 @@ fun MiriaApp(
                                         }
                                     } else null,
                                     onInputChange = { state = state.copy(inputText = it) },
-                                    onSend = { scope.launch { proactivePrefs.recordEngaged(null) }; handleSendPrompt(state.inputText) },
+                                    onSend = {
+                                        voiceController.stopSpeaking()
+                                        if (state.inputText.isBlank() && !state.voiceRecorder.isRecording) {
+                                            if (androidx.core.content.ContextCompat.checkSelfPermission(baseContext, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                                permissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO))
+                                            } else {
+                                                state = state.copy(voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState(isRecording = true))
+                                                voiceController.startListening(
+                                                    settings = voiceSettings,
+                                                    onPartial = { txt -> state = state.copy(voiceRecorder = state.voiceRecorder.copy(partialTranscript = txt)) },
+                                                    onRms = { amp -> state = state.copy(voiceRecorder = state.voiceRecorder.copy(amplitude = amp)) },
+                                                    onResult = { txt ->
+                                                        state = state.copy(voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState())
+                                                        if (txt.isNotBlank()) handleSendPrompt(txt)
+                                                    },
+                                                    onError = { _ -> state = state.copy(voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState()) }
+                                                )
+                                            }
+                                        } else {
+                                            scope.launch { proactivePrefs.recordEngaged(null) }
+                                            handleSendPrompt(state.inputText)
+                                        }
+                                    },
+                                    onCancelVoiceRecording = {
+                                        voiceController.stopListening()
+                                        state = state.copy(voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState())
+                                    },
+                                    onFinishVoiceRecording = {
+                                        val partial = state.voiceRecorder.partialTranscript
+                                        voiceController.stopListening()
+                                        state = state.copy(voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState())
+                                        if (partial.isNotBlank()) handleSendPrompt(partial)
+                                    },
+                                    onPlayMessageVoice = { msgText ->
+                                        val provider = state.providers.firstOrNull { it.id == state.defaultProviderId }
+                                        val apiKey = provider?.let { keyVault.getApiKey(it.id) }.orEmpty()
+                                        voiceController.speak(msgText, voiceSettings, provider, apiKey, scope)
+                                    },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                     onAvatarClick = { state = state.copy(screen = MiriaScreen.Focused) },
                                     onStatusClick = { fromSettingsHub = false; state = state.copy(screen = MiriaScreen.SummarySettings) },
@@ -1894,6 +1941,52 @@ fun MiriaApp(
                                     }
                                 },
                                 onBack = { state = state.copy(screen = MiriaScreen.Settings) }
+                            )
+                        }
+
+                        MiriaScreen.VoiceSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.VoiceSettingsScreen(
+                                settings = voiceSettings,
+                                onUpdateSettings = { transform ->
+                                    scope.launch { voiceSettings = voicePrefs.update(transform) }
+                                },
+                                onBack = { state = state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
+                            )
+                        }
+
+                        MiriaScreen.VoiceMode -> {
+                            io.github.mistyrinka.miria.ui.screens.VoiceModeScreen(
+                                state = state,
+                                phase = state.voicePhase,
+                                amplitude = state.voiceAmplitude,
+                                liveTranscript = state.voiceRecorder.partialTranscript,
+                                onBargeIn = {
+                                    voiceController.stopSpeaking()
+                                    voiceMachine.onUserBargeIn()
+                                    state = state.copy(voicePhase = voiceMachine.phase, voiceAmplitude = 0f)
+                                    voiceController.startListening(
+                                        settings = voiceSettings,
+                                        onPartial = { txt -> state = state.copy(voiceRecorder = state.voiceRecorder.copy(partialTranscript = txt)) },
+                                        onRms = { amp -> state = state.copy(voiceAmplitude = amp) },
+                                        onResult = { txt ->
+                                            voiceMachine.onTranscriptFinalized(txt)
+                                            state = state.copy(voicePhase = voiceMachine.phase, voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState())
+                                            if (txt.isNotBlank()) handleSendPrompt(txt)
+                                        },
+                                        onError = { _ -> state = state.copy(voicePhase = io.github.mistyrinka.miria.core.model.VoiceConversationPhase.IDLE) }
+                                    )
+                                },
+                                onEnd = {
+                                    voiceController.stopListening()
+                                    voiceController.stopSpeaking()
+                                    voiceMachine.endSession()
+                                    state = state.copy(
+                                        screen = MiriaScreen.Chat,
+                                        voicePhase = voiceMachine.phase,
+                                        voiceAmplitude = 0f,
+                                        voiceRecorder = io.github.mistyrinka.miria.core.model.VoiceRecorderUiState()
+                                    )
+                                }
                             )
                         }
 

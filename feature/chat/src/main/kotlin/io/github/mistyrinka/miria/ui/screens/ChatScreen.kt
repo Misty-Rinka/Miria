@@ -91,6 +91,7 @@ import io.github.mistyrinka.miria.ui.components.AppControlOverlayIndicator
 import io.github.mistyrinka.miria.ui.components.BrowserConfirmationCard
 import io.github.mistyrinka.miria.ui.components.McpConfirmationCard
 import io.github.mistyrinka.miria.ui.components.McpToolCallChip
+import io.github.mistyrinka.miria.ui.components.VoiceComposerBar
 import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
@@ -135,7 +136,10 @@ fun ChatScreen(
     onStopAppControl: () -> Unit = {},
     onApproveMcpAction: () -> Unit = {},
     onDismissMcpAction: () -> Unit = {},
-    expandMcpChipsByDefault: Boolean = false
+    expandMcpChipsByDefault: Boolean = false,
+    onCancelVoiceRecording: () -> Unit = {},
+    onFinishVoiceRecording: () -> Unit = {},
+    onPlayMessageVoice: (String) -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -555,6 +559,14 @@ fun ChatScreen(
                     onApprove = onApproveBrowserAction,
                     onTakeOver = onBrowserTakeOver,
                     onDismiss = onDismissBrowserAction
+                )
+            }
+
+            if (state.voiceRecorder.isRecording) {
+                VoiceComposerBar(
+                    recorder = state.voiceRecorder,
+                    onCancel = onCancelVoiceRecording,
+                    onFinish = onFinishVoiceRecording
                 )
             }
 

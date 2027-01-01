@@ -8,6 +8,8 @@ import io.github.mistyrinka.miria.core.model.BrowserActivityEntry
 import io.github.mistyrinka.miria.core.model.ChatToolChip
 import io.github.mistyrinka.miria.core.model.PendingAppControlConfirmation
 import io.github.mistyrinka.miria.core.model.PendingMcpConfirmation
+import io.github.mistyrinka.miria.core.model.VoiceConversationPhase
+import io.github.mistyrinka.miria.core.model.VoiceRecorderUiState
 import io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation
 import io.github.mistyrinka.miria.core.model.TodoItem
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
@@ -43,7 +45,9 @@ enum class MiriaScreen {
     BrowserSettings,
     AppControlSettings,
     AppControlDisclosure,
-    McpSettings
+    McpSettings,
+    VoiceSettings,
+    VoiceMode
 }
 
 enum class BrowserMode {
@@ -110,6 +114,9 @@ data class MiriaUiState(
     val pendingAppControlConfirmation: PendingAppControlConfirmation? = null,
     val mcpToolChips: List<ChatToolChip> = emptyList(),
     val pendingMcpConfirmation: PendingMcpConfirmation? = null,
+    val voiceRecorder: VoiceRecorderUiState = VoiceRecorderUiState(),
+    val voicePhase: VoiceConversationPhase = VoiceConversationPhase.IDLE,
+    val voiceAmplitude: Float = 0f,
     val isStreaming: Boolean = false,
     val activeToolStatus: String? = null,
     val chatError: String? = null,

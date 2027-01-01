@@ -7,6 +7,11 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **語音輸入、朗讀與語音對話模式（v0.9.0）**：
+  - **語音輸入（STT）**：對話輸入列支援麥克風錄音（搭配節制波形動態、即時部分轉錄預覽與滑動取消），引擎支援 Android `SpeechRecognizer`（Android 12+ 自動使用 `createOnDeviceSpeechRecognizer` 本機辨識，Android 10–11 安全降級）與 OpenAI 相容雲端 `/audio/transcriptions`（Whisper 風格），並於「權限管理」管理 `RECORD_AUDIO` 執行期權限。
+  - **語音輸出（TTS）**：預設使用 Android `TextToSpeech`（可調語速與語言），亦支援雲端 `/audio/speech` 音色選擇；提供「自動朗讀回覆」開關、單則訊息點擊朗讀，以及新輸入時立即停止朗讀。
+  - **語音對話模式（Voice Mode）**：以角色頭像為中心的通話風格畫面，頭像律動隨語音振幅即時反應；支援隨時插話打斷（Barge-in）與結束通話，並共用完整代理迴圈與安全確認卡片。
+  - **設定 → 語音與用量追蹤**：可切換 STT／TTS 引擎、語言、音色、語速、自動朗讀與「僅在本機處理語音」隱私開關（開啟時強制停用雲端 STT／TTS）；雲端語音請求用量自動計入「用量」統計。
 - **MCP 用戶端整合（v0.8.0，`:core:mcp`）**：
   - **Streamable HTTP 與舊版 SSE 備援**：實作完整 JSON-RPC 2.0（`initialize`、`tools/list` 分頁、`tools/call`、`resources/list` + `resources/read`、`prompts/list`），支援 `Mcp-Session-Id`、`notifications/tools/list_changed`、逾時與協程取消。
   - **驗證與加密儲存**：支援無驗證、Bearer Token、自訂靜態標頭（憑證以 Android Keystore `SecureKeyVault` 加密儲存，絕不寫入明文 DataStore）及 OAuth 2.1 PKCE（`S256` + 動態註冊 `/register` + `miria://oauth/mcp` 回呼）。

@@ -592,4 +592,31 @@
     <string name="mcp_chip_output">출력</string>
     <string name="mcp_confirm_title">MCP 도구 호출 확인</string>
     <string name="mcp_confirm_note">외부 MCP 도구를 호출하기 전에 잠시 멈췄습니다. 매개변수를 확인하고 허용하거나 취소하세요.</string>
+
+    <!-- v0.9.0 음성 -->
+    <string name="settings_voice">음성</string>
+    <string name="voice_settings_title">음성</string>
+    <string name="voice_mode_title">음성 대화</string>
+    <string name="voice_on_device_only_label">온디바이스 음성만 사용</string>
+    <string name="voice_on_device_only_desc">음성 인식과 합성을 기기 내부에서만 처리하며 클라우드 STT/TTS를 비활성화합니다.</string>
+    <string name="voice_auto_read_label">답변 자동 읽기</string>
+    <string name="voice_auto_read_desc">Miria의 답변이 완료되면 자동으로 읽어주며 새 입력 시 즉시 중지합니다.</string>
+    <string name="voice_stt_engine_label">음성 입력 엔진 (STT)</string>
+    <string name="voice_stt_on_device">Android SpeechRecognizer (온디바이스)</string>
+    <string name="voice_stt_cloud">클라우드 STT (OpenAI Whisper 호환)</string>
+    <string name="voice_tts_engine_label">음성 출력 엔진 (TTS)</string>
+    <string name="voice_tts_android">Android TextToSpeech (기본)</string>
+    <string name="voice_tts_cloud">클라우드 TTS (/audio/speech)</string>
+    <string name="voice_language_label">음성 언어</string>
+    <string name="voice_speed_label">말하기 속도</string>
+    <string name="voice_cloud_voice_label">클라우드 TTS 목소리</string>
+    <string name="voice_slide_to_cancel">밀어서 취소</string>
+    <string name="voice_send_now">전송</string>
+    <string name="voice_phase_listening">듣는 중…</string>
+    <string name="voice_phase_thinking">생각하는 중…</string>
+    <string name="voice_phase_speaking">말하는 중…</string>
+    <string name="voice_phase_confirm">확인 대기 중</string>
+    <string name="voice_phase_ready">준비됨</string>
+    <string name="voice_barge_in">말 끊기</string>
+    <string name="voice_end_session">종료</string>
 </resources>
