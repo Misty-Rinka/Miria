@@ -1,0 +1,216 @@
+package io.github.mistyrinka.miria
+
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import com.android.resources.Density
+import io.github.mistyrinka.miria.model.BrowserMode
+import io.github.mistyrinka.miria.model.MiriaUiState
+import io.github.mistyrinka.miria.model.browserCollapsedMessages
+import io.github.mistyrinka.miria.model.browserExpandedMessages
+import io.github.mistyrinka.miria.model.defaultCallMessages
+import io.github.mistyrinka.miria.model.defaultIdleMessages
+import io.github.mistyrinka.miria.ui.screens.CallScreen
+import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
+import io.github.mistyrinka.miria.ui.screens.ChatScreen
+import io.github.mistyrinka.miria.ui.screens.DrawerHost
+import io.github.mistyrinka.miria.ui.screens.FocusedCharacterScreen
+import io.github.mistyrinka.miria.ui.screens.QuestionOfDaySheet
+import io.github.mistyrinka.miria.ui.screens.SummarySettingsScreen
+import io.github.mistyrinka.miria.ui.theme.MiriaPalettes
+import io.github.mistyrinka.miria.ui.theme.MiriaTheme
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * JVM screenshot tests rendering every Miria screen at ~411×891 dp (1080×2340 @ 420 dpi).
+ */
+class MiriaScreenshotTest {
+
+    @get:Rule
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig(
+            screenWidth = 1080,
+            screenHeight = 2340,
+            density = Density(420)
+        ),
+        theme = "android:Theme.Material.Light.NoActionBar"
+    )
+
+    @Test
+    fun screen01_chat_idle() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                ChatScreen(
+                    state = MiriaUiState(
+                        browserMode = BrowserMode.None,
+                        messages = defaultIdleMessages()
+                    ),
+                    onInputChange = {},
+                    onPlusClick = {},
+                    onMicOrSendClick = {},
+                    onCharacterClick = {},
+                    onStatusClick = {},
+                    onExpandBrowser = {},
+                    onCollapseBrowser = {},
+                    onDismissContextChip = {},
+                    animateNewMessages = false
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen02_browser_collapsed() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                ChatScreen(
+                    state = MiriaUiState(
+                        browserMode = BrowserMode.Collapsed,
+                        contextChipLabel = "Jeju Stay",
+                        messages = browserCollapsedMessages()
+                    ),
+                    onInputChange = {},
+                    onPlusClick = {},
+                    onMicOrSendClick = {},
+                    onCharacterClick = {},
+                    onStatusClick = {},
+                    onExpandBrowser = {},
+                    onCollapseBrowser = {},
+                    onDismissContextChip = {},
+                    animateNewMessages = false
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen03_browser_expanded() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                ChatScreen(
+                    state = MiriaUiState(
+                        browserMode = BrowserMode.Expanded,
+                        contextChipLabel = "Jeju Stay",
+                        messages = browserExpandedMessages()
+                    ),
+                    onInputChange = {},
+                    onPlusClick = {},
+                    onMicOrSendClick = {},
+                    onCharacterClick = {},
+                    onStatusClick = {},
+                    onExpandBrowser = {},
+                    onCollapseBrowser = {},
+                    onDismissContextChip = {},
+                    animateNewMessages = false
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen04_focused_character() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.NoonNap) {
+                FocusedCharacterScreen(
+                    previousLine = "Ten minutes before, please.",
+                    currentReply = "I’ll remind you at 5:32.",
+                    inputText = "",
+                    onInputChange = {},
+                    onDismiss = {},
+                    onPlusClick = {},
+                    onMicOrSendClick = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen05_call() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.CallPink) {
+                CallScreen(
+                    timerText = "0:05",
+                    calleeName = "Olive & Fig",
+                    calleeNumber = "02-0000-1234",
+                    statusText = "Miria is speaking",
+                    messages = defaultCallMessages(),
+                    inputText = "",
+                    onInputChange = {},
+                    onHangUp = {},
+                    onSend = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen06_drawer() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                DrawerHost(
+                    isOpen = true,
+                    onClose = {},
+                    onQuestionCardClick = {},
+                    onCharacterClick = {},
+                    onSummaryClick = {},
+                    onCallDemoClick = {},
+                    onBrowserDemoClick = {}
+                ) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            messages = defaultIdleMessages()
+                        ),
+                        onInputChange = {},
+                        onPlusClick = {},
+                        onMicOrSendClick = {},
+                        onCharacterClick = {},
+                        onStatusClick = {},
+                        onExpandBrowser = {},
+                        onCollapseBrowser = {},
+                        onDismissContextChip = {},
+                        animateNewMessages = false
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun screen07_question_of_day() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.NoonNap) {
+                QuestionOfDaySheet(
+                    onDismiss = {},
+                    onSelectOption = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen08_character_picker() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist) {
+                CharacterPickerScreen(
+                    selected = MiriaPalettes.DawnMist,
+                    onSelect = {},
+                    onDone = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen09_summary_settings() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.SummaryLavender) {
+                SummarySettingsScreen(
+                    settings = io.github.mistyrinka.miria.model.SummarySettings(),
+                    onUpdate = {},
+                    onDone = {}
+                )
+            }
+        }
+    }
+}

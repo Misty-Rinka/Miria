@@ -1,0 +1,92 @@
+package io.github.mistyrinka.miria.model
+
+import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
+import io.github.mistyrinka.miria.ui.theme.MiriaPalettes
+
+enum class MiriaScreen {
+    Chat,
+    Focused,
+    Call,
+    CharacterPicker,
+    SummarySettings
+}
+
+enum class BrowserMode {
+    None,
+    Collapsed,
+    Expanded
+}
+
+data class ChatMessage(
+    val id: String,
+    val isUser: Boolean,
+    val text: String,
+    val hasAppearGlow: Boolean = false,
+    val isCallee: Boolean = false,
+    val speakerLabel: String? = null,
+    val blurredTail: String? = null
+)
+
+data class SummarySettings(
+    val content: String = "Priorities",
+    val layout: String = "Big text",
+    val textColor: String = "Auto",
+    val textSize: String = "Regular"
+)
+
+data class MiriaUiState(
+    val screen: MiriaScreen = MiriaScreen.Chat,
+    val browserMode: BrowserMode = BrowserMode.None,
+    val isDrawerOpen: Boolean = false,
+    val isQuestionSheetOpen: Boolean = false,
+    val palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
+    val summarySettings: SummarySettings = SummarySettings(),
+    val statusDate: String = "12.31",
+    val statusDay: String = "Thu",
+    val statusEventPrefix: String = "Boarding",
+    val statusEventBold: String = "2 PM",
+    val contextChipLabel: String? = null,
+    val messages: List<ChatMessage> = defaultIdleMessages(),
+    val inputText: String = "",
+    val focusedPreviousLine: String = "Ten minutes before, please.",
+    val focusedReplyLine: String = "I’ll remind you at 5:32."
+)
+
+fun defaultIdleMessages(): List<ChatMessage> = listOf(
+    ChatMessage(id = "u1", isUser = true, text = "What can I change?"),
+    ChatMessage(id = "a1", isUser = false, text = "Let’s take a look.")
+)
+
+fun browserCollapsedMessages(): List<ChatMessage> = listOf(
+    ChatMessage(id = "bc1", isUser = true, text = "Which is the cheapest?"),
+    ChatMessage(id = "bc2", isUser = false, text = "Sea House. It’s $128 a night.")
+)
+
+fun browserExpandedMessages(): List<ChatMessage> = listOf(
+    ChatMessage(id = "be1", isUser = true, text = "Find a place by the sea."),
+    ChatMessage(
+        id = "be2",
+        isUser = false,
+        text = "I’ve narrowed it down to three.",
+        hasAppearGlow = true
+    )
+)
+
+fun defaultCallMessages(): List<ChatMessage> = listOf(
+    ChatMessage(id = "c1", isUser = true, text = "I hate making phone calls."),
+    ChatMessage(id = "c2", isUser = false, text = "I can make this one for you."),
+    ChatMessage(id = "c3", isUser = true, text = "Could you call Olive & Fig for me?"),
+    ChatMessage(
+        id = "c4",
+        isUser = true,
+        text = "Olive & Fig, hello!",
+        isCallee = true,
+        speakerLabel = "Olive & Fig"
+    ),
+    ChatMessage(
+        id = "c5",
+        isUser = false,
+        text = "Hi! A table for",
+        blurredTail = "two tonight?"
+    )
+)
