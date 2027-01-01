@@ -2679,4 +2679,173 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    // ---- v0.10.0 Memory Upgrade (memory list, detail/edit, chat chip; light+dark zh-TW) ----
+
+    private fun sampleMemoriesV010(): List<io.github.mistyrinka.miria.core.model.MemoryEntry> = listOf(
+        io.github.mistyrinka.miria.core.model.MemoryEntry(
+            id = "m1",
+            content = "偏好繁體中文與簡潔有條理的回覆風格，喜歡高山烏龍茶。",
+            kind = io.github.mistyrinka.miria.core.model.MemoryKind.PREFERENCE,
+            importance = 9,
+            pinned = true,
+            createdAtMs = 1_767_200_000_000L,
+            lastUsedAtMs = 1_767_280_000_000L,
+            sourceConversationId = "conv_1"
+        ),
+        io.github.mistyrinka.miria.core.model.MemoryEntry(
+            id = "m2",
+            content = "妹妹小安的生日在 5 月 12 日，喜歡抹茶蛋糕。",
+            kind = io.github.mistyrinka.miria.core.model.MemoryKind.PEOPLE,
+            importance = 8,
+            pinned = false,
+            createdAtMs = 1_767_210_000_000L,
+            sourceConversationId = "conv_2"
+        ),
+        io.github.mistyrinka.miria.core.model.MemoryEntry(
+            id = "m3",
+            content = "1 月中旬規劃前往濟州島看海並尋找海景民宿。",
+            kind = io.github.mistyrinka.miria.core.model.MemoryKind.EVENT,
+            importance = 7,
+            pinned = false,
+            createdAtMs = 1_767_220_000_000L,
+            sourceConversationId = "conv_3"
+        )
+    )
+
+    @Test
+    fun screen103_memory_list_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.MemorySettingsScreen(
+                        memories = sampleMemoriesV010(),
+                        storageMode = io.github.mistyrinka.miria.core.model.MemoryStorageMode.ON_DEVICE,
+                        autoExtractEnabled = true,
+                        onSelectStorageMode = {},
+                        onToggleAutoExtract = {},
+                        onAddManualMemory = {},
+                        onDeleteMemory = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen104_memory_list_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.MemorySettingsScreen(
+                        memories = sampleMemoriesV010(),
+                        storageMode = io.github.mistyrinka.miria.core.model.MemoryStorageMode.ON_DEVICE,
+                        autoExtractEnabled = true,
+                        onSelectStorageMode = {},
+                        onToggleAutoExtract = {},
+                        onAddManualMemory = {},
+                        onDeleteMemory = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen105_memory_detail_edit_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.MemoryDetailEditView(
+                        entry = sampleMemoriesV010().first(),
+                        onSave = {},
+                        onDelete = {},
+                        onOpenSourceConversation = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen106_memory_detail_edit_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.MemoryDetailEditView(
+                        entry = sampleMemoriesV010().first(),
+                        onSave = {},
+                        onDelete = {},
+                        onOpenSourceConversation = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen107_chat_remembered_chip_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                recentRememberedFact = io.github.mistyrinka.miria.core.model.RememberedFactNotice(
+                    memoryId = "m1",
+                    content = "喜歡高山烏龍茶，不太喝美式咖啡",
+                    kind = io.github.mistyrinka.miria.core.model.MemoryKind.PREFERENCE
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "我平常比較喜歡喝高山烏龍茶，不太喝美式咖啡"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "好，我記下來了！之後推薦飲品或找咖啡廳時會優先留意好喝的茶飲。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen108_chat_remembered_chip_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                recentRememberedFact = io.github.mistyrinka.miria.core.model.RememberedFactNotice(
+                    memoryId = "m1",
+                    content = "喜歡高山烏龍茶，不太喝美式咖啡",
+                    kind = io.github.mistyrinka.miria.core.model.MemoryKind.PREFERENCE
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "我平常比較喜歡喝高山烏龍茶，不太喝美式咖啡"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "好，我記下來了！之後推薦飲品或找咖啡廳時會優先留意好喝的茶飲。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

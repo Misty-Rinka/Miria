@@ -619,4 +619,43 @@
     <string name="voice_phase_ready">준비됨</string>
     <string name="voice_barge_in">말 끊기</string>
     <string name="voice_end_session">종료</string>
+
+    <!-- v0.10.0 메모리 업그레이드 -->
+    <string name="memory_what_miria_remembers">Miria가 기억하는 내용</string>
+    <string name="memory_count_summary">총 %1$d개의 기억</string>
+    <string name="memory_manage_select">선택</string>
+    <string name="memory_done_select">완료</string>
+    <string name="memory_search_placeholder">기억 검색…</string>
+    <string name="memory_filter_all">전체</string>
+    <string name="memory_kind_fact">사실</string>
+    <string name="memory_kind_preference">선호</string>
+    <string name="memory_kind_people">인물</string>
+    <string name="memory_kind_event">날짜 및 일정</string>
+    <string name="memory_selected_count">%1$d개 선택됨</string>
+    <string name="memory_select_all">전체 선택</string>
+    <string name="memory_bulk_delete">삭제</string>
+    <string name="memory_bulk_delete_confirm_title">선택한 기억을 삭제할까요?</string>
+    <string name="memory_bulk_delete_confirm_body">선택한 %1$d개의 기억이 영구적으로 삭제됩니다.</string>
+    <string name="memory_empty_state">일치하는 기억이 없습니다.</string>
+    <string name="memory_add_button">추가</string>
+    <string name="memory_export_json">JSON 내보내기</string>
+    <string name="memory_import_json">JSON 가져오기</string>
+    <string name="memory_semantic_engine_section">시맨틱 검색 엔진</string>
+    <string name="memory_mode_on_device_title">온디바이스 시맨틱 + FTS</string>
+    <string name="memory_mode_cloud_title">클라우드 임베딩 + FTS</string>
+    <string name="memory_auto_extract_label">대화에서 자동 기억</string>
+    <string name="memory_importance_badge">중요도 %1$d</string>
+    <string name="memory_pinned_badge">고정됨</string>
+    <string name="memory_detail_title">기억 편집</string>
+    <string name="memory_save_button">저장</string>
+    <string name="memory_content_label">기억 내용</string>
+    <string name="memory_type_label">분류</string>
+    <string name="memory_importance_label">중요도 (%1$d/10)</string>
+    <string name="memory_pin_label">기억 고정</string>
+    <string name="memory_pin_desc">고정된 기억은 우선적으로 검색되며 시간이 지나도 감쇠되지 않습니다.</string>
+    <string name="memory_view_source_conversation">원본 대화 보기</string>
+    <string name="memory_delete_single">기억 삭제</string>
+    <string name="memory_chip_remembered_prefix">기억함</string>
+    <string name="memory_chip_edit">편집</string>
+    <string name="memory_chip_undo">실행 취소</string>
 </resources>

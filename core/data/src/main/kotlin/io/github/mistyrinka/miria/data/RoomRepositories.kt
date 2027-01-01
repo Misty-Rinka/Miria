@@ -27,6 +27,14 @@ class RoomMemoryStore(private val dao: MemoryDao) : MemoryStore {
 
     override suspend fun delete(id: String) = dao.deleteById(id)
 
+    override suspend fun deleteMany(ids: List<String>) {
+        if (ids.isNotEmpty()) dao.deleteByIds(ids)
+    }
+
+    override suspend fun markUsed(ids: List<String>, nowMs: Long) {
+        if (ids.isNotEmpty()) dao.markUsed(ids, nowMs)
+    }
+
     override suspend fun clearAll() = dao.clearAll()
 
     override suspend fun searchKeyword(query: String, limit: Int): List<MemoryEntry> {
@@ -58,7 +66,11 @@ class RoomMemoryStore(private val dao: MemoryDao) : MemoryStore {
         source = source,
         importance = importance,
         createdAtMs = createdAtMs,
-        embedding = embeddingBlob?.toFloatList()
+        embedding = embeddingBlob?.toFloatList(),
+        lastUsedAtMs = lastUsedAtMs,
+        pinned = pinned,
+        sourceConversationId = sourceConversationId,
+        embeddingModel = embeddingModel
     )
 
     private fun MemoryEntry.toEntity(): MemoryEntity = MemoryEntity(
@@ -68,7 +80,11 @@ class RoomMemoryStore(private val dao: MemoryDao) : MemoryStore {
         source = source,
         importance = importance,
         createdAtMs = if (createdAtMs == 0L) System.currentTimeMillis() else createdAtMs,
-        embeddingBlob = embedding?.toByteArray()
+        embeddingBlob = embedding?.toByteArray(),
+        lastUsedAtMs = lastUsedAtMs,
+        pinned = pinned,
+        sourceConversationId = sourceConversationId,
+        embeddingModel = embeddingModel
     )
 
     private fun List<Float>.toByteArray(): ByteArray {

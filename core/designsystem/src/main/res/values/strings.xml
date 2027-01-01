@@ -628,4 +628,43 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="voice_phase_ready">Ready</string>
     <string name="voice_barge_in">Interrupt</string>
     <string name="voice_end_session">End</string>
+
+    <!-- v0.10.0 Memory Upgrade -->
+    <string name="memory_what_miria_remembers">What Miria remembers</string>
+    <string name="memory_count_summary">%1$d memories stored</string>
+    <string name="memory_manage_select">Select</string>
+    <string name="memory_done_select">Done</string>
+    <string name="memory_search_placeholder">Search memories…</string>
+    <string name="memory_filter_all">All</string>
+    <string name="memory_kind_fact">Facts</string>
+    <string name="memory_kind_preference">Preferences</string>
+    <string name="memory_kind_people">People</string>
+    <string name="memory_kind_event">Dates &amp; Events</string>
+    <string name="memory_selected_count">%1$d selected</string>
+    <string name="memory_select_all">Select all</string>
+    <string name="memory_bulk_delete">Delete</string>
+    <string name="memory_bulk_delete_confirm_title">Delete selected memories?</string>
+    <string name="memory_bulk_delete_confirm_body">This will permanently remove %1$d memories from Miria.</string>
+    <string name="memory_empty_state">No matching memories yet.</string>
+    <string name="memory_add_button">Add</string>
+    <string name="memory_export_json">Export JSON</string>
+    <string name="memory_import_json">Import JSON</string>
+    <string name="memory_semantic_engine_section">Semantic search engine</string>
+    <string name="memory_mode_on_device_title">On-device semantic + FTS</string>
+    <string name="memory_mode_cloud_title">Cloud embeddings + FTS</string>
+    <string name="memory_auto_extract_label">Auto-remember from chats</string>
+    <string name="memory_importance_badge">Priority %1$d</string>
+    <string name="memory_pinned_badge">Pinned</string>
+    <string name="memory_detail_title">Memory details</string>
+    <string name="memory_save_button">Save</string>
+    <string name="memory_content_label">Memory content</string>
+    <string name="memory_type_label">Category</string>
+    <string name="memory_importance_label">Importance (%1$d/10)</string>
+    <string name="memory_pin_label">Pin memory</string>
+    <string name="memory_pin_desc">Pinned memories are prioritized and never decay.</string>
+    <string name="memory_view_source_conversation">View source conversation</string>
+    <string name="memory_delete_single">Delete memory</string>
+    <string name="memory_chip_remembered_prefix">Remembered</string>
+    <string name="memory_chip_edit">Edit</string>
+    <string name="memory_chip_undo">Undo</string>
 </resources>

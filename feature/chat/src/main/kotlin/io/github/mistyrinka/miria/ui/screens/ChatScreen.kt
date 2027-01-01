@@ -91,6 +91,7 @@ import io.github.mistyrinka.miria.ui.components.AppControlOverlayIndicator
 import io.github.mistyrinka.miria.ui.components.BrowserConfirmationCard
 import io.github.mistyrinka.miria.ui.components.McpConfirmationCard
 import io.github.mistyrinka.miria.ui.components.McpToolCallChip
+import io.github.mistyrinka.miria.ui.components.RememberedFactChip
 import io.github.mistyrinka.miria.ui.components.VoiceComposerBar
 import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
@@ -139,7 +140,9 @@ fun ChatScreen(
     expandMcpChipsByDefault: Boolean = false,
     onCancelVoiceRecording: () -> Unit = {},
     onFinishVoiceRecording: () -> Unit = {},
-    onPlayMessageVoice: (String) -> Unit = {}
+    onPlayMessageVoice: (String) -> Unit = {},
+    onEditRememberedFact: (String) -> Unit = {},
+    onUndoRememberedFact: (String) -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -559,6 +562,14 @@ fun ChatScreen(
                     onApprove = onApproveBrowserAction,
                     onTakeOver = onBrowserTakeOver,
                     onDismiss = onDismissBrowserAction
+                )
+            }
+
+            state.recentRememberedFact?.let { notice ->
+                RememberedFactChip(
+                    notice = notice,
+                    onEdit = { onEditRememberedFact(notice.memoryId) },
+                    onUndo = { onUndoRememberedFact(notice.memoryId) }
                 )
             }
 

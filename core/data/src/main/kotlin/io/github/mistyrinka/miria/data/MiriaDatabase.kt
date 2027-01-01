@@ -51,7 +51,11 @@ data class MemoryEntity(
     val source: String,
     val importance: Int,
     val createdAtMs: Long,
-    val embeddingBlob: ByteArray? = null
+    val embeddingBlob: ByteArray? = null,
+    val lastUsedAtMs: Long = 0L,
+    val pinned: Boolean = false,
+    val sourceConversationId: String? = null,
+    val embeddingModel: String? = null
 )
 
 @Fts4(contentEntity = MemoryEntity::class)
@@ -140,7 +144,7 @@ interface ConversationDao {
 
 @Dao
 interface MemoryDao {
-    @Query("SELECT * FROM memories ORDER BY importance DESC, createdAtMs DESC")
+    @Query("SELECT * FROM memories ORDER BY pinned DESC, importance DESC, createdAtMs DESC")
     fun observeAll(): Flow<List<MemoryEntity>>
 
     @Query("SELECT * FROM memories ORDER BY importance DESC, createdAtMs DESC")
@@ -151,6 +155,12 @@ interface MemoryDao {
 
     @Query("DELETE FROM memories WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM memories WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>)
+
+    @Query("UPDATE memories SET lastUsedAtMs = :nowMs WHERE id IN (:ids)")
+    suspend fun markUsed(ids: List<String>, nowMs: Long)
 
     @Query("DELETE FROM memories")
     suspend fun clearAll()
@@ -507,7 +517,7 @@ class NotificationRepository(private val dao: NotificationDao) {
         TodoEntity::class,
         NotificationEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
@@ -614,13 +624,22 @@ abstract class MiriaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE memories ADD COLUMN lastUsedAtMs INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE memories ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE memories ADD COLUMN sourceConversationId TEXT")
+                db.execSQL("ALTER TABLE memories ADD COLUMN embeddingModel TEXT")
+            }
+        }
+
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { INSTANCE = it }
             }
     }
 }

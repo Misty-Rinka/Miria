@@ -7,6 +7,11 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **語意記憶系統升級（v0.10.0）**：
+  - **本機多語系語意向量 + FTS4 混合召回**：`recall_memory` 與對話召回全面採用混合排序（本機多語系語意向量搭配既有 FTS4 關鍵字、重要度與釘選權重，亦支援可選雲端供應商語意向量與隨需下載 ONNX 模型擴充介面）；背景 `WorkManager` 任務（`MemoryEmbeddingBackfillWorker`）自動替既有記憶補齊向量。
+  - **結構化分類、自動去重與低重要度衰減**：支援「事實／偏好／人物／日期與事件」分類，記錄重要度與最後使用時間；自動偵測並合併高度相似記憶，對長期未使用且低重要度的項目逐步衰減（已釘選項目永不衰減）。
+  - **「Miria 記住了什麼」記憶管理頁（側邊欄 + 設定）**：提供分類篩選、即時搜尋、來源對話跳轉、詳細檢視與編輯、釘選、單筆與批次刪除（批次刪除前跳出確認對話框），以及 JSON 匯出／匯入。
+  - **對話內「已記住」微晶片與 Room v5 → v6 遷移**：當 `remember_fact` 執行時於對話顯示低調的「已記住」晶片，可一鍵編輯或復原；Room `MIGRATION_5_6` 完整保留所有既有資料並附自動化遷移測試。
 - **語音輸入、朗讀與語音對話模式（v0.9.0）**：
   - **語音輸入（STT）**：對話輸入列支援麥克風錄音（搭配節制波形動態、即時部分轉錄預覽與滑動取消），引擎支援 Android `SpeechRecognizer`（Android 12+ 自動使用 `createOnDeviceSpeechRecognizer` 本機辨識，Android 10–11 安全降級）與 OpenAI 相容雲端 `/audio/transcriptions`（Whisper 風格），並於「權限管理」管理 `RECORD_AUDIO` 執行期權限。
   - **語音輸出（TTS）**：預設使用 Android `TextToSpeech`（可調語速與語言），亦支援雲端 `/audio/speech` 音色選擇；提供「自動朗讀回覆」開關、單則訊息點擊朗讀，以及新輸入時立即停止朗讀。

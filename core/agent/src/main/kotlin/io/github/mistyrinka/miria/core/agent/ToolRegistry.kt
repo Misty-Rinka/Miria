@@ -67,7 +67,9 @@ class GetTimeTool(
 
 class RememberFactTool(
     private val store: MemoryStore,
-    private val embeddingClient: MemoryEmbeddingClient? = null
+    private val embeddingClient: MemoryEmbeddingClient? = null,
+    private val onDeviceEmbedder: io.github.mistyrinka.miria.core.memory.OnDeviceSemanticEmbedder = io.github.mistyrinka.miria.core.memory.OnDeviceSemanticEmbedder(),
+    private val onRemembered: ((MemoryEntry) -> Unit)? = null
 ) : MiriaTool {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -84,23 +86,34 @@ class RememberFactTool(
         if (fact.isEmpty()) return "No fact provided."
         val kindStr = obj["kind"]?.jsonPrimitive?.contentOrNull?.uppercase()
         val kind = MemoryKind.entries.firstOrNull { it.name == kindStr } ?: MemoryKind.CORE_FACT
-        val emb = if (context.memoryStorageMode == MemoryStorageMode.CLOUD_EMBEDDING && embeddingClient != null) {
+        val nowMs = System.currentTimeMillis()
+        val cloudEmb = if (context.memoryStorageMode == MemoryStorageMode.CLOUD_EMBEDDING && embeddingClient != null) {
             embeddingClient.embed(fact)
-        } else {
-            null
-        }
-        store.insert(
-            MemoryEntry(
-                id = UUID.randomUUID().toString(),
-                content = fact,
-                kind = kind,
-                source = "tool",
-                importance = 7,
-                createdAtMs = System.currentTimeMillis(),
-                embedding = emb
-            )
+        } else null
+        val emb = cloudEmb ?: onDeviceEmbedder.embed(fact)
+        val embModel = if (cloudEmb != null) "cloud-provider" else onDeviceEmbedder.modelId
+        val importance = obj["importance"]?.jsonPrimitive?.contentOrNull?.toIntOrNull()?.coerceIn(1, 10) ?: 7
+        val candidate = MemoryEntry(
+            id = UUID.randomUUID().toString(),
+            content = fact,
+            kind = kind,
+            source = "tool",
+            importance = importance,
+            createdAtMs = nowMs,
+            lastUsedAtMs = nowMs,
+            embedding = emb,
+            embeddingModel = embModel
         )
-        return "Remembered: $fact"
+        val existing = store.listAll()
+        val dup = io.github.mistyrinka.miria.core.memory.MemoryMaintenance.findNearDuplicate(candidate, existing, onDeviceEmbedder)
+        val saved = if (dup != null) {
+            io.github.mistyrinka.miria.core.memory.MemoryMaintenance.mergeEntries(dup, candidate, nowMs)
+        } else {
+            candidate
+        }
+        store.insert(saved)
+        onRemembered?.invoke(saved)
+        return "Remembered: ${saved.content}"
     }
 }
 

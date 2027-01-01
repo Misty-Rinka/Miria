@@ -165,6 +165,9 @@ fun MiriaApp(
     LaunchedEffect(voicePrefs) {
         voicePrefs.settingsFlow.collect { voiceSettings = it }
     }
+    LaunchedEffect(Unit) {
+        io.github.mistyrinka.miria.memory.MemoryEmbeddingBackfillWorker.enqueue(baseContext)
+    }
     var browserSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.BrowserSettings()) }
     val webViewController = remember(baseContext) { io.github.mistyrinka.miria.browser.MiriaWebViewController(baseContext) }
     val browserGuard = remember {
@@ -425,7 +428,15 @@ fun MiriaApp(
             ToolRegistry(
                 listOf(
                     GetTimeTool(),
-                    RememberFactTool(memoryStore, embeddingClient),
+                    RememberFactTool(memoryStore, embeddingClient, onRemembered = { saved ->
+                        state = state.copy(
+                            recentRememberedFact = io.github.mistyrinka.miria.core.model.RememberedFactNotice(
+                                memoryId = saved.id,
+                                content = saved.content,
+                                kind = saved.kind
+                            )
+                        )
+                    }),
                     RecallMemoryTool(memoryRetriever),
                     io.github.mistyrinka.miria.core.agent.ListEventsTool(calendarGateway),
                     io.github.mistyrinka.miria.core.agent.CreateEventTool(calendarGateway),
@@ -1534,6 +1545,14 @@ fun MiriaApp(
                                         val apiKey = provider?.let { keyVault.getApiKey(it.id) }.orEmpty()
                                         voiceController.speak(msgText, voiceSettings, provider, apiKey, scope)
                                     },
+                                    onEditRememberedFact = { memId ->
+                                        fromSettingsHub = false
+                                        state = state.copy(editingMemoryId = memId, screen = MiriaScreen.MemorySettings)
+                                    },
+                                    onUndoRememberedFact = { memId ->
+                                        scope.launch { memoryStore.delete(memId) }
+                                        state = state.copy(recentRememberedFact = null)
+                                    },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                     onAvatarClick = { state = state.copy(screen = MiriaScreen.Focused) },
                                     onStatusClick = { fromSettingsHub = false; state = state.copy(screen = MiriaScreen.SummarySettings) },
@@ -1651,7 +1670,31 @@ fun MiriaApp(
                                 onDeleteMemory = { id ->
                                     scope.launch { memoryStore.delete(id) }
                                 },
-                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onUpdateMemory = { updated ->
+                                    scope.launch { memoryStore.insert(updated) }
+                                },
+                                onBulkDeleteMemories = { ids ->
+                                    scope.launch { memoryStore.deleteMany(ids) }
+                                },
+                                onOpenSourceConversation = { cid ->
+                                    scope.launch {
+                                        conversationSession.open(cid)
+                                        state = state.copy(editingMemoryId = null, screen = MiriaScreen.Chat)
+                                    }
+                                },
+                                onExportJson = {
+                                    val jsonOut = io.github.mistyrinka.miria.core.memory.MemoryJsonCodec.exportJson(state.memories)
+                                    val cm = baseContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("Miria Memories", jsonOut))
+                                    jsonOut
+                                },
+                                onImportJson = { raw ->
+                                    val imported = io.github.mistyrinka.miria.core.memory.MemoryJsonCodec.importJson(raw)
+                                    scope.launch { imported.forEach { memoryStore.insert(it) } }
+                                    imported.size
+                                },
+                                initialEditingMemoryId = state.editingMemoryId,
+                                onBack = { state = state.copy(editingMemoryId = null, screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
                             )
                         }
 

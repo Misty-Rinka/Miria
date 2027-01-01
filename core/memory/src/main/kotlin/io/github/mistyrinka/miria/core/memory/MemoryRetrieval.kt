@@ -44,38 +44,66 @@ object VectorMath {
 }
 
 /**
- * Hybrid memory retriever:
- * - ON_DEVICE mode: uses Room FTS4 / keyword search + importance ranking (zero network calls).
- * - CLOUD_EMBEDDING mode: embeds query via configured provider and blends cosine similarity with keyword hits.
+ * Hybrid memory retriever (v0.10.0):
+ * - ON_DEVICE mode: combines on-device multilingual embeddings with Room FTS4 / keyword hits,
+ *   importance, pinned boost, and recency (zero network calls).
+ * - CLOUD_EMBEDDING mode: embeds query via configured provider (falling back to on-device embeddings
+ *   if cloud is unavailable) and blends semantic cosine similarity with FTS/keyword hits.
  */
 class HybridMemoryRetriever(
     private val store: MemoryStore,
-    private val embeddingClient: MemoryEmbeddingClient? = null
+    private val embeddingClient: MemoryEmbeddingClient? = null,
+    private val onDeviceEmbedder: OnDeviceSemanticEmbedder = OnDeviceSemanticEmbedder()
 ) {
     suspend fun recall(
         query: String,
         mode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
-        limit: Int = 6
+        limit: Int = 6,
+        nowMs: Long = System.currentTimeMillis()
     ): List<MemoryEntry> {
-        val keywordMatches = store.searchKeyword(query, limit = limit)
-        if (mode != MemoryStorageMode.CLOUD_EMBEDDING || embeddingClient == null) {
-            return keywordMatches
+        val trimmed = query.trim()
+        val keywordMatches = store.searchKeyword(trimmed, limit = limit * 2)
+        val all = store.listAll()
+        if (all.isEmpty()) return emptyList()
+        if (trimmed.isEmpty()) {
+            return all.sortedWith(
+                compareByDescending<MemoryEntry> { it.pinned }
+                    .thenByDescending { it.importance }
+                    .thenByDescending { maxOf(it.lastUsedAtMs, it.createdAtMs) }
+            ).take(limit)
         }
 
-        val queryVec = embeddingClient.embed(query) ?: return keywordMatches
-        val all = store.listAll()
+        val cloudVec = if (mode == MemoryStorageMode.CLOUD_EMBEDDING && embeddingClient != null) {
+            embeddingClient.embed(trimmed)
+        } else null
+        val localVec = onDeviceEmbedder.embedLocally(trimmed)
         val keywordIds = keywordMatches.map { it.id }.toSet()
 
-        return all
+        val ranked = all
             .map { entry ->
-                val vecScore = entry.embedding?.let { VectorMath.cosineSimilarity(queryVec, it) } ?: 0f
-                val kwBonus = if (entry.id in keywordIds) 0.25f else 0f
-                val impBonus = (entry.importance.coerceIn(1, 10) / 100f)
-                entry to (vecScore + kwBonus + impBonus)
+                val vecScore = when {
+                    cloudVec != null && entry.embedding != null && entry.embedding!!.size == cloudVec.size ->
+                        VectorMath.cosineSimilarity(cloudVec, entry.embedding!!)
+                    entry.embedding != null && entry.embedding!!.size == localVec.size ->
+                        VectorMath.cosineSimilarity(localVec, entry.embedding!!)
+                    else ->
+                        VectorMath.cosineSimilarity(localVec, onDeviceEmbedder.embedLocally(entry.content))
+                }
+                val isKw = entry.id in keywordIds
+                val kwBonus = if (isKw) 0.28f else 0f
+                val impBonus = (entry.importance.coerceIn(1, 10) / 80f)
+                val pinBonus = if (entry.pinned) 0.08f else 0f
+                val score = if (!isKw && vecScore < 0.08f) 0f else (vecScore * 0.65f) + kwBonus + impBonus + pinBonus
+                entry to score
             }
-            .filter { it.second > 0.15f }
+            .filter { (entry, score) -> entry.id in keywordIds || score > 0.18f }
             .sortedByDescending { it.second }
             .take(limit)
             .map { it.first }
+
+        if (ranked.isNotEmpty()) {
+            store.markUsed(ranked.map { it.id }, nowMs)
+        }
+        return ranked
     }
 }
