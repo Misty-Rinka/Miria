@@ -39,8 +39,54 @@ data class ProviderConfig(
     val embeddingModel: String = type.defaultEmbeddingModel,
     val temperature: Double = 0.7,
     /** Optional custom billing / usage dashboard URL; blank = use the preset for this endpoint. */
-    val billingUrl: String = ""
+    val billingUrl: String = "",
+    val enabledModels: List<String> = emptyList()
 )
+
+/** Legacy providers saved before multi-select expose their single active model. */
+fun ProviderConfig.availableModels(): List<String> =
+    (if (enabledModels.isEmpty()) listOf(modelName) else enabledModels + listOf(modelName).filter { it.isNotBlank() && it !in enabledModels })
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+
+fun providerModels(provider: ProviderConfig): List<String> = provider.availableModels()
+
+data class ModelSelection(
+    val active: String,
+    val enabled: List<String>
+) {
+    fun toggle(model: String): ModelSelection {
+        val m = model.trim()
+        if (m.isEmpty()) return this
+        if (m in enabled) {
+            if (enabled.size == 1) return this
+            val remaining = enabled.filterNot { it == m }
+            return ModelSelection(if (active == m) remaining.first() else active, remaining)
+        }
+        return add(m)
+    }
+
+    fun add(model: String): ModelSelection {
+        val m = model.trim()
+        if (m.isEmpty()) return this
+        return ModelSelection(
+            active = active.ifBlank { m },
+            enabled = (enabled + m).distinct()
+        )
+    }
+
+    fun normalized(fallback: String): ModelSelection {
+        val current = active.trim().ifBlank { enabled.firstOrNull() ?: fallback }
+        return ModelSelection(current, (enabled + current).map { it.trim() }.filter { it.isNotEmpty() }.distinct())
+    }
+}
+
+fun ProviderConfig.activateModel(model: String): ProviderConfig {
+    val m = model.trim()
+    if (m.isEmpty() || m !in availableModels()) return this
+    return copy(modelName = m, enabledModels = availableModels())
+}
 
 @Serializable
 enum class MemoryStorageMode {

@@ -848,6 +848,9 @@ fun MiriaApp(
                                 onSelectDefault = { id ->
                                     scope.launch { appPrefs.setDefaultProvider(id) }
                                 },
+                                onSwitchModel = { id, model ->
+                                    scope.launch { appPrefs.selectProviderModel(id, model) }
+                                },
                                 onToggleDemoMode = { enabled ->
                                     scope.launch { appPrefs.setDemoModeEnabled(enabled) }
                                 },
@@ -1086,6 +1089,20 @@ fun MiriaApp(
                     ) + fadeOut(tween(MiriaMotion.QUESTION_SHEET_MS, easing = MiriaMotion.Easing))
                 ) {
                     AttachmentSheet(
+                        providers = state.providers,
+                        activeProviderId = state.activeProvider?.id,
+                        canSwitchModel = !state.isStreaming,
+                        onSwitchModel = { id, model ->
+                            if (!state.isStreaming) {
+                                scope.launch {
+                                    appPrefs.selectProviderModel(id, model)
+                                    state = state.copy(isAttachmentSheetOpen = false)
+                                }
+                            }
+                        },
+                        onManageModels = {
+                            state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.ModelsSettings)
+                        },
                         onDismiss = { state = state.copy(isAttachmentSheetOpen = false) },
                         onSelectAttachment = { label ->
                             state = state.copy(isAttachmentSheetOpen = false)

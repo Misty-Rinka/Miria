@@ -242,4 +242,9 @@ AI에게 전달됩니다.</string>
         <item quantity="other">메시지 %1$d개</item>
     </plurals>
     <string name="miria_locale">ko</string>
+    <string name="models_switch_title">모델 전환</string>
+    <string name="models_switch_empty">아직 설정된 모델이 없습니다. 탭하여 AI 소스를 추가하세요.</string>
+    <string name="models_multi_hint">%1$d개 선택됨 · 모델을 탭하여 추가하거나 제거하세요</string>
+    <string name="models_custom_label">사용자 지정 모델 추가</string>
+    <string name="models_custom_add">추가</string>
 </resources>

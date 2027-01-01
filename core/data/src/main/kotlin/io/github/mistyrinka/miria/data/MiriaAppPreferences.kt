@@ -106,6 +106,26 @@ class MiriaAppPreferences(private val context: Context) {
         }
     }
 
+    suspend fun selectProviderModel(providerId: String, model: String) {
+        context.miriaAppDataStore.edit { prefs ->
+            val current = prefs[keyProviders]?.let {
+                try { json.decodeFromString<List<ProviderConfig>>(it) } catch (_: Exception) { emptyList() }
+            } ?: emptyList()
+            val provider = current.firstOrNull { it.id == providerId }
+            if (provider != null && model in io.github.mistyrinka.miria.core.model.providerModels(provider)) {
+                val updated = current.map {
+                    if (it.id == providerId) it.copy(
+                        modelName = model,
+                        enabledModels = io.github.mistyrinka.miria.core.model.providerModels(it)
+                    ) else it
+                }
+                prefs[keyProviders] = json.encodeToString(updated)
+                prefs[keyDefaultProviderId] = providerId
+                prefs[keyDemoMode] = false
+            }
+        }
+    }
+
     suspend fun setDemoModeEnabled(enabled: Boolean) {
         context.miriaAppDataStore.edit { prefs ->
             prefs[keyDemoMode] = enabled

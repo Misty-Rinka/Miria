@@ -63,6 +63,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import io.github.mistyrinka.miria.core.designsystem.R
 import io.github.mistyrinka.miria.core.model.ConnectionTestResult
 import io.github.mistyrinka.miria.core.model.ProviderConfig
+import io.github.mistyrinka.miria.core.model.ModelSelection
+import io.github.mistyrinka.miria.core.model.availableModels
+import io.github.mistyrinka.miria.ui.components.MiriaModelChips
 import io.github.mistyrinka.miria.core.model.ProviderDashboards
 import io.github.mistyrinka.miria.core.model.ProviderType
 import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
@@ -90,6 +93,7 @@ fun ModelsSettingsScreen(
     onSaveProvider: (config: ProviderConfig, apiKey: String, setAsDefault: Boolean) -> Unit,
     onDeleteProvider: (String) -> Unit,
     onSelectDefault: (String) -> Unit,
+    onSwitchModel: (String, String) -> Unit = { id, _ -> onSelectDefault(id) },
     onToggleDemoMode: (Boolean) -> Unit,
     onTestConnection: suspend (ProviderConfig, String) -> ConnectionTestResult,
     onFetchModels: suspend (ProviderConfig, String) -> Result<List<String>> = { _, _ -> Result.success(emptyList()) },
@@ -117,6 +121,13 @@ fun ModelsSettingsScreen(
     var selectedType by remember { mutableStateOf(initialEditing?.type ?: ProviderType.OPENAI_COMPATIBLE) }
     var displayName by remember { mutableStateOf(initialEditing?.displayName ?: "OpenAI") }
     var baseUrl by remember { mutableStateOf(initialEditing?.baseUrl ?: ProviderType.OPENAI_COMPATIBLE.defaultBaseUrl) }
+    var enabledModels by remember {
+        mutableStateOf(initialEditing?.availableModels() ?: listOf(ProviderType.OPENAI_COMPATIBLE.defaultModel))
+    }
+    var knownModels by remember {
+        mutableStateOf(initialEditing?.availableModels() ?: listOf(ProviderType.OPENAI_COMPATIBLE.defaultModel))
+    }
+    var customModel by remember { mutableStateOf("") }
     var modelName by remember { mutableStateOf(initialEditing?.modelName ?: ProviderType.OPENAI_COMPATIBLE.defaultModel) }
     var billingUrl by remember { mutableStateOf(initialEditing?.billingUrl.orEmpty()) }
     var apiKey by remember { mutableStateOf("") }
@@ -138,14 +149,37 @@ fun ModelsSettingsScreen(
     val oauthOk = stringResource(R.string.sources_openrouter_ok)
     val oauthFailTemplate = stringResource(R.string.sources_openrouter_failed)
 
-    fun draftConfig() = ProviderConfig(
-        id = editingId ?: draftId,
-        displayName = displayName.trim().ifBlank { selectedType.name },
-        type = selectedType,
-        baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
-        modelName = modelName.trim().ifBlank { selectedType.defaultModel },
-        billingUrl = billingUrl.trim()
-    )
+    fun draftConfig(): ProviderConfig {
+        val id = editingId ?: draftId
+        val selection = ModelSelection(modelName, enabledModels).normalized(selectedType.defaultModel)
+        val existing = providers.firstOrNull { it.id == id }
+        val base = existing ?: ProviderConfig(id = id, displayName = displayName, type = selectedType)
+        return base.copy(
+            displayName = displayName.trim().ifBlank { selectedType.name },
+            type = selectedType,
+            baseUrl = baseUrl.trim().ifBlank { selectedType.defaultBaseUrl },
+            modelName = selection.active,
+            billingUrl = billingUrl.trim(),
+            embeddingModel = if (existing != null && existing.type != selectedType) selectedType.defaultEmbeddingModel else base.embeddingModel,
+            enabledModels = selection.enabled
+        )
+    }
+
+    fun toggleModel(model: String) {
+        val before = ModelSelection(modelName, enabledModels).normalized(selectedType.defaultModel)
+        val after = before.toggle(model)
+        modelName = after.active
+        enabledModels = after.enabled
+    }
+
+    fun addCustomModel() {
+        val custom = customModel.trim()
+        if (custom.isEmpty()) return
+        val next = ModelSelection(modelName, enabledModels).normalized(selectedType.defaultModel).add(custom)
+        enabledModels = next.enabled
+        knownModels = (knownModels + custom).distinct()
+        customModel = ""
+    }
 
     fun fetchModels() {
         if (fetching) return
@@ -175,6 +209,10 @@ fun ModelsSettingsScreen(
         displayName = "OpenAI"
         baseUrl = selectedType.defaultBaseUrl
         modelName = selectedType.defaultModel
+        enabledModels = listOf(selectedType.defaultModel)
+        knownModels = listOf(selectedType.defaultModel)
+        customModel = ""
+        modelQuery = ""
         billingUrl = ""
         apiKey = ""
         testResult = null
@@ -192,6 +230,10 @@ fun ModelsSettingsScreen(
         displayName = p.displayName
         baseUrl = p.baseUrl
         modelName = p.modelName
+        enabledModels = p.availableModels()
+        knownModels = p.availableModels()
+        customModel = ""
+        modelQuery = ""
         billingUrl = p.billingUrl
         apiKey = ""
         testResult = null
@@ -218,7 +260,14 @@ fun ModelsSettingsScreen(
             selectedType = ProviderType.OPENAI_COMPATIBLE
             baseUrl = "https://openrouter.ai/api/v1"
             if (displayName.isBlank() || displayName == "OpenAI") displayName = "OpenRouter"
-            if (modelName.isBlank() || modelName == ProviderType.OPENAI_COMPATIBLE.defaultModel) modelName = "openrouter/auto"
+            if (modelName.isBlank() || modelName == ProviderType.OPENAI_COMPATIBLE.defaultModel) {
+                enabledModels = enabledModels.filterNot { it == modelName } + "openrouter/auto"
+                enabledModels = enabledModels.distinct()
+                modelName = "openrouter/auto"
+                knownModels = (knownModels.filterNot { it == ProviderType.OPENAI_COMPATIBLE.defaultModel } + "openrouter/auto").distinct()
+            } else {
+                enabledModels = (enabledModels + modelName).distinct()
+            }
             oauthFailed = false
             oauthMessage = oauthOk
             val cfg = draftConfig()
@@ -367,6 +416,9 @@ fun ModelsSettingsScreen(
                                             displayName = shortName
                                             baseUrl = t.defaultBaseUrl
                                             modelName = t.defaultModel
+                                            enabledModels = listOf(t.defaultModel).filter { it.isNotBlank() }
+                                            knownModels = enabledModels
+                                            customModel = ""
                                         }
                                         testResult = null
                                         fetchedModels = emptyList()
@@ -605,6 +657,13 @@ fun ModelsSettingsScreen(
                             color = if (fetchFailed) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E)) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43))
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.models_multi_hint, enabledModels.size),
+                        fontFamily = fontFamily,
+                        fontSize = 13.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.SecondaryText
+                    )
                     if (fetchedModels.isNotEmpty()) {
                         Box(
                             modifier = Modifier
@@ -630,32 +689,47 @@ fun ModelsSettingsScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        val visible = fetchedModels.filter { modelQuery.isBlank() || it.contains(modelQuery.trim(), ignoreCase = true) }.take(60)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                    }
+                    val visibleModels = (knownModels + enabledModels + fetchedModels)
+                        .map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                        .filter { modelQuery.isBlank() || it.contains(modelQuery.trim(), ignoreCase = true) }
+                        .take(60)
+                    MiriaModelChips(
+                        models = visibleModels,
+                        selectedModels = enabledModels,
+                        onSelect = { toggleModel(it) },
+                        multiple = true
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LabeledField(
+                            label = stringResource(R.string.models_custom_label),
+                            value = customModel,
+                            onValueChange = { customModel = it },
+                            modifier = Modifier.weight(1f)
+                        )
+                        val canAdd = customModel.isNotBlank()
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MiriaColors.ChipUnselected)
+                                .clickable(enabled = canAdd) { addCustomModel() }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            visible.forEach { m ->
-                                val selected = m == modelName
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(if (selected) MiriaColors.ChipSelectedPurple else if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1E2230) else Color.White)
-                                        .border(1.dp, if (selected) MiriaColors.BodyDark.copy(alpha = 0.5f) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x18000000)), RoundedCornerShape(999.dp))
-                                        .clickable { modelName = m }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = m,
-                                        fontFamily = fontFamily,
-                                        fontSize = 12.sp,
-                                        fontWeight = miriaWeight(FontWeight.Medium),
-                                        color = MiriaColors.BodyDark
-                                    )
-                                }
-                            }
+                            Text(
+                                text = stringResource(R.string.models_custom_add),
+                                fontFamily = fontFamily,
+                                fontSize = 13.sp,
+                                fontWeight = miriaWeight(FontWeight.SemiBold),
+                                color = if (canAdd) MiriaColors.BodyDark else MiriaColors.SecondaryText
+                            )
                         }
                     }
+
 
                     LabeledField(
                         label = stringResource(R.string.sources_billing_url),
@@ -663,15 +737,6 @@ fun ModelsSettingsScreen(
                         onValueChange = { billingUrl = it }
                     )
 
-                    MiriaSoftButton(
-                        text = stringResource(R.string.save),
-                        onClick = {
-                            onSaveProvider(draftConfig(), apiKey.trim(), editingId == null)
-                            showEditor = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        height = 46.dp
-                    )
                     if (editingId != null) {
                         Text(
                             text = stringResource(R.string.sources_delete),
@@ -688,17 +753,6 @@ fun ModelsSettingsScreen(
                                 .padding(vertical = 4.dp)
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.cancel),
-                        fontFamily = fontFamily,
-                        fontSize = 13.sp,
-                        fontWeight = miriaWeight(FontWeight.Medium),
-                        color = MiriaColors.SecondaryText,
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .clickable { showEditor = false }
-                            .padding(vertical = 4.dp)
-                    )
                 }
             }
 
@@ -794,6 +848,11 @@ fun ModelsSettingsScreen(
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
                             color = MiriaColors.SecondaryText
+                        )
+                        MiriaModelChips(
+                            models = p.availableModels(),
+                            selectedModels = if (isDefault) listOf(p.modelName) else emptyList(),
+                            onSelect = { onSwitchModel(p.id, it) }
                         )
                         Text(
                             text = p.baseUrl,
@@ -915,8 +974,17 @@ fun ModelsSettingsScreen(
         }
 
         MiriaSoftButton(
-            text = stringResource(R.string.done),
-            onClick = onBack,
+            text = stringResource(if (showEditor) R.string.save else R.string.done),
+            onClick = {
+                if (showEditor) {
+                    // Include a custom model that was typed but not yet explicitly added.
+                    if (customModel.isNotBlank()) addCustomModel()
+                    onSaveProvider(draftConfig(), apiKey.trim(), editingId == null)
+                    showEditor = false
+                } else {
+                    onBack()
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = navBottom + 20.dp)

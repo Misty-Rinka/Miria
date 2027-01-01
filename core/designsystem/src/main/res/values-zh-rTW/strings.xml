@@ -242,4 +242,9 @@
         <item quantity="other">%1$d 則訊息</item>
     </plurals>
     <string name="miria_locale">zh-TW</string>
+    <string name="models_switch_title">切換模型</string>
+    <string name="models_switch_empty">尚未設定模型。點此新增 AI 能力來源。</string>
+    <string name="models_multi_hint">已選 %1$d 個 · 點選模型以新增或移除</string>
+    <string name="models_custom_label">新增自訂模型</string>
+    <string name="models_custom_add">新增</string>
 </resources>

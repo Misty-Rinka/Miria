@@ -251,4 +251,9 @@ related chats.</string>
         <item quantity="other">%1$d messages</item>
     </plurals>
     <string name="miria_locale">en</string>
+    <string name="models_switch_title">Switch model</string>
+    <string name="models_switch_empty">No models configured yet. Tap to add an AI Source.</string>
+    <string name="models_multi_hint">%1$d selected · Tap models to add or remove them</string>
+    <string name="models_custom_label">Add a custom model</string>
+    <string name="models_custom_add">Add</string>
 </resources>

@@ -645,7 +645,8 @@ class MiriaScreenshotTest {
                                 displayName = "OpenRouter",
                                 type = ProviderType.OPENAI_COMPATIBLE,
                                 baseUrl = "https://openrouter.ai/api/v1",
-                                modelName = "anthropic/claude-3.5-sonnet"
+                                modelName = "anthropic/claude-3.5-sonnet",
+                                enabledModels = listOf("anthropic/claude-3.5-sonnet", "deepseek/deepseek-chat", "openai/gpt-4o-mini")
                             )
                         ),
                         defaultProviderId = "p3",
@@ -992,4 +993,101 @@ class MiriaScreenshotTest {
         }
     }
 
+
+    @Test
+    fun screen43_attachment_model_switcher() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    AttachmentSheet(
+                        onDismiss = {}, onSelectAttachment = {}, onStartCallDemo = {},
+                        providers = listOf(
+                            ProviderConfig(
+                                id = "p1", displayName = "OpenAI", type = ProviderType.OPENAI_COMPATIBLE,
+                                modelName = "gpt-4o-mini", enabledModels = listOf("gpt-4o-mini", "gpt-4o")
+                            ),
+                            ProviderConfig(
+                                id = "p2", displayName = "OpenRouter", type = ProviderType.OPENAI_COMPATIBLE,
+                                baseUrl = "https://openrouter.ai/api/v1",
+                                modelName = "deepseek/deepseek-chat",
+                                enabledModels = listOf("deepseek/deepseek-chat", "anthropic/claude-3.5-sonnet", "my-custom-model")
+                            )
+                        ),
+                        activeProviderId = "p1",
+                        onSwitchModel = { _, _ -> }
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen44_attachment_model_switcher_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    AttachmentSheet(
+                        onDismiss = {}, onSelectAttachment = {}, onStartCallDemo = {},
+                        providers = listOf(
+                            ProviderConfig(
+                                id = "p1", displayName = "OpenAI", type = ProviderType.OPENAI_COMPATIBLE,
+                                modelName = "gpt-4o-mini", enabledModels = listOf("gpt-4o-mini", "gpt-4o")
+                            ),
+                            ProviderConfig(
+                                id = "p2", displayName = "OpenRouter", type = ProviderType.OPENAI_COMPATIBLE,
+                                baseUrl = "https://openrouter.ai/api/v1",
+                                modelName = "deepseek/deepseek-chat",
+                                enabledModels = listOf("deepseek/deepseek-chat", "anthropic/claude-3.5-sonnet", "my-custom-model")
+                            )
+                        ),
+                        activeProviderId = "p1",
+                        onSwitchModel = { _, _ -> }
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen45_ai_sources_multi_model_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ModelsSettingsScreen(
+                        providers = listOf(
+                            ProviderConfig(
+                                id = "p1", displayName = "OpenAI", type = ProviderType.OPENAI_COMPATIBLE,
+                                modelName = "gpt-4o-mini", enabledModels = listOf("gpt-4o-mini", "gpt-4o")
+                            ),
+                            ProviderConfig(
+                                id = "p2", displayName = "OpenRouter", type = ProviderType.OPENAI_COMPATIBLE,
+                                baseUrl = "https://openrouter.ai/api/v1",
+                                modelName = "deepseek/deepseek-chat",
+                                enabledModels = listOf("deepseek/deepseek-chat", "anthropic/claude-3.5-sonnet", "my-custom-model")
+                            )
+                        ),
+                        defaultProviderId = "p1",
+                        demoModeEnabled = false,
+                        hasSavedKey = { true },
+                        onSaveProvider = { _, _, _ -> },
+                        onDeleteProvider = {},
+                        onSelectDefault = {},
+                        onToggleDemoMode = {},
+                        onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 142) },
+                        onRerunOnboarding = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
 }

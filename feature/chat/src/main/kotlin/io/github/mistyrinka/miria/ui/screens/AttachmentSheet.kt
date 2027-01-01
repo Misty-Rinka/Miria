@@ -6,6 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +66,12 @@ fun AttachmentSheet(
     onSelectAttachment: (String) -> Unit,
     onStartCallDemo: () -> Unit,
     onTryBrowserDemo: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    providers: List<io.github.mistyrinka.miria.core.model.ProviderConfig> = emptyList(),
+    activeProviderId: String? = null,
+    onSwitchModel: ((String, String) -> Unit)? = null,
+    onManageModels: () -> Unit = {},
+    canSwitchModel: Boolean = true
 ) {
     val palette = LocalMiriaPalette.current
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -91,10 +100,17 @@ fun AttachmentSheet(
                 .background(MiriaColors.Sheet.copy(alpha = 0.96f))
                 .border(
                     width = 1.dp,
-                    color = Color(0xFFECEAF3),
+                    color = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF343948) else Color(0xFFECEAF3),
                     shape = RoundedCornerShape(topStart = 36.pt, topEnd = 36.pt)
                 )
                 .padding(horizontal = 20.pt)
+                .then(
+                    if (onSwitchModel != null) {
+                        Modifier
+                            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.85f).dp)
+                            .verticalScroll(rememberScrollState())
+                    } else Modifier
+                )
                 .padding(bottom = navBottom + 26.pt),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -115,7 +131,7 @@ fun AttachmentSheet(
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = "Close",
-                    tint = Color(0xFF3E3D45),
+                    tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else Color(0xFF3E3D45),
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .size(20.pt)
@@ -135,6 +151,17 @@ fun AttachmentSheet(
 
             Spacer(modifier = Modifier.height(20.pt))
 
+            if (onSwitchModel != null) {
+                io.github.mistyrinka.miria.ui.components.MiriaModelSwitcher(
+                    providers = providers,
+                    activeProviderId = activeProviderId,
+                    onSwitchModel = onSwitchModel,
+                    onManageModels = onManageModels,
+                    enabled = canSwitchModel
+                )
+                Spacer(modifier = Modifier.height(20.pt))
+            }
+
             // 2x2 feathered quick tiles: Photos, Camera, Files, Location
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -143,14 +170,14 @@ fun AttachmentSheet(
                 AttachmentTile(
                     icon = Icons.Outlined.PhotoLibrary,
                     label = stringResource(R.string.attach_photos),
-                    tint = palette.micStroke,
+                    tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else palette.micStroke,
                     onClick = { onSelectAttachment("Photo attached") },
                     modifier = Modifier.weight(1f)
                 )
                 AttachmentTile(
                     icon = Icons.Outlined.PhotoCamera,
                     label = stringResource(R.string.attach_camera),
-                    tint = palette.micStroke,
+                    tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else palette.micStroke,
                     onClick = { onSelectAttachment("Camera snapshot") },
                     modifier = Modifier.weight(1f)
                 )
@@ -165,14 +192,14 @@ fun AttachmentSheet(
                 AttachmentTile(
                     icon = Icons.Outlined.Description,
                     label = stringResource(R.string.attach_files),
-                    tint = palette.micStroke,
+                    tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else palette.micStroke,
                     onClick = { onSelectAttachment("Document attached") },
                     modifier = Modifier.weight(1f)
                 )
                 AttachmentTile(
                     icon = Icons.Outlined.LocationOn,
                     label = stringResource(R.string.attach_location),
-                    tint = palette.micStroke,
+                    tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else palette.micStroke,
                     onClick = { onSelectAttachment("Current location") },
                     modifier = Modifier.weight(1f)
                 )
@@ -207,7 +234,7 @@ fun AttachmentSheet(
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = Color(0xFF56555E),
+                        tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else Color(0xFF56555E),
                         modifier = Modifier.size(18.pt)
                     )
                 }
@@ -243,7 +270,7 @@ fun AttachmentSheet(
                             Icon(
                                 imageVector = Icons.Rounded.Call,
                                 contentDescription = null,
-                                tint = palette.micStroke,
+                                tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else palette.micStroke,
                                 modifier = Modifier.size(16.pt)
                             )
                         }
@@ -261,7 +288,7 @@ fun AttachmentSheet(
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = Color(0xFF56555E),
+                        tint = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else Color(0xFF56555E),
                         modifier = Modifier.size(18.pt)
                     )
                 }
