@@ -11,6 +11,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -21,3 +22,11 @@ dependencyResolutionManagement {
 
 rootProject.name = "Miria"
 include(":app")
+include(":core:model")
+include(":core:llm")
+include(":core:memory")
+include(":core:agent")
+include(":core:data")
+include(":core:designsystem")
+include(":feature:chat")
+include(":feature:settings")

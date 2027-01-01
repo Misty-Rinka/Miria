@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-01T14:42:12" hostname="grok-bot-vm-344947898" time="0.404">
+  <properties/>
+  <testcase name="geminiStreamsTextAndFunctionCall" classname="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" time="0.28"/>
+  <testcase name="retryPolicyRetries429BeforeFirstDelta" classname="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" time="0.055"/>
+  <testcase name="openAiStreamsTextAndToolCallsAndVerifiesRequest" classname="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" time="0.009"/>
+  <testcase name="anthropicStreamsTextAndToolUseDelta" classname="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" time="0.009"/>
+  <testcase name="openAiTestConnectionAndEmbeddingsWork" classname="io.github.mistyrinka.miria.core.llm.ProviderAdaptersTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
