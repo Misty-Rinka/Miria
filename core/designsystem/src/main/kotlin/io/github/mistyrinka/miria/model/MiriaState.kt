@@ -4,6 +4,8 @@ import io.github.mistyrinka.miria.core.model.CalendarEvent
 import io.github.mistyrinka.miria.core.model.MemoryEntry
 import io.github.mistyrinka.miria.core.model.PendingCalendarEvent
 import io.github.mistyrinka.miria.core.model.PendingTodoSuggestion
+import io.github.mistyrinka.miria.core.model.BrowserActivityEntry
+import io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation
 import io.github.mistyrinka.miria.core.model.TodoItem
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
 import io.github.mistyrinka.miria.core.model.ProviderConfig
@@ -34,7 +36,8 @@ enum class MiriaScreen {
     Settings,
     ProactiveSettings,
     Todos,
-    NotificationSettings
+    NotificationSettings,
+    BrowserSettings
 }
 
 enum class BrowserMode {
@@ -91,6 +94,12 @@ data class MiriaUiState(
     val conversationId: String? = null,
     val browserMode: BrowserMode = BrowserMode.None,
     val isBrowserWorking: Boolean = false,
+    val browserUrl: String? = null,
+    val browserPageTitle: String? = null,
+    val browserStatusLine: String? = null,
+    val browserManualTakeover: Boolean = false,
+    val browserActivityLog: List<BrowserActivityEntry> = emptyList(),
+    val pendingBrowserConfirmation: PendingBrowserConfirmation? = null,
     val isStreaming: Boolean = false,
     val activeToolStatus: String? = null,
     val chatError: String? = null,

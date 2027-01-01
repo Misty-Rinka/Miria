@@ -7,6 +7,10 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **代理瀏覽器控制（v0.6.0）**：
+  - **Iris 風格 3D 瀏覽器卡片**：僅在 Miria 實際操作瀏覽器時浮現（約 480–500 ms `cubic-bezier(.22,.72,.2,1)` 連續變形展開），並於角色頭像下方顯示即時狀態（「正在打開…」「正在閱讀…」）；支援點按展開全寬、手動接管（Take over）、查看本對話操作紀錄（Activity Log）與隨時停止。
+  - **應用內 WebView 代理引擎與工具**：提供 `open_url`、`web_search`、`read_page`（注入 JS 擷取可讀文字與編號互動元素快照）、`click`、`type`、`scroll`、`back`、`screenshot`（視覺模型可選）、`close_browser`，並具備單次任務步數上限與逾時保護。
+  - **安全防護與隱私隔離**：在送出表單、登入、付款購買、傳送訊息／發文或下載前自動彈出對話內確認卡片；**絕不自動填入密碼**（偵測密碼欄位或登入按鈕時直接交由使用者手動接管）；系統提示詞與 `<untrusted_page_data>` 邊界明確將網頁內容視為不可信資料以防範 Prompt Injection；使用獨立 Cookie 與快取工作階段（停用第三方 Cookie），並於「設定 → 瀏覽器」提供啟用開關、預設搜尋引擎、確認嚴格度與一鍵清除瀏覽資料。
 - **本機通知讀取與摘要（v0.5.0）**：
   - 選用 `NotificationListenerService`（預設關閉，需於「設定 → 權限管理」或「設定 → 通知讀取」手動跳轉系統通知存取權啟用），所有過濾、遮蔽與儲存皆留在裝置本機。
   - **逐 App 白名單（預設全不勾選）**：分類提供訊息／電子郵件／物流與外送等建議項目，銀行與驗證器類 App 預設排除；絕不儲存 OTP／驗證碼，並自動遮蔽卡號、CVV 與敏感代碼；自動忽略 Miria 自身通知與進行中／媒體通知。

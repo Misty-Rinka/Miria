@@ -59,6 +59,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.mistyrinka.miria.core.designsystem.R
+import io.github.mistyrinka.miria.core.model.BrowserActivityEntry
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.pt
 
@@ -111,7 +121,14 @@ fun MorphingBrowserCard(
     expandProgress: Float,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    isWorking: Boolean = false
+    isWorking: Boolean = false,
+    liveUrl: String? = null,
+    liveTitle: String? = null,
+    manualTakeover: Boolean = false,
+    activityLog: List<BrowserActivityEntry> = emptyList(),
+    onTakeOver: (() -> Unit)? = null,
+    onStop: (() -> Unit)? = null,
+    webViewSlot: (@Composable () -> Unit)? = null
 ) {
     val p = expandProgress.coerceIn(0f, 1f)
     val density = LocalDensity.current.density
@@ -120,12 +137,14 @@ fun MorphingBrowserCard(
         val expandedWidth = maxWidth - 28.pt
         val collapsedWidth = 186.pt
         val cardWidth = lerp(collapsedWidth, expandedWidth, p)
-        val cardHeight = lerp(132.pt, 232.pt, p)
+        val isLive = liveUrl != null
+        val cardHeight = lerp(132.pt, if (isLive) 368.pt else 232.pt, p)
+        var showLog by remember { mutableStateOf(false) }
 
         val collapsedX = maxWidth - collapsedWidth - 16.pt
         val expandedX = 14.pt
         val cardX = lerp(collapsedX, expandedX, p)
-        val cardY = lerp(104.pt, 296.pt, p)
+        val cardY = lerp(104.pt, if (isLive) 128.pt else 296.pt, p)
 
         val rotY = lerpFloat(26f, 0f, p)
         val rotX = lerpFloat(8f, 0f, p)
@@ -251,7 +270,8 @@ fun MorphingBrowserCard(
                                     modifier = Modifier.size(8.5.pt)
                                 )
                                 Text(
-                                    text = "jejustay.example/search",
+                                    text = liveUrl?.removePrefix("https://")?.removePrefix("http://") ?: "jejustay.example/search",
+                                    overflow = TextOverflow.Ellipsis,
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF4F515A),
@@ -276,6 +296,111 @@ fun MorphingBrowserCard(
                     }
                 }
 
+                // Live agent controls bar (Take over / Activity log / Stop) in expanded live mode
+                if (isLive && p > 0.65f) {
+                    val dark = LocalMiriaDark.current
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.pt, vertical = 5.pt),
+                        horizontalArrangement = Arrangement.spacedBy(6.pt),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (onTakeOver != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (manualTakeover) (if (dark) Color(0xFF284235) else Color(0xFFE3F5EB))
+                                        else (if (dark) Color(0xFF232734) else Color(0xFFF1F2F6))
+                                    )
+                                    .clickable { onTakeOver() }
+                                    .padding(horizontal = 9.pt, vertical = 4.pt)
+                            ) {
+                                Text(
+                                    text = stringResource(if (manualTakeover) R.string.browser_manual_mode else R.string.browser_take_over),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (dark) Color(0xFFE6E9F0) else Color(0xFF1F2329)
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (dark) Color(0xFF232734) else Color(0xFFF1F2F6))
+                                .clickable { showLog = !showLog }
+                                .padding(horizontal = 9.pt, vertical = 4.pt)
+                        ) {
+                            Text(
+                                text = "${stringResource(R.string.browser_log_toggle)} (${activityLog.size})",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (dark) Color(0xFFE6E9F0) else Color(0xFF1F2329)
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (onStop != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (dark) Color(0xFF3E2626) else Color(0xFFFCECEC))
+                                    .clickable { onStop() }
+                                    .padding(horizontal = 9.pt, vertical = 4.pt)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.browser_stop),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (dark) Color(0xFFFFB4AB) else Color(0xFF9E2A2B)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (isLive && showLog && p > 0.65f) {
+                    val dark = LocalMiriaDark.current
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(horizontal = 12.pt, vertical = 6.pt),
+                        verticalArrangement = Arrangement.spacedBy(6.pt)
+                    ) {
+                        items(activityLog) { entry ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.pt))
+                                    .background(if (dark) Color(0xFF202430) else Color(0xFFF5F6FA))
+                                    .padding(horizontal = 10.pt, vertical = 7.pt)
+                            ) {
+                                Text(
+                                    text = "${entry.action}  ${entry.detail}",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (dark) Color(0xFFE6E9F0) else Color(0xFF1F2329),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (entry.url.isNotBlank()) {
+                                    Text(
+                                        text = entry.url,
+                                        fontSize = 9.5.sp,
+                                        color = if (dark) Color(0xFF9AA3B5) else Color(0xFF6B6D76),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else if (isLive && webViewSlot != null) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        webViewSlot()
+                    }
+                } else {
                 // Page content smoothly unblurs & expands from miniature to full scale
                 Column(
                     modifier = Modifier
@@ -399,6 +524,7 @@ fun MorphingBrowserCard(
                             }
                         }
                     }
+                }
                 }
             }
 

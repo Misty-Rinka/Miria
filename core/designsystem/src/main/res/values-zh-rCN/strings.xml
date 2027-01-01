@@ -483,4 +483,40 @@
     <string name="proactive_type_notif_digest_desc">整理你可能错过的重要通知，并纳入简报与摘要。</string>
     <string name="proactive_fallback_notif_digest">来自 %2$s 的 %1$d 条重要通知，需要我帮你整理吗？</string>
 
+
+    <!-- v0.6.0 代理浏览器 -->
+    <string name="settings_browser">浏览器</string>
+    <string name="browser_settings_title">浏览器</string>
+    <string name="browser_enable_label">启用代理浏览</string>
+    <string name="browser_enable_desc">允许 Miria 在需要时使用独立的应用内浏览器操作网页。3D 浏览器卡片只会在 Miria 操作时出现。</string>
+    <string name="browser_search_engine_label">默认搜索引擎</string>
+    <string name="browser_strictness_label">操作确认严格度</string>
+    <string name="browser_strictness_standard">标准</string>
+    <string name="browser_strictness_standard_desc">在提交表单、登录、付款购买、发送消息/帖子与下载前询问确认。</string>
+    <string name="browser_strictness_strict">严格</string>
+    <string name="browser_strictness_strict_desc">除上述操作外，点击任何交互按钮前均询问确认。</string>
+    <string name="browser_strictness_high_risk">仅高风险</string>
+    <string name="browser_strictness_high_risk_desc">在登录、付款购买、发送消息/帖子与下载前询问确认。</string>
+    <string name="browser_selected">已选择</string>
+    <string name="browser_privacy_note">Miria 使用独立的应用内 Cookie 与缓存，已禁用第三方 Cookie，且绝不自动填写密码。</string>
+    <string name="browser_clear_data">清除浏览数据</string>
+    <string name="browser_data_cleared">已清除浏览数据</string>
+    <string name="browser_activity_log_title">浏览器操作记录</string>
+    <string name="browser_confirm_title">确认浏览器操作</string>
+    <string name="browser_confirm_note">Miria 在执行此敏感操作前已暂停。你可以允许执行、手动接管，或取消。</string>
+    <string name="browser_confirm_allow">允许执行</string>
+    <string name="browser_take_over">由我接管</string>
+    <string name="browser_stop">停止</string>
+    <string name="browser_expand">展开</string>
+    <string name="browser_log_toggle">记录</string>
+    <string name="browser_manual_mode">手动接管中</string>
+    <string name="browser_risk_form">提交表单</string>
+    <string name="browser_risk_login">账号登录</string>
+    <string name="browser_risk_payment">付款购买</string>
+    <string name="browser_risk_message">发送 / 发帖</string>
+    <string name="browser_risk_download">下载文件</string>
+    <string name="browser_status_opening">正在打开…</string>
+    <string name="browser_status_reading">正在阅读…</string>
+    <string name="browser_status_searching">正在搜索…</string>
+    <string name="browser_status_interacting">正在操作网页…</string>
 </resources>

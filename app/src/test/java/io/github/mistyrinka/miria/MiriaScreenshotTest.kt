@@ -1749,4 +1749,246 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen71_browser_3d_working_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Collapsed,
+                isBrowserWorking = true,
+                browserUrl = "https://jejustay.example/search?q=ocean",
+                browserPageTitle = "Jeju Stay",
+                browserStatusLine = "正在閱讀…",
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我找濟州島看得到海的民宿"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我正在為你查詢濟州島海景民宿的價格與評價。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen72_browser_3d_working_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Collapsed,
+                isBrowserWorking = true,
+                browserUrl = "https://jejustay.example/search?q=ocean",
+                browserPageTitle = "Jeju Stay",
+                browserStatusLine = "正在閱讀…",
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我找濟州島看得到海的民宿"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我正在為你查詢濟州島海景民宿的價格與評價。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen73_browser_expanded_light_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "open_url", "jejustay.example/search", "https://jejustay.example/search"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_page", "Jeju Stay Listings", "https://jejustay.example/search")
+            )
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Expanded,
+                isBrowserWorking = false,
+                browserUrl = "https://jejustay.example/search",
+                browserPageTitle = "Jeju Stay",
+                browserActivityLog = logs,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我找濟州島看得到海的民宿"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "已篩選出三間海景評價最高的民宿。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen74_browser_expanded_dark_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "open_url", "jejustay.example/search", "https://jejustay.example/search"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_page", "Jeju Stay Listings", "https://jejustay.example/search")
+            )
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Expanded,
+                isBrowserWorking = false,
+                browserUrl = "https://jejustay.example/search",
+                browserPageTitle = "Jeju Stay",
+                browserActivityLog = logs,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我找濟州島看得到海的民宿"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "已篩選出三間海景評價最高的民宿。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen75_browser_confirm_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Collapsed,
+                isBrowserWorking = false,
+                browserUrl = "https://jejustay.example/checkout",
+                browserStatusLine = "等待確認",
+                pendingBrowserConfirmation = io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation(
+                    id = "pc1",
+                    category = io.github.mistyrinka.miria.core.model.BrowserRiskCategory.PAYMENT,
+                    actionLabel = "Click 確認預訂並付款",
+                    url = "https://jejustay.example/checkout",
+                    targetDescription = "確認預訂並付款（Sea House · $128）",
+                    toolName = "click",
+                    argumentsJson = "{\"element_id\":4}"
+                ),
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我訂 Sea House"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已到達預訂確認頁面，在付款前請先確認是否繼續。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen76_browser_confirm_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                browserMode = BrowserMode.Collapsed,
+                isBrowserWorking = false,
+                browserUrl = "https://jejustay.example/checkout",
+                browserStatusLine = "等待確認",
+                pendingBrowserConfirmation = io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation(
+                    id = "pc1",
+                    category = io.github.mistyrinka.miria.core.model.BrowserRiskCategory.PAYMENT,
+                    actionLabel = "Click 確認預訂並付款",
+                    url = "https://jejustay.example/checkout",
+                    targetDescription = "確認預訂並付款（Sea House · $128）",
+                    toolName = "click",
+                    argumentsJson = "{\"element_id\":4}"
+                ),
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我訂 Sea House"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已到達預訂確認頁面，在付款前請先確認是否繼續。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen77_browser_settings_light_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "web_search", "濟州島海景民宿", "https://html.duckduckgo.com/html/?q=jeju"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_page", "Jeju Stay", "https://jejustay.example/search")
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.BrowserSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.BrowserSettings(),
+                        activityLog = logs,
+                        onUpdateSettings = {},
+                        onClearBrowsingData = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen78_browser_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "web_search", "濟州島海景民宿", "https://html.duckduckgo.com/html/?q=jeju"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_page", "Jeju Stay", "https://jejustay.example/search")
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.BrowserSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.BrowserSettings(),
+                        activityLog = logs,
+                        onUpdateSettings = {},
+                        onClearBrowsingData = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

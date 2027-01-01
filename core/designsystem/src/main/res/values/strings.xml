@@ -492,4 +492,40 @@ What will you do with 30 minutes?</string>
     <string name="proactive_type_notif_digest_desc">Summarize important notifications you may have missed.</string>
     <string name="proactive_fallback_notif_digest">You have %1$d notable notifications from %2$s.</string>
 
+
+    <!-- v0.6.0 Agent Browser -->
+    <string name="settings_browser">Browser</string>
+    <string name="browser_settings_title">Browser</string>
+    <string name="browser_enable_label">Enable agent browsing</string>
+    <string name="browser_enable_desc">Allow Miria to open web pages in an isolated in-app browser when needed. The 3D browser appears only while Miria is actively browsing.</string>
+    <string name="browser_search_engine_label">Default search engine</string>
+    <string name="browser_strictness_label">Confirmation strictness</string>
+    <string name="browser_strictness_standard">Standard</string>
+    <string name="browser_strictness_standard_desc">Confirm before form submissions, logins, payments, messages/posts, and downloads.</string>
+    <string name="browser_strictness_strict">Strict</string>
+    <string name="browser_strictness_strict_desc">Also confirm before clicking any interactive button.</string>
+    <string name="browser_strictness_high_risk">High-risk only</string>
+    <string name="browser_strictness_high_risk_desc">Confirm before logins, payments, messages/posts, and downloads.</string>
+    <string name="browser_selected">Selected</string>
+    <string name="browser_privacy_note">Miria uses an isolated in-app WebView session with third-party cookies disabled. Passwords are never auto-filled.</string>
+    <string name="browser_clear_data">Clear browsing data</string>
+    <string name="browser_data_cleared">Browsing data cleared</string>
+    <string name="browser_activity_log_title">Browser activity log</string>
+    <string name="browser_confirm_title">Confirm browser action</string>
+    <string name="browser_confirm_note">Miria paused before completing this action. You can allow it, take over manually, or cancel.</string>
+    <string name="browser_confirm_allow">Allow</string>
+    <string name="browser_take_over">Take over</string>
+    <string name="browser_stop">Stop</string>
+    <string name="browser_expand">Expand</string>
+    <string name="browser_log_toggle">Log</string>
+    <string name="browser_manual_mode">Manual control</string>
+    <string name="browser_risk_form">Form submit</string>
+    <string name="browser_risk_login">Sign in</string>
+    <string name="browser_risk_payment">Payment</string>
+    <string name="browser_risk_message">Send / Post</string>
+    <string name="browser_risk_download">Download</string>
+    <string name="browser_status_opening">Opening page…</string>
+    <string name="browser_status_reading">Reading page…</string>
+    <string name="browser_status_searching">Searching…</string>
+    <string name="browser_status_interacting">Interacting…</string>
 </resources>

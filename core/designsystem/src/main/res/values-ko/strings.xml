@@ -483,4 +483,40 @@
     <string name="proactive_type_notif_digest_desc">놓쳤을 수 있는 중요한 알림을 요약해 알려줍니다.</string>
     <string name="proactive_fallback_notif_digest">%2$s에서 중요한 알림 %1$d건이 도착했습니다.</string>
 
+
+    <!-- v0.6.0 에이전트 브라우저 -->
+    <string name="settings_browser">브라우저</string>
+    <string name="browser_settings_title">브라우저</string>
+    <string name="browser_enable_label">에이전트 브라우징 사용</string>
+    <string name="browser_enable_desc">필요할 때 Miria가 격리된 인앱 브라우저로 웹페이지를 열 수 있도록 허용합니다. 3D 브라우저는 Miria가 작업 중일 때만 표시됩니다.</string>
+    <string name="browser_search_engine_label">기본 검색 엔진</string>
+    <string name="browser_strictness_label">확인 엄격도</string>
+    <string name="browser_strictness_standard">표준</string>
+    <string name="browser_strictness_standard_desc">양식 제출, 로그인, 결제, 메시지/게시, 다운로드 전에 확인합니다.</string>
+    <string name="browser_strictness_strict">엄격</string>
+    <string name="browser_strictness_strict_desc">위 작업 외에도 모든 대화형 버튼 클릭 전에 확인합니다.</string>
+    <string name="browser_strictness_high_risk">고위험만</string>
+    <string name="browser_strictness_high_risk_desc">로그인, 결제, 메시지/게시, 다운로드 전에만 확인합니다.</string>
+    <string name="browser_selected">선택됨</string>
+    <string name="browser_privacy_note">Miria는 타사 쿠키가 비활성화된 격리된 WebView 세션을 사용하며 비밀번호를 자동 입력하지 않습니다.</string>
+    <string name="browser_clear_data">브라우징 데이터 삭제</string>
+    <string name="browser_data_cleared">브라우징 데이터가 삭제되었습니다</string>
+    <string name="browser_activity_log_title">브라우저 활동 기록</string>
+    <string name="browser_confirm_title">브라우저 작업 확인</string>
+    <string name="browser_confirm_note">민감한 작업을 실행하기 전에 잠시 멈췄습니다. 허용하거나 직접 제어하거나 취소할 수 있습니다.</string>
+    <string name="browser_confirm_allow">허용</string>
+    <string name="browser_take_over">직접 제어</string>
+    <string name="browser_stop">중지</string>
+    <string name="browser_expand">확대</string>
+    <string name="browser_log_toggle">기록</string>
+    <string name="browser_manual_mode">직접 제어 중</string>
+    <string name="browser_risk_form">양식 제출</string>
+    <string name="browser_risk_login">로그인</string>
+    <string name="browser_risk_payment">결제</string>
+    <string name="browser_risk_message">전송 / 게시</string>
+    <string name="browser_risk_download">다운로드</string>
+    <string name="browser_status_opening">페이지 여는 중…</string>
+    <string name="browser_status_reading">페이지 읽는 중…</string>
+    <string name="browser_status_searching">검색 중…</string>
+    <string name="browser_status_interacting">웹페이지 조작 중…</string>
 </resources>

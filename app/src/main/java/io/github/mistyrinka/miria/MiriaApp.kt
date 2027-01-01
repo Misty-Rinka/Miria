@@ -1,5 +1,10 @@
 package io.github.mistyrinka.miria
 
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -125,6 +130,18 @@ fun MiriaApp(
     val calendarRepo = remember(baseContext) { CalendarRepository(baseContext) }
     val notifRepo = remember(db) { NotificationRepository(db.notificationDao()) }
     val notifPrefs = remember(baseContext) { NotificationPreferences(baseContext) }
+    val browserPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.BrowserPreferences(baseContext) }
+    var browserSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.BrowserSettings()) }
+    val webViewController = remember(baseContext) { io.github.mistyrinka.miria.browser.MiriaWebViewController(baseContext) }
+    val browserGuard = remember {
+        io.github.mistyrinka.miria.core.agent.BrowserSessionGuard(
+            maxStepsProvider = { browserSettings.maxStepsPerTask },
+            timeoutMsProvider = { browserSettings.taskTimeoutSeconds * 1000L }
+        )
+    }
+    LaunchedEffect(browserPrefs) {
+        browserPrefs.settingsFlow.collect { browserSettings = it }
+    }
     var notifSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.NotificationSettings()) }
     var recentNotifs by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CapturedNotification>>(emptyList()) }
     var allTodos by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.TodoItem>>(emptyList()) }
@@ -395,7 +412,128 @@ fun MiriaApp(
                                 state = state.copy(pendingTodoSuggestion = suggestion)
                             }
                         }
-                    )
+                    ),
+                    *run {
+                        val gw = object : io.github.mistyrinka.miria.core.agent.BrowserToolGateway {
+                            override fun currentSettings() = browserSettings
+                            override fun lastSnapshot() = webViewController.lastSnapshot
+                            override suspend fun openUrl(url: String): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                state = state.copy(
+                                    browserMode = if (state.browserMode == BrowserMode.Expanded) BrowserMode.Expanded else BrowserMode.Collapsed,
+                                    isBrowserWorking = true,
+                                    browserUrl = url,
+                                    browserStatusLine = baseContext.getString(R.string.browser_status_opening)
+                                )
+                                val snap = webViewController.openUrl(url)
+                                state = state.copy(
+                                    isBrowserWorking = false,
+                                    browserUrl = snap.url.ifBlank { url },
+                                    browserPageTitle = snap.title,
+                                    browserStatusLine = baseContext.getString(R.string.browser_status_reading)
+                                )
+                                return snap
+                            }
+                            override suspend fun readPage(): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                state = state.copy(
+                                    isBrowserWorking = true,
+                                    browserStatusLine = baseContext.getString(R.string.browser_status_reading)
+                                )
+                                val snap = webViewController.readPage()
+                                state = state.copy(
+                                    isBrowserWorking = false,
+                                    browserUrl = snap.url.ifBlank { state.browserUrl },
+                                    browserPageTitle = snap.title
+                                )
+                                return snap
+                            }
+                            override suspend fun clickElement(elementId: Int): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                state = state.copy(
+                                    isBrowserWorking = true,
+                                    browserStatusLine = baseContext.getString(R.string.browser_status_interacting)
+                                )
+                                val snap = webViewController.clickElement(elementId)
+                                state = state.copy(
+                                    isBrowserWorking = false,
+                                    browserUrl = snap.url.ifBlank { state.browserUrl },
+                                    browserPageTitle = snap.title
+                                )
+                                return snap
+                            }
+                            override suspend fun typeIntoElement(elementId: Int, text: String): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                state = state.copy(
+                                    isBrowserWorking = true,
+                                    browserStatusLine = baseContext.getString(R.string.browser_status_interacting)
+                                )
+                                val snap = webViewController.typeIntoElement(elementId, text)
+                                state = state.copy(isBrowserWorking = false)
+                                return snap
+                            }
+                            override suspend fun scroll(direction: String): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                return webViewController.scroll(direction)
+                            }
+                            override suspend fun goBack(): io.github.mistyrinka.miria.core.model.BrowserPageSnapshot {
+                                return webViewController.goBack()
+                            }
+                            override suspend fun captureScreenshot(): String? = webViewController.captureScreenshotBase64()
+                            override suspend fun closeBrowser() {
+                                webViewController.closeAndReset()
+                                state = state.copy(
+                                    browserMode = BrowserMode.None,
+                                    isBrowserWorking = false,
+                                    browserUrl = null,
+                                    browserPageTitle = null,
+                                    browserStatusLine = null,
+                                    browserManualTakeover = false,
+                                    pendingBrowserConfirmation = null
+                                )
+                            }
+                            override suspend fun handOverForLogin(url: String, reason: String) {
+                                state = state.copy(
+                                    browserMode = BrowserMode.Expanded,
+                                    isBrowserWorking = false,
+                                    browserManualTakeover = true,
+                                    browserStatusLine = baseContext.getString(R.string.browser_manual_mode)
+                                )
+                            }
+                            override suspend fun requestConfirmation(confirmation: io.github.mistyrinka.miria.core.model.PendingBrowserConfirmation) {
+                                state = state.copy(
+                                    isBrowserWorking = false,
+                                    pendingBrowserConfirmation = confirmation
+                                )
+                            }
+                            override suspend fun recordActivity(action: String, detail: String, url: String) {
+                                val entry = io.github.mistyrinka.miria.core.model.BrowserActivityEntry(
+                                    id = java.util.UUID.randomUUID().toString(),
+                                    conversationId = state.conversationId ?: "default",
+                                    action = action,
+                                    detail = detail,
+                                    url = url
+                                )
+                                state = state.copy(browserActivityLog = (listOf(entry) + state.browserActivityLog).take(50))
+                            }
+                            override fun detectRisk(
+                                toolName: String,
+                                element: io.github.mistyrinka.miria.core.model.BrowserElement?,
+                                url: String,
+                                strictness: io.github.mistyrinka.miria.core.model.BrowserConfirmationStrictness
+                            ) = io.github.mistyrinka.miria.data.BrowserSafety.detectSensitiveAction(toolName, element, url, strictness)
+                            override fun isPassword(element: io.github.mistyrinka.miria.core.model.BrowserElement?) =
+                                io.github.mistyrinka.miria.data.BrowserSafety.isPasswordField(element)
+                            override fun wrapUntrusted(snapshot: io.github.mistyrinka.miria.core.model.BrowserPageSnapshot) =
+                                io.github.mistyrinka.miria.data.BrowserSafety.wrapUntrustedPageContent(snapshot)
+                        }
+                        arrayOf(
+                            io.github.mistyrinka.miria.core.agent.OpenUrlTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.WebSearchBrowserTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.ReadPageTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.ClickElementTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.TypeElementTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.ScrollBrowserTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.BackBrowserTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.ScreenshotBrowserTool(gw, browserGuard),
+                            io.github.mistyrinka.miria.core.agent.CloseBrowserTool(gw, browserGuard)
+                        )
+                    }
                 )
             )
         )
@@ -1091,6 +1229,42 @@ fun MiriaApp(
                                     onDismissTodoSuggestion = {
                                         state = state.copy(pendingTodoSuggestion = null)
                                     },
+                                    onApproveBrowserAction = {
+                                        val pending = state.pendingBrowserConfirmation
+                                        state = state.copy(pendingBrowserConfirmation = null)
+                                        if (pending != null) {
+                                            scope.launch {
+                                                val obj = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(pending.argumentsJson).jsonObject }.getOrNull()
+                                                val elId = obj?.get("element_id")?.jsonPrimitive?.intOrNull
+                                                if (pending.toolName == "click" && elId != null) {
+                                                    webViewController.clickElement(elId)
+                                                } else if (pending.toolName == "type" && elId != null) {
+                                                    val text = obj["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                                                    webViewController.typeIntoElement(elId, text)
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onDismissBrowserAction = {
+                                        state = state.copy(pendingBrowserConfirmation = null)
+                                    },
+                                    onBrowserTakeOver = {
+                                        state = state.copy(
+                                            browserMode = BrowserMode.Expanded,
+                                            isBrowserWorking = false,
+                                            browserManualTakeover = true,
+                                            pendingBrowserConfirmation = null,
+                                            browserStatusLine = localizedContext.getString(R.string.browser_manual_mode)
+                                        )
+                                    },
+                                    browserWebViewSlot = if (state.browserUrl != null) {
+                                        {
+                                            androidx.compose.ui.viewinterop.AndroidView(
+                                                factory = { webViewController.getOrCreateWebView() },
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                        }
+                                    } else null,
                                     onInputChange = { state = state.copy(inputText = it) },
                                     onSend = { scope.launch { proactivePrefs.recordEngaged(null) }; handleSendPrompt(state.inputText) },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
@@ -1397,6 +1571,21 @@ fun MiriaApp(
                                     scope.launch { appPrefs.setCustomSystemPrompt("") }
                                 },
                                 onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.BrowserSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.BrowserSettingsScreen(
+                                settings = browserSettings,
+                                activityLog = state.browserActivityLog,
+                                onUpdateSettings = { transform ->
+                                    scope.launch { browserSettings = browserPrefs.update(transform) }
+                                },
+                                onClearBrowsingData = {
+                                    webViewController.clearBrowsingData()
+                                    state = state.copy(browserActivityLog = emptyList())
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Settings) }
                             )
                         }
 

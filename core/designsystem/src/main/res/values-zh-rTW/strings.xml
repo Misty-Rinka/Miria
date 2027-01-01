@@ -483,4 +483,40 @@
     <string name="proactive_type_notif_digest_desc">整理你可能錯過的重要通知，納入簡報與摘要。</string>
     <string name="proactive_fallback_notif_digest">來自 %2$s 的 %1$d 則重要通知，需要我幫你整理嗎？</string>
 
+
+    <!-- v0.6.0 代理瀏覽器 -->
+    <string name="settings_browser">瀏覽器</string>
+    <string name="browser_settings_title">瀏覽器</string>
+    <string name="browser_enable_label">啟用代理瀏覽</string>
+    <string name="browser_enable_desc">允許 Miria 在需要時使用獨立的應用內瀏覽器操作網頁。3D 瀏覽器卡片只會在 Miria 操作時出現。</string>
+    <string name="browser_search_engine_label">預設搜尋引擎</string>
+    <string name="browser_strictness_label">操作確認嚴格度</string>
+    <string name="browser_strictness_standard">標準</string>
+    <string name="browser_strictness_standard_desc">在送出表單、登入、付款購買、傳送訊息/貼文與下載前詢問確認。</string>
+    <string name="browser_strictness_strict">嚴格</string>
+    <string name="browser_strictness_strict_desc">除上述操作外，點擊任何互動按鈕前皆詢問確認。</string>
+    <string name="browser_strictness_high_risk">僅高風險</string>
+    <string name="browser_strictness_high_risk_desc">在登入、付款購買、傳送訊息/貼文與下載前詢問確認。</string>
+    <string name="browser_selected">已選取</string>
+    <string name="browser_privacy_note">Miria 使用獨立的應用內 Cookie 與快取，已停用第三方 Cookie，且絕不自動填入密碼。</string>
+    <string name="browser_clear_data">清除瀏覽資料</string>
+    <string name="browser_data_cleared">已清除瀏覽資料</string>
+    <string name="browser_activity_log_title">瀏覽器操作紀錄</string>
+    <string name="browser_confirm_title">確認瀏覽器操作</string>
+    <string name="browser_confirm_note">Miria 在執行此敏感操作前已暫停。你可以允許執行、手動接管，或取消。</string>
+    <string name="browser_confirm_allow">允許執行</string>
+    <string name="browser_take_over">由我接管</string>
+    <string name="browser_stop">停止</string>
+    <string name="browser_expand">展開</string>
+    <string name="browser_log_toggle">紀錄</string>
+    <string name="browser_manual_mode">手動接管中</string>
+    <string name="browser_risk_form">表單送出</string>
+    <string name="browser_risk_login">帳號登入</string>
+    <string name="browser_risk_payment">付款購買</string>
+    <string name="browser_risk_message">傳送 / 發文</string>
+    <string name="browser_risk_download">下載檔案</string>
+    <string name="browser_status_opening">正在打開…</string>
+    <string name="browser_status_reading">正在閱讀…</string>
+    <string name="browser_status_searching">正在搜尋…</string>
+    <string name="browser_status_interacting">正在操作網頁…</string>
 </resources>

@@ -86,6 +86,7 @@ import io.github.mistyrinka.miria.model.MiriaUiState
 import io.github.mistyrinka.miria.ui.components.AtAGlanceWidget
 import io.github.mistyrinka.miria.ui.components.BrowserContextChip
 import io.github.mistyrinka.miria.ui.components.CalendarConfirmationCard
+import io.github.mistyrinka.miria.ui.components.BrowserConfirmationCard
 import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
@@ -120,7 +121,11 @@ fun ChatScreen(
     onConfirmCalendarEvent: () -> Unit = {},
     onCancelCalendarEvent: () -> Unit = {},
     onAcceptTodoSuggestion: () -> Unit = {},
-    onDismissTodoSuggestion: () -> Unit = {}
+    onDismissTodoSuggestion: () -> Unit = {},
+    onApproveBrowserAction: () -> Unit = {},
+    onDismissBrowserAction: () -> Unit = {},
+    onBrowserTakeOver: () -> Unit = {},
+    browserWebViewSlot: (@Composable () -> Unit)? = null
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -231,6 +236,25 @@ fun ChatScreen(
                 verticalCenterFraction = 0.46f,
                 modifier = Modifier.fillMaxSize()
             )
+            if (state.browserMode != BrowserMode.None && !state.browserStatusLine.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 28.dp, bottom = 36.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MiriaColors.Card.copy(alpha = 0.92f))
+                        .border(1.dp, MiriaColors.Hairline, RoundedCornerShape(999.dp))
+                        .padding(horizontal = 11.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = state.browserStatusLine.orEmpty(),
+                        fontFamily = fontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.BodyDark
+                    )
+                }
+            }
         }
 
         // At a glance widget, centered beside the avatar at eye-to-cheek level
@@ -279,6 +303,13 @@ fun ChatScreen(
                     if (isBrowserExpanded) onBrowserCollapse() else onBrowserExpand()
                 },
                 isWorking = state.isBrowserWorking,
+                liveUrl = state.browserUrl,
+                liveTitle = state.browserPageTitle,
+                manualTakeover = state.browserManualTakeover,
+                activityLog = state.browserActivityLog,
+                onTakeOver = if (state.browserUrl != null) onBrowserTakeOver else null,
+                onStop = if (state.browserUrl != null) onBrowserClose else null,
+                webViewSlot = browserWebViewSlot,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = statusTop + 56.dp)
@@ -483,6 +514,15 @@ fun ChatScreen(
                     onAccept = onAcceptTodoSuggestion,
                     onDismiss = onDismissTodoSuggestion,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+
+            state.pendingBrowserConfirmation?.let { pending ->
+                BrowserConfirmationCard(
+                    pending = pending,
+                    onApprove = onApproveBrowserAction,
+                    onTakeOver = onBrowserTakeOver,
+                    onDismiss = onDismissBrowserAction
                 )
             }
 
