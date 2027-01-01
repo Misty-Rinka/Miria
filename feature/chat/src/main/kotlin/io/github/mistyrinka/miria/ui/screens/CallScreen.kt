@@ -77,7 +77,7 @@ fun CallScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(callPalette.chatBackgroundBrush())
+            .background(callPalette.chatBackground())
     ) {
         // Left-cropped character extending seamlessly behind status bar (y = 0)
         PlaceholderAvatar(

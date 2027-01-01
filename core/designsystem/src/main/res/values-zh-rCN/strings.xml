@@ -221,4 +221,9 @@
     <string name="usage_balance_missing">尚未设置账单页面</string>
     <string name="usage_input_short">输入 %1$s</string>
     <string name="usage_output_short">输出 %1$s</string>
+    <string name="display_appearance">外观</string>
+    <string name="theme_follow_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="perm_all_ready">所有权限均已就绪</string>
 </resources>

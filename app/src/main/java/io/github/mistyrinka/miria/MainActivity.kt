@@ -16,12 +16,10 @@ import androidx.core.view.WindowCompat
 
 class MainActivity : AppCompatActivity() {
     private var oauthCallback by mutableStateOf<Uri?>(null)
+    private var darkTheme by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        )
+        applySystemBars(dark = false)
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -33,9 +31,24 @@ class MainActivity : AppCompatActivity() {
             MiriaApp(
                 onMoveTaskToBack = { moveTaskToBack(true) },
                 oauthCallbackUri = oauthCallback,
-                onOAuthCallbackConsumed = { oauthCallback = null }
+                onOAuthCallbackConsumed = { oauthCallback = null },
+                onDarkThemeChanged = { dark ->
+                    if (dark != darkTheme) {
+                        darkTheme = dark
+                        applySystemBars(dark)
+                    }
+                }
             )
         }
+    }
+
+    private fun applySystemBars(dark: Boolean) {
+        val style = if (dark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onNewIntent(intent: Intent) {

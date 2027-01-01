@@ -48,6 +48,7 @@ import io.github.mistyrinka.miria.data.MiriaLanguageOption
 import io.github.mistyrinka.miria.data.MiriaLanguagePreferences
 import io.github.mistyrinka.miria.data.RoomMemoryStore
 import io.github.mistyrinka.miria.data.SecureKeyVault
+import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.core.llm.OpenRouterOAuth
 import io.github.mistyrinka.miria.core.model.UsageAggregator
 import io.github.mistyrinka.miria.data.UsageRepository
@@ -92,6 +93,7 @@ import java.util.UUID
 fun MiriaApp(
     initialState: MiriaUiState = MiriaUiState(),
     onMoveTaskToBack: () -> Unit = {},
+    onDarkThemeChanged: (Boolean) -> Unit = {},
     oauthCallbackUri: android.net.Uri? = null,
     onOAuthCallbackConsumed: () -> Unit = {}
 ) {
@@ -105,6 +107,7 @@ fun MiriaApp(
     val db = remember(baseContext) { MiriaDatabase.getInstance(baseContext) }
     val memoryStore = remember(db) { RoomMemoryStore(db.memoryDao()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
+    var themeMode by remember { mutableStateOf(ThemeMode.FOLLOW_SYSTEM) }
     val usageRepo = remember(db) { UsageRepository(db.usageDao()) }
     var usageRecords by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.UsageRecord>>(emptyList()) }
     var permissionStatus by remember { mutableStateOf(MiriaPermissions.read(baseContext)) }
@@ -193,6 +196,27 @@ fun MiriaApp(
         }
     }
 
+    // Restore the most recent saved conversation so history survives app restarts and updates.
+    LaunchedEffect(conversationRepo) {
+        val latest = runCatching { conversationRepo.latestConversationWithMessages() }.getOrNull()
+        if (latest != null && state.conversationId == null) {
+            val stored = conversationRepo.getMessages(latest)
+            if (stored.isNotEmpty() && state.conversationId == null && !state.isStreaming) {
+                state = state.copy(
+                    conversationId = latest,
+                    messages = stored.map { m ->
+                        ChatMessage(
+                            id = m.id,
+                            isUser = m.role == MessageRole.USER,
+                            text = m.text,
+                            toolSummary = m.toolSummary
+                        )
+                    }
+                )
+            }
+        }
+    }
+
     LaunchedEffect(memoryStore) {
         memoryStore.observeAll().collect { list ->
             state = state.copy(memories = list)
@@ -212,6 +236,7 @@ fun MiriaApp(
                 onboardingCompleted = saved.onboardingCompleted,
                 screen = if (showOnboarding) MiriaScreen.Onboarding else state.screen
             )
+            themeMode = saved.themeMode
         }
     }
 
@@ -500,7 +525,14 @@ fun MiriaApp(
     }
 
     CompositionLocalProvider(LocalContext provides localizedContext) {
-        MiriaTheme(palette = state.palette, fontWeightSetting = state.fontWeightSetting) {
+        val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+        val darkTheme = when (themeMode) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.FOLLOW_SYSTEM -> systemDark
+        }
+        androidx.compose.runtime.SideEffect { onDarkThemeChanged(darkTheme) }
+        MiriaTheme(palette = state.palette, fontWeightSetting = state.fontWeightSetting, darkTheme = darkTheme) {
             Box(modifier = Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = state.screen,
@@ -830,6 +862,11 @@ fun MiriaApp(
                                 onToggleReducedMotion = { state = state.copy(reducedMotionEnabled = it) },
                                 onOpenFontSettings = { state = state.copy(screen = MiriaScreen.FontSettings) },
                                 onOpenAboutLicenses = { state = state.copy(screen = MiriaScreen.AboutLicenses) },
+                                themeMode = themeMode,
+                                onSelectThemeMode = { mode ->
+                                    themeMode = mode
+                                    scope.launch { appPrefs.setThemeMode(mode) }
+                                },
                                 onBack = { state = state.copy(screen = MiriaScreen.Chat) }
                             )
                         }

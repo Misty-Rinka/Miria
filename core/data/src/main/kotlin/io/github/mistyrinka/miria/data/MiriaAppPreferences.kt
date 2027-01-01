@@ -15,13 +15,16 @@ import kotlinx.serialization.json.Json
 
 private val Context.miriaAppDataStore by preferencesDataStore(name = "miria_app_prefs")
 
+enum class ThemeMode { FOLLOW_SYSTEM, LIGHT, DARK }
+
 data class MiriaAppSettings(
     val providers: List<ProviderConfig> = emptyList(),
     val defaultProviderId: String? = null,
     val demoModeEnabled: Boolean = true,
     val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
     val autoMemoryExtraction: Boolean = true,
-    val onboardingCompleted: Boolean = false
+    val onboardingCompleted: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM
 ) {
     val activeProvider: ProviderConfig?
         get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()
@@ -36,6 +39,7 @@ class MiriaAppPreferences(private val context: Context) {
     private val keyMemoryMode = stringPreferencesKey("memory_storage_mode")
     private val keyAutoMemory = booleanPreferencesKey("auto_memory_extraction")
     private val keyOnboardingDone = booleanPreferencesKey("onboarding_completed")
+    private val keyThemeMode = stringPreferencesKey("theme_mode")
 
     val settingsFlow: Flow<MiriaAppSettings> = context.miriaAppDataStore.data.map { prefs ->
         val providers = prefs[keyProviders]?.let { raw ->
@@ -56,7 +60,8 @@ class MiriaAppPreferences(private val context: Context) {
             demoModeEnabled = prefs[keyDemoMode] ?: providers.isEmpty(),
             memoryStorageMode = memMode,
             autoMemoryExtraction = prefs[keyAutoMemory] ?: true,
-            onboardingCompleted = prefs[keyOnboardingDone] ?: false
+            onboardingCompleted = prefs[keyOnboardingDone] ?: false,
+            themeMode = prefs[keyThemeMode]?.let { raw -> ThemeMode.entries.firstOrNull { it.name == raw } } ?: ThemeMode.FOLLOW_SYSTEM
         )
     }
 
@@ -119,6 +124,12 @@ class MiriaAppPreferences(private val context: Context) {
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.miriaAppDataStore.edit { prefs ->
             prefs[keyOnboardingDone] = completed
+        }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyThemeMode] = mode.name
         }
     }
 }

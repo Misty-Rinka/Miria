@@ -64,7 +64,7 @@ fun QuestionOfDaySheet(
                     0.00f to Color(0xFFF7E4F3),
                     0.22f to Color(0xFFEEEBF8),
                     0.45f to Color(0xFFF8F7FC),
-                    1.00f to Color.White
+                    1.00f to MiriaColors.Canvas
                 )
             )
     ) {
@@ -263,7 +263,7 @@ private fun QuestionOptionRow(
                     modifier = Modifier
                         .size(28.pt)
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(MiriaColors.Card),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

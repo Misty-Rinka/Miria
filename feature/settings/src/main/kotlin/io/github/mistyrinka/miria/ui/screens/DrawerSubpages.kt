@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.data.ThemeMode
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,7 +64,7 @@ private fun SubpageScaffold(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
@@ -131,7 +133,7 @@ fun CreditsSettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
+                    .background(MiriaColors.Card)
                     .border(1.dp, Color(0x14000000), RoundedCornerShape(20.dp))
                     .padding(20.dp)
             ) {
@@ -169,6 +171,8 @@ fun DisplaySettingsScreen(
     onToggleReducedMotion: (Boolean) -> Unit,
     onOpenFontSettings: () -> Unit,
     onOpenAboutLicenses: () -> Unit,
+    themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
+    onSelectThemeMode: (ThemeMode) -> Unit = {},
     onBack: () -> Unit
 ) {
     val fontFamily = LocalMiriaFontFamily.current
@@ -178,6 +182,41 @@ fun DisplaySettingsScreen(
         onBack = onBack
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.display_appearance),
+                fontFamily = fontFamily,
+                fontSize = 13.sp,
+                fontWeight = miriaWeight(FontWeight.SemiBold),
+                color = MiriaColors.SecondaryText,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    ThemeMode.FOLLOW_SYSTEM to R.string.theme_follow_system,
+                    ThemeMode.LIGHT to R.string.theme_light,
+                    ThemeMode.DARK to R.string.theme_dark
+                ).forEach { (mode, label) ->
+                    val selected = mode == themeMode
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (selected) MiriaColors.ChipSelectedPurple else MiriaColors.CardMuted)
+                            .border(1.dp, MiriaColors.Hairline, RoundedCornerShape(14.dp))
+                            .clickable { onSelectThemeMode(mode) }
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(label),
+                            fontFamily = fontFamily,
+                            fontSize = 13.5.sp,
+                            fontWeight = miriaWeight(FontWeight.SemiBold),
+                            color = MiriaColors.BodyDark
+                        )
+                    }
+                }
+            }
             SettingToggleRow(
                 label = stringResource(R.string.display_glass),
                 value = if (blurEnabled) stringResource(R.string.display_standard)
@@ -198,7 +237,7 @@ fun DisplaySettingsScreen(
                     .fillMaxWidth()
                     .tactilePress(onClick = onOpenFontSettings)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(MiriaColors.Card)
                     .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -247,7 +286,7 @@ fun DisplaySettingsScreen(
                     .fillMaxWidth()
                     .tactilePress(onClick = onOpenAboutLicenses)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(MiriaColors.Card)
                     .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +354,7 @@ fun PrivacySettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(MiriaColors.Card)
                     .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                     .clickable(onClick = onOpenPermissions)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -366,7 +405,7 @@ fun LanguageSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(if (isSelected) Color.White else MiriaColors.ChipUnselected)
+                        .background(if (isSelected) MiriaColors.Card else MiriaColors.ChipUnselected)
                         .border(
                             width = 1.dp,
                             color = if (isSelected) MiriaColors.BodyDark else Color(0x14000000),
@@ -431,7 +470,7 @@ fun SignOutConfirmDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
+                .background(MiriaColors.Card)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -511,7 +550,7 @@ private fun SettingToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 15.dp),
@@ -545,7 +584,7 @@ private fun SettingInfoRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,

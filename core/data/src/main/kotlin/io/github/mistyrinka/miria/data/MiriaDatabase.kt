@@ -55,6 +55,9 @@ interface ConversationDao {
     @Query("SELECT * FROM conversations ORDER BY updatedAtMs DESC")
     fun observeConversations(): Flow<List<ConversationEntity>>
 
+    @Query("SELECT * FROM conversations ORDER BY updatedAtMs DESC")
+    suspend fun listConversations(): List<ConversationEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertConversation(entity: ConversationEntity)
 
@@ -175,7 +178,7 @@ abstract class MiriaDatabase : RoomDatabase() {
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
             }
     }
 }

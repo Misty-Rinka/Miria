@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
@@ -85,35 +87,80 @@ fun resolveWeightShift(
     else -> setting.stepOffset
 }
 
+val LocalMiriaDark = staticCompositionLocalOf { false }
+
+/** Deep velvety dark canvas used behind every dark-mode screen. */
+val MiriaDarkCanvas = Color(0xFF10131B)
+
 object MiriaColors {
-    val UserBubble = Color(0xFFEAE8F0)
-    val InputFill = Color(0xFFEBEAEF)
-    val Placeholder = Color(0xFF57565B)
-    val BodyText = Color(0xFF191820)
-    val BodyDark = Color(0xFF0B0911)
-    val SecondaryText = Color(0xFF585858)
-    val FocusedPrevious = Color(0xFF5B595A)
-    val FocusedReply = Color(0xFF0E0B11)
-    val DrawerRow = Color(0xFF0F0D17)
-    val SignOut = Color(0xFF515053)
-    val Sheet = Color(0xFFFFFFFF)
-    val OptionRow = Color(0xFFE5E5ED)
-    val QuestionCardFill = Color(0xFFEDECF1)
-    val ChipSelectedPurple = Color(0xFFB9B2E5)
-    val ChipUnselected = Color(0xFFE6E6EE)
-    val HangupPink = Color(0xFFF5799C)
-    val StatusTime = Color(0xFF525A66)
-    val StatusEvent = Color(0xFF07081B)
-    val Ink = Color(0xFF1F1F2C)
-    val Gray = Color(0xFF70737E)
+    val UserBubble: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFEAE8F0)
+    val InputFill: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF232734) else Color(0xFFEBEAEF)
+    val Placeholder: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA6AEBE) else Color(0xFF57565B)
+    val BodyText: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF2F4F8) else Color(0xFF191820)
+    val BodyDark: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF2F4F8) else Color(0xFF0B0911)
+    val SecondaryText: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA6AEBE) else Color(0xFF585858)
+    val FocusedPrevious: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA6AEBE) else Color(0xFF5B595A)
+    val FocusedReply: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF2F4F8) else Color(0xFF0E0B11)
+    val DrawerRow: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF0F0D17)
+    val SignOut: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFB7BECC) else Color(0xFF515053)
+    val Sheet: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF171A24) else Color(0xFFFFFFFF)
+    val OptionRow: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFE5E5ED)
+    val QuestionCardFill: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF232734) else Color(0xFFEDECF1)
+    val ChipSelectedPurple: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF6E68A8) else Color(0xFFB9B2E5)
+    val ChipUnselected: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFE6E6EE)
+    val HangupPink: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF5799C) else Color(0xFFF5799C)
+    val StatusTime: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA6AEBE) else Color(0xFF525A66)
+    val StatusEvent: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF2F4F8) else Color(0xFF07081B)
+    val Ink: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF2F4F8) else Color(0xFF1F1F2C)
+    val Gray: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA6AEBE) else Color(0xFF70737E)
+    val TrafficPink: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFF5C1C9) else Color(0xFFF5C1C9)
+    val TrafficYellow: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFECE0A9) else Color(0xFFECE0A9)
+    val TrafficGreen: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFA8EDAF) else Color(0xFFA8EDAF)
+    val CalleeLabel: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFFE2B4C4) else Color(0xFF9F677D)
+    val CalleeBubble: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF3A2A33) else Color(0xFFFAEBEF)
 
-    val TrafficPink = Color(0xFFF5C1C9)
-    val TrafficYellow = Color(0xFFECE0A9)
-    val TrafficGreen = Color(0xFFA8EDAF)
+    /** Primary screen background: white in light mode, deep dark canvas in dark mode. */
+    val Canvas: Color
+        @Composable get() = if (LocalMiriaDark.current) MiriaDarkCanvas else Color.White
 
-    val CalleeLabel = Color(0xFF9F677D)
-    val CalleeBubble = Color(0xFFFAEBEF)
+    /** Card / field surface that is white in light mode. */
+    val Card: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF1A1E29) else Color.White
+
+    /** Subtle card surface used by editors. */
+    val CardMuted: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF181C26) else Color(0xFFF6F6FA)
+
+    /** Hairline border on cards. */
+    val Hairline: Color
+        @Composable get() = if (LocalMiriaDark.current) Color(0x22FFFFFF) else Color(0x16000000)
 }
+
 
 object MiriaMotion {
     val Easing: Easing = CubicBezierEasing(0.22f, 0.72f, 0.2f, 1f)
@@ -162,6 +209,29 @@ data class MiriaCharacterPalette(
         0.72f to Color.White,
         1.00f to Color.White
     )
+
+    /** Soft character-tinted wash at the top that melts into the deep dark canvas. */
+    fun darkChatBackgroundBrush(): Brush = Brush.verticalGradient(
+        0.00f to lerp(MiriaDarkCanvas, bgTop, 0.30f),
+        0.16f to lerp(MiriaDarkCanvas, bgMid, 0.18f),
+        0.32f to lerp(MiriaDarkCanvas, bgLower, 0.08f),
+        0.46f to MiriaDarkCanvas,
+        1.00f to MiriaDarkCanvas
+    )
+
+    fun darkFocusedBackgroundBrush(): Brush = Brush.verticalGradient(
+        0.00f to lerp(MiriaDarkCanvas, bgTop, 0.34f),
+        0.30f to lerp(MiriaDarkCanvas, bgMid, 0.18f),
+        0.58f to lerp(MiriaDarkCanvas, bgLower, 0.07f),
+        0.80f to MiriaDarkCanvas,
+        1.00f to MiriaDarkCanvas
+    )
+
+    @Composable
+    fun chatBackground(): Brush = if (LocalMiriaDark.current) darkChatBackgroundBrush() else chatBackgroundBrush()
+
+    @Composable
+    fun focusedBackground(): Brush = if (LocalMiriaDark.current) darkFocusedBackgroundBrush() else focusedBackgroundBrush()
 }
 
 object MiriaPalettes {
@@ -247,14 +317,17 @@ val LocalMiriaWeightShift = staticCompositionLocalOf { 0 }
 @Composable
 fun miriaWeight(base: FontWeight): FontWeight = base.shiftBy(LocalMiriaWeightShift.current)
 
-fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typography(
+fun miriaTypography(fontFamily: FontFamily, weightShift: Int, dark: Boolean = false): Typography {
+    val body = if (dark) Color(0xFFF2F4F8) else Color(0xFF0B0911)
+    val secondary = if (dark) Color(0xFFA6AEBE) else Color(0xFF585858)
+    return Typography(
     headlineLarge = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.Bold.shiftBy(weightShift),
         fontSize = 27.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.015).em,
-        color = MiriaColors.BodyDark
+        color = body
     ),
     titleLarge = TextStyle(
         fontFamily = fontFamily,
@@ -262,7 +335,7 @@ fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typo
         fontSize = 20.sp,
         lineHeight = 25.sp,
         letterSpacing = (-0.015).em,
-        color = MiriaColors.FocusedReply
+        color = body
     ),
     titleMedium = TextStyle(
         fontFamily = fontFamily,
@@ -270,7 +343,7 @@ fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typo
         fontSize = 17.sp,
         lineHeight = 22.sp,
         letterSpacing = (-0.01).em,
-        color = MiriaColors.DrawerRow
+        color = body
     ),
     bodyLarge = TextStyle(
         fontFamily = fontFamily,
@@ -278,7 +351,7 @@ fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typo
         fontSize = 16.sp,
         lineHeight = 21.sp,
         letterSpacing = (-0.015).em,
-        color = MiriaColors.BodyText
+        color = body
     ),
     bodyMedium = TextStyle(
         fontFamily = fontFamily,
@@ -286,7 +359,7 @@ fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typo
         fontSize = 14.sp,
         lineHeight = 18.sp,
         letterSpacing = (-0.01).em,
-        color = MiriaColors.SecondaryText
+        color = secondary
     ),
     labelMedium = TextStyle(
         fontFamily = fontFamily,
@@ -294,35 +367,46 @@ fun miriaTypography(fontFamily: FontFamily, weightShift: Int): Typography = Typo
         fontSize = 13.sp,
         lineHeight = 16.sp,
         letterSpacing = (-0.01).em,
-        color = MiriaColors.SecondaryText
+        color = secondary
     )
 )
+}
 
 private val MiriaLightColorScheme = lightColorScheme(
     primary = MiriaPalettes.DawnMist.accentPill,
     background = Color.White,
     surface = Color.White,
-    onBackground = MiriaColors.BodyDark,
-    onSurface = MiriaColors.BodyDark
+    onBackground = Color(0xFF0B0911),
+    onSurface = Color(0xFF0B0911)
+)
+
+private val MiriaDarkColorScheme = darkColorScheme(
+    primary = MiriaPalettes.DawnMist.accentPill,
+    background = MiriaDarkCanvas,
+    surface = MiriaDarkCanvas,
+    onBackground = Color(0xFFF2F4F8),
+    onSurface = Color(0xFFF2F4F8)
 )
 
 @Composable
 fun MiriaTheme(
     palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
     fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val config = LocalConfiguration.current
     val weightShift = resolveWeightShift(fontWeightSetting, config.fontWeightAdjustment)
-    val typography = miriaTypography(MiSansFontFamily, weightShift)
+    val typography = miriaTypography(MiSansFontFamily, weightShift, darkTheme)
 
     CompositionLocalProvider(
         LocalMiriaPalette provides palette,
+        LocalMiriaDark provides darkTheme,
         LocalMiriaFontFamily provides MiSansFontFamily,
         LocalMiriaWeightShift provides weightShift
     ) {
         MaterialTheme(
-            colorScheme = MiriaLightColorScheme,
+            colorScheme = if (darkTheme) MiriaDarkColorScheme else MiriaLightColorScheme,
             typography = typography
         ) {
             CompositionLocalProvider(
@@ -333,3 +417,7 @@ fun MiriaTheme(
         }
     }
 }
+
+@Composable
+fun miriaGlass(alpha: Float): Color =
+    if (LocalMiriaDark.current) Color(0xFF1C202B).copy(alpha = alpha.coerceAtMost(0.96f)) else Color.White.copy(alpha = alpha)

@@ -58,7 +58,7 @@ fun FocusedCharacterScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(palette.focusedBackgroundBrush())
+            .background(palette.focusedBackground())
     ) {
         // Large centred placeholder character extending smoothly behind status bar with zero cut
         PlaceholderAvatar(

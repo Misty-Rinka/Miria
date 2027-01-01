@@ -103,6 +103,17 @@ class ConversationRepository(private val dao: ConversationDao) {
             }
         }
 
+    suspend fun listConversations(): List<ConversationSummary> =
+        dao.listConversations().map { ConversationSummary(it.id, it.title, it.updatedAtMs) }
+
+    /** Most recently updated conversation that still has at least one stored message. */
+    suspend fun latestConversationWithMessages(): String? {
+        for (c in dao.listConversations()) {
+            if (dao.getMessages(c.id).isNotEmpty()) return c.id
+        }
+        return null
+    }
+
     suspend fun getMessages(conversationId: String): List<StoredMessage> =
         dao.getMessages(conversationId).map {
             StoredMessage(

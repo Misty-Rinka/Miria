@@ -1,5 +1,8 @@
 package io.github.mistyrinka.miria.ui.components
 
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
+import io.github.mistyrinka.miria.ui.theme.miriaGlass
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -39,6 +42,8 @@ import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
+import io.github.mistyrinka.miria.ui.theme.miriaGlass
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -161,7 +166,7 @@ fun MorphingBrowserCard(
                             alpha = ghostAlpha
                         }
                         .clip(RoundedCornerShape(cornerRadius))
-                        .background(Color.White.copy(alpha = 0.65f))
+                        .background(miriaGlass(0.65f))
                         .blur(3.dp)
                 )
             }
@@ -178,7 +183,7 @@ fun MorphingBrowserCard(
                         alpha = surfaceAlpha
                     }
                     .clip(RoundedCornerShape(cornerRadius))
-                    .background(Color.White.copy(alpha = lerpFloat(0.88f, 1.0f, p)))
+                    .background(miriaGlass(lerpFloat(0.88f, 1.0f, p)))
                     .border(
                         width = 0.9.dp,
                         color = Color(0xFFEAE9F2).copy(alpha = lerpFloat(0.95f, 0.85f, p)),
@@ -194,7 +199,7 @@ fun MorphingBrowserCard(
                             .fillMaxWidth()
                             .height(toolbarHeight)
                             .alpha(toolbarAlpha)
-                            .background(Color(0xFFFAFAFC))
+                            .background(if (LocalMiriaDark.current) Color(0xFF1C202B) else Color(0xFFFAFAFC))
                             .padding(horizontal = 11.pt),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -209,7 +214,7 @@ fun MorphingBrowserCard(
                         Icon(
                             imageVector = Icons.Rounded.ChevronLeft,
                             contentDescription = "Back",
-                            tint = Color(0xFF6B6D76),
+                            tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF6B6D76),
                             modifier = Modifier.size(13.pt)
                         )
                         Icon(
@@ -222,7 +227,7 @@ fun MorphingBrowserCard(
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = "Reload",
-                            tint = Color(0xFF6B6D76),
+                            tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF6B6D76),
                             modifier = Modifier.size(11.pt)
                         )
 
@@ -231,7 +236,7 @@ fun MorphingBrowserCard(
                                 .weight(1f)
                                 .padding(horizontal = 6.pt)
                                 .clip(CircleShape)
-                                .background(Color(0xFFF3F3F7))
+                                .background(if (LocalMiriaDark.current) Color(0xFF232734) else Color(0xFFF3F3F7))
                                 .padding(horizontal = 8.pt, vertical = 3.pt),
                             contentAlignment = Alignment.Center
                         ) {
@@ -249,7 +254,7 @@ fun MorphingBrowserCard(
                                     text = "jejustay.example/search",
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF4F515A),
+                                    color = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF4F515A),
                                     maxLines = 1
                                 )
                             }
@@ -258,14 +263,14 @@ fun MorphingBrowserCard(
                         Icon(
                             imageVector = Icons.Outlined.IosShare,
                             contentDescription = "Share",
-                            tint = Color(0xFF6B6D76),
+                            tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF6B6D76),
                             modifier = Modifier.size(11.5.pt)
                         )
                         Spacer(modifier = Modifier.width(6.pt))
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = "New tab",
-                            tint = Color(0xFF6B6D76),
+                            tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF6B6D76),
                             modifier = Modifier.size(12.5.pt)
                         )
                     }
@@ -306,7 +311,7 @@ fun MorphingBrowserCard(
                                 fontSize = lerpFloat(8.5f, 14f, p).sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-0.02).em,
-                                color = Color(0xFF142126),
+                                color = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF142126),
                                 maxLines = 1
                             )
                         }
@@ -314,7 +319,7 @@ fun MorphingBrowserCard(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0xFFF1F1F4))
+                                .background(if (LocalMiriaDark.current) Color(0xFF232734) else Color(0xFFF1F1F4))
                                 .padding(
                                     horizontal = lerp(6.pt, 14.pt, p),
                                     vertical = lerp(2.pt, 5.pt, p)
@@ -324,7 +329,7 @@ fun MorphingBrowserCard(
                                 text = "Oceanfront stays",
                                 fontSize = lerpFloat(6.5f, 10.5f, p).sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF363840),
+                                color = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF363840),
                                 maxLines = 1
                             )
                         }
@@ -337,13 +342,13 @@ fun MorphingBrowserCard(
                                 Icon(
                                     imageVector = Icons.Outlined.FavoriteBorder,
                                     contentDescription = null,
-                                    tint = Color(0xFF555860),
+                                    tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF555860),
                                     modifier = Modifier.size(13.pt)
                                 )
                                 Icon(
                                     imageVector = Icons.Rounded.Menu,
                                     contentDescription = null,
-                                    tint = Color(0xFF555860),
+                                    tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF555860),
                                     modifier = Modifier.size(13.pt)
                                 )
                             }
@@ -411,7 +416,7 @@ fun MorphingBrowserCard(
                             cameraDistance = 12f * density
                         }
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.85f))
+                        .background(miriaGlass(0.85f))
                         .padding(horizontal = 5.pt, vertical = 3.5.pt),
                     horizontalArrangement = Arrangement.spacedBy(4.pt),
                     verticalAlignment = Alignment.CenterVertically
@@ -501,12 +506,12 @@ fun BrowserContextChip(
             fontSize = 15.5.sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = (-0.015).em,
-            color = Color(0xFF45464E)
+            color = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF45464E)
         )
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = "Close context",
-            tint = Color(0xFF282B36),
+            tint = if (LocalMiriaDark.current) Color(0xFFE6E9F0) else Color(0xFF282B36),
             modifier = Modifier
                 .size(16.pt)
                 .tactilePress(onClick = onDismiss)

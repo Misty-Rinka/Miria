@@ -230,4 +230,9 @@ related chats.</string>
     <string name="usage_balance_missing">No billing page set</string>
     <string name="usage_input_short">In %1$s</string>
     <string name="usage_output_short">Out %1$s</string>
+    <string name="display_appearance">Appearance</string>
+    <string name="theme_follow_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="perm_all_ready">All permissions are ready</string>
 </resources>

@@ -53,7 +53,7 @@ fun AboutLicensesScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
     ) {
         Column(
             modifier = Modifier

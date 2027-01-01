@@ -66,7 +66,7 @@ fun UsageSettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
@@ -138,7 +138,7 @@ fun UsageSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFF6F6FA))
+                        .background(MiriaColors.CardMuted)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
@@ -210,7 +210,7 @@ fun UsageSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White)
+                        .background(MiriaColors.Card)
                         .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                         .clickable(enabled = url.isNotBlank()) {
                             runCatching {
@@ -276,7 +276,7 @@ private fun SummaryCard(title: String, totals: UsageTotals, modifier: Modifier =
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFFF6F6FA))
+            .background(MiriaColors.CardMuted)
             .border(1.dp, Color(0x10000000), RoundedCornerShape(18.dp))
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)

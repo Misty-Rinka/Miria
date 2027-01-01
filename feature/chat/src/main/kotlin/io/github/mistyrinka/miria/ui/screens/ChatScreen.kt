@@ -114,7 +114,7 @@ fun ChatScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(state.palette.chatBackgroundBrush())
+            .background(state.palette.chatBackground())
     ) {
         // Companion slot bleeds seamlessly to y = 0 behind status bar
         Box(
@@ -297,7 +297,7 @@ fun ChatScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White)
+                            .background(MiriaColors.Card)
                             .clickable(onClick = onRetry)
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,

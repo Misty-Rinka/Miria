@@ -221,4 +221,9 @@ AI에게 전달됩니다.</string>
     <string name="usage_balance_missing">결제 페이지가 설정되지 않음</string>
     <string name="usage_input_short">입력 %1$s</string>
     <string name="usage_output_short">출력 %1$s</string>
+    <string name="display_appearance">화면 모드</string>
+    <string name="theme_follow_system">시스템 설정</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="perm_all_ready">모든 권한이 준비되었습니다</string>
 </resources>

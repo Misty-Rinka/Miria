@@ -235,7 +235,7 @@ fun AttachmentSheet(
                             modifier = Modifier
                                 .size(28.pt)
                                 .clip(CircleShape)
-                                .background(Color.White),
+                                .background(MiriaColors.Card),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -294,7 +294,7 @@ private fun AttachmentTile(
                 modifier = Modifier
                     .size(34.pt)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(MiriaColors.Card),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

@@ -115,7 +115,7 @@ fun OnboardingScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(palette.chatBackgroundBrush())
+            .background(palette.chatBackground())
     ) {
         Column(
             modifier = Modifier
@@ -228,6 +228,9 @@ fun OnboardingScreen(
                             Spacer(Modifier.height(4.dp))
                             PermissionsReviewContent(status = permissionStatus, onGrant = onGrantPermission)
                             Spacer(Modifier.height(4.dp))
+                            val optionalPending = permissionStatus.notifications == PermissionGrantState.NOT_GRANTED ||
+                                permissionStatus.microphone == PermissionGrantState.NOT_GRANTED
+                            if (optionalPending) {
                             MiriaSoftButton(
                                 text = stringResource(R.string.perm_grant_all),
                                 onClick = onGrantAllPermissions,
@@ -244,6 +247,16 @@ fun OnboardingScreen(
                                     .clickable { step = 2 }
                                     .padding(vertical = 6.dp, horizontal = 12.dp)
                             )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.perm_all_ready),
+                                    fontFamily = fontFamily,
+                                    fontSize = 14.sp,
+                                    fontWeight = miriaWeight(FontWeight.Medium),
+                                    color = MiriaColors.SecondaryText,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp)
+                                )
+                            }
                         }
                     }
 
@@ -349,7 +362,7 @@ fun OnboardingScreen(
                                     Row(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(Color.White)
+                                            .background(MiriaColors.Card)
                                             .border(1.dp, Color(0x18000000), RoundedCornerShape(8.dp))
                                             .clickable {
                                                 clipboard.getText()?.text?.trim()?.let { apiKey = it }
@@ -377,7 +390,7 @@ fun OnboardingScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(Color.White)
+                                        .background(MiriaColors.Card)
                                         .border(1.dp, Color(0x1A000000), RoundedCornerShape(14.dp))
                                         .padding(horizontal = 14.dp, vertical = 13.dp)
                                 ) {
@@ -413,7 +426,7 @@ fun OnboardingScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(Color.White)
+                                    .background(MiriaColors.Card)
                                     .border(1.dp, Color(0x22000000), RoundedCornerShape(14.dp))
                                     .clickable(enabled = !testing) {
                                         val draft = ProviderConfig(
@@ -538,7 +551,7 @@ fun OnboardingScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(14.dp))
-                                            .background(if (selected) Color.White else MiriaColors.ChipUnselected)
+                                            .background(if (selected) MiriaColors.Card else MiriaColors.ChipUnselected)
                                             .border(
                                                 if (selected) 1.5.dp else 1.dp,
                                                 if (selected) MiriaColors.BodyDark else Color(0x12000000),
@@ -602,7 +615,7 @@ fun OnboardingScreen(
                                             fontFamily = fontFamily,
                                             fontSize = 12.5.sp,
                                             fontWeight = miriaWeight(FontWeight.SemiBold),
-                                            color = if (selected) Color.White else MiriaColors.BodyDark
+                                            color = if (selected) MiriaColors.Card else MiriaColors.BodyDark
                                         )
                                     }
                                 }
@@ -704,7 +717,7 @@ private fun ProviderOptionCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) Color.White else MiriaColors.ChipUnselected)
+            .background(if (selected) MiriaColors.Card else MiriaColors.ChipUnselected)
             .border(
                 width = if (selected) 1.5.dp else 1.dp,
                 color = if (selected) MiriaColors.BodyDark else Color(0x14000000),

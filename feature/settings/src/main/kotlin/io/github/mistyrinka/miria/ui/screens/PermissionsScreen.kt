@@ -136,7 +136,7 @@ private fun PermissionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFFF6F6FA))
+            .background(MiriaColors.CardMuted)
             .border(1.dp, Color(0x12000000), RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -210,7 +210,7 @@ fun PermissionsSettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
@@ -254,12 +254,27 @@ fun PermissionsSettingsScreen(
         ) {
             PermissionsReviewContent(status = status, onGrant = onGrant)
         }
-        MiriaSoftButton(
-            text = stringResource(R.string.perm_grant_all),
-            onClick = onGrantAll,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = navBottom + 20.dp)
-        )
+        val optionalPending = status.notifications == PermissionGrantState.NOT_GRANTED ||
+            status.microphone == PermissionGrantState.NOT_GRANTED
+        if (optionalPending) {
+            MiriaSoftButton(
+                text = stringResource(R.string.perm_grant_all),
+                onClick = onGrantAll,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = navBottom + 20.dp)
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.perm_all_ready),
+                fontFamily = fontFamily,
+                fontSize = 14.sp,
+                fontWeight = miriaWeight(FontWeight.Medium),
+                color = MiriaColors.SecondaryText,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(bottom = navBottom + 28.dp)
+            )
+        }
     }
 }

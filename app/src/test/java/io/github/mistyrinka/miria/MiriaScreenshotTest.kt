@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.data.MiriaLanguagePreferences
 import io.github.mistyrinka.miria.model.SummaryContent
 import io.github.mistyrinka.miria.model.SummaryLayout
@@ -20,6 +21,7 @@ import io.github.mistyrinka.miria.core.model.ProviderType
 import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.MemorySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.DisplaySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.UsageSettingsScreen
 import io.github.mistyrinka.miria.core.model.UsageAggregator
 import io.github.mistyrinka.miria.core.model.UsageRecord
@@ -694,4 +696,119 @@ class MiriaScreenshotTest {
     }
 
     private val today: Long = 1_767_283_200_000L
+
+    @Test
+    fun screen30_chat_idle_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                ChatScreen(
+                    state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen31_drawer_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                DrawerHost(
+                    isOpen = true, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
+                    onSummaryClick = {}, onCreditsClick = {}, onDisplayClick = {}, onPrivacyClick = {},
+                    onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
+                ) {
+                    ChatScreen(
+                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun screen32_ai_sources_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                ModelsSettingsScreen(
+                    providers = listOf(
+                        ProviderConfig("p1", "公司 OpenAI", ProviderType.OPENAI_COMPATIBLE, "https://api.openai.com/v1", "gpt-4o-mini")
+                    ),
+                    defaultProviderId = "p1",
+                    demoModeEnabled = false,
+                    hasSavedKey = { true },
+                    onSaveProvider = { _, _, _ -> },
+                    onDeleteProvider = {},
+                    onSelectDefault = {},
+                    onToggleDemoMode = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onRerunOnboarding = {},
+                    onBack = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen33_usage_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                UsageSettingsScreen(
+                    summary = UsageAggregator.summarize(
+                        listOf(UsageRecord("u1", today, "p1", "公司 OpenAI", "gpt-4o-mini", 820, 260, 1080, false)),
+                        today
+                    ),
+                    providers = listOf(
+                        ProviderConfig("p1", "公司 OpenAI", ProviderType.OPENAI_COMPATIBLE, "https://api.openai.com/v1", "gpt-4o-mini")
+                    ),
+                    onClearHistory = {},
+                    onBack = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen34_display_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                DisplaySettingsScreen(
+                    blurEnabled = true,
+                    reducedMotion = false,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    onToggleBlur = {},
+                    onToggleReducedMotion = {},
+                    onOpenFontSettings = {},
+                    onOpenAboutLicenses = {},
+                    themeMode = ThemeMode.DARK,
+                    onSelectThemeMode = {},
+                    onBack = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen35_onboarding_welcome_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                OnboardingScreen(
+                    palette = MiriaPalettes.DawnMist,
+                    languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    initialStep = 0,
+                    onSelectLanguage = {},
+                    onSelectFontWeight = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onSkipDemoMode = {},
+                    onComplete = { _, _, _ -> }
+                )
+            }
+        }
+    }
 }

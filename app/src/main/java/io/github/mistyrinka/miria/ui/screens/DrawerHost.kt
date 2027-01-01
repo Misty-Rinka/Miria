@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -70,6 +72,7 @@ import io.github.mistyrinka.miria.ui.components.MiriaFeatheredPill
 import io.github.mistyrinka.miria.ui.components.MiriaWordmark
 import io.github.mistyrinka.miria.ui.components.tactilePress
 import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
 import io.github.mistyrinka.miria.ui.theme.MiriaColors
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.miriaWeight
@@ -134,7 +137,7 @@ fun DrawerHost(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .pointerInput(maxTranslatePx, isOpen) {
                 var trackingDrag = false
                 val velocityTracker = VelocityTracker()
@@ -250,6 +253,9 @@ fun DrawerHost(
         ) {
             DrawerMenuContent(
                 onQuestionCardClick = onQuestionCardClick,
+                onNewChatClick = onNewChatClick,
+                onModelsClick = onModelsClick,
+                onMemoryClick = onMemoryClick,
                 onCharacterClick = onCharacterClick,
                 onSummaryClick = onSummaryClick,
                 onCreditsClick = onCreditsClick,
@@ -272,7 +278,7 @@ fun DrawerHost(
                     .background(
                         Brush.horizontalGradient(
                             0.00f to Color.Transparent,
-                            0.45f to Color.White.copy(alpha = 0.55f * progress),
+                            0.45f to (if (LocalMiriaDark.current) Color(0xFF2A3040).copy(alpha = 0.55f * progress) else Color.White.copy(alpha = 0.55f * progress)),
                             0.78f to Color(0xFF1F2438).copy(alpha = 0.07f * progress),
                             1.00f to Color.Transparent
                         )
@@ -296,7 +302,7 @@ fun DrawerHost(
                     if (progress > 0.005f) {
                         Modifier.border(
                             width = 1.dp,
-                            color = Color(0xFFE7E8F4),
+                            color = if (LocalMiriaDark.current) Color(0x33FFFFFF) else Color(0xFFE7E8F4),
                             shape = RoundedCornerShape(cornerRadius)
                         )
                     } else {
@@ -342,12 +348,14 @@ private fun DrawerMenuContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(start = 24.pt)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = maxOf(navBottom + 20.dp, 44.pt) + 56.pt)
         ) {
             Spacer(modifier = Modifier.height(maxOf(statusTop + 28.dp, 82.pt)))
             MiriaWordmark()

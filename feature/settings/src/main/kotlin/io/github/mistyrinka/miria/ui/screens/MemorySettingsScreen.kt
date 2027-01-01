@@ -72,7 +72,7 @@ fun MemorySettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
@@ -148,7 +148,7 @@ fun MemorySettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(MiriaColors.Card)
                     .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                     .clickable { onToggleAutoExtract(!autoExtractEnabled) }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -264,7 +264,7 @@ fun MemorySettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .background(MiriaColors.Card)
                             .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -334,7 +334,7 @@ internal fun MemoryModeCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) Color.White else MiriaColors.ChipUnselected)
+            .background(if (selected) MiriaColors.Card else MiriaColors.ChipUnselected)
             .border(
                 width = if (selected) 1.5.dp else 1.dp,
                 color = if (selected) MiriaColors.BodyDark else Color(0x14000000),

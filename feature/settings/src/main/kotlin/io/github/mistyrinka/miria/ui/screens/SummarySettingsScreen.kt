@@ -79,7 +79,7 @@ fun SummarySettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 14.dp))

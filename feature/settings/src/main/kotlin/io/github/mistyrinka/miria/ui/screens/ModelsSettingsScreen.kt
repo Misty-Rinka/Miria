@@ -253,7 +253,7 @@ fun ModelsSettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
@@ -331,7 +331,7 @@ fun ModelsSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFFF6F6FA))
+                        .background(MiriaColors.CardMuted)
                         .border(1.dp, Color(0x16000000), RoundedCornerShape(20.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -413,7 +413,7 @@ fun ModelsSettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White)
+                                    .background(MiriaColors.Card)
                                     .border(1.dp, Color(0x18000000), RoundedCornerShape(8.dp))
                                     .clickable { clipboard.getText()?.text?.trim()?.let { apiKey = it } }
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -439,7 +439,7 @@ fun ModelsSettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MiriaColors.Card)
                                 .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 11.dp)
                         ) {
@@ -498,7 +498,7 @@ fun ModelsSettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MiriaColors.Card)
                                 .border(1.dp, Color(0x16000000), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -542,7 +542,7 @@ fun ModelsSettingsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MiriaColors.Card)
                                 .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
                                 .clickable(enabled = !testing) {
                                     testing = true
@@ -570,7 +570,7 @@ fun ModelsSettingsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MiriaColors.Card)
                                 .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
                                 .clickable(enabled = !fetching) { fetchModels() }
                                 .padding(vertical = 11.dp),
@@ -610,7 +610,7 @@ fun ModelsSettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MiriaColors.Card)
                                 .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
@@ -726,7 +726,7 @@ fun ModelsSettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White)
+                            .background(MiriaColors.Card)
                             .border(
                                 width = if (isDefault) 1.5.dp else 1.dp,
                                 color = if (isDefault) MiriaColors.BodyDark.copy(alpha = 0.7f) else Color(0x16000000),
@@ -847,7 +847,7 @@ fun ModelsSettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White)
+                        .background(MiriaColors.Card)
                         .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                         .clickable { onToggleDemoMode(!demoModeEnabled) }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -890,7 +890,7 @@ fun ModelsSettingsScreen(
                         .fillMaxWidth()
                         .tactilePress(onClick = onRerunOnboarding)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White)
+                        .background(MiriaColors.Card)
                         .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -941,7 +941,7 @@ private fun SmallAction(text: String, onClick: () -> Unit, icon: Boolean = false
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White)
+            .background(MiriaColors.Card)
             .border(1.dp, Color(0x1A000000), RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
@@ -986,7 +986,7 @@ internal fun LabeledField(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
+                .background(MiriaColors.Card)
                 .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp)
         ) {
