@@ -130,31 +130,41 @@ object ProactivePolicy {
         if (!settings.enabled) {
             return ProactiveDecision(null, candidates.map { it to "master_off" })
         }
-        if (isPaused(today, settings)) {
-            return ProactiveDecision(null, candidates.map { it to "paused" })
-        }
-        if (isInQuietHours(now, settings)) {
-            return ProactiveDecision(null, candidates.map { it to "quiet_hours" })
-        }
+
+        val paused = isPaused(today, settings)
+        val inQuiet = isInQuietHours(now, settings)
 
         val startOfDayMs = today.atStartOfDay(now.zone).toInstant().toEpochMilli()
         val sentLogs = recentLog.filter { isSentStatus(it.status) }
-        val sentToday = sentLogs.filter { it.sentAtMs >= startOfDayMs }
+        val sentTodayNonReminder = sentLogs.filter { it.sentAtMs >= startOfDayMs && it.type != ProactiveType.USER_REMINDER }
         val cap = settings.maxPerDay.coerceIn(1, 5)
-        if (sentToday.size >= cap) {
-            return ProactiveDecision(null, candidates.map { it to "daily_cap" })
-        }
+        val capReached = sentTodayNonReminder.size >= cap
 
         val lastSentMs = sentLogs.maxOfOrNull { it.sentAtMs }
         val minGapMs = TimeUnit.MINUTES.toMillis(settings.minGapMinutes.coerceAtLeast(0).toLong())
-        if (lastSentMs != null && nowMs - lastSentMs < minGapMs) {
-            return ProactiveDecision(null, candidates.map { it to "min_gap" })
-        }
+        val gapBlocked = lastSentMs != null && nowMs - lastSentMs < minGapMs
 
         val existingKeys = sentLogs.map { it.dedupeKey }.toSet()
         val eligible = mutableListOf<ProactiveCandidate>()
 
         for (candidate in candidates) {
+            val isUserReminder = candidate.type == ProactiveType.USER_REMINDER || candidate.bypassDailyCap
+            if (paused && !isUserReminder) {
+                skipped += candidate to "paused"
+                continue
+            }
+            if (inQuiet && !candidate.bypassQuietHours) {
+                skipped += candidate to "quiet_hours"
+                continue
+            }
+            if (capReached && !candidate.bypassDailyCap) {
+                skipped += candidate to "daily_cap"
+                continue
+            }
+            if (gapBlocked && !candidate.bypassDailyCap) {
+                skipped += candidate to "min_gap"
+                continue
+            }
             if (!settings.isTypeEnabled(candidate.type)) {
                 skipped += candidate to "type_disabled"
                 continue
@@ -175,7 +185,7 @@ object ProactivePolicy {
                     continue
                 }
             }
-            if (candidate.type in settings.throttledTypes && lastOfTypeMs != null) {
+            if (candidate.type in settings.throttledTypes && lastOfTypeMs != null && !isUserReminder) {
                 if (nowMs - lastOfTypeMs < TimeUnit.DAYS.toMillis(THROTTLE_COOLDOWN_DAYS)) {
                     skipped += candidate to "throttled"
                     continue

@@ -85,6 +85,7 @@ import io.github.mistyrinka.miria.model.ChatMessage
 import io.github.mistyrinka.miria.model.MiriaUiState
 import io.github.mistyrinka.miria.ui.components.AtAGlanceWidget
 import io.github.mistyrinka.miria.ui.components.BrowserContextChip
+import io.github.mistyrinka.miria.ui.components.CalendarConfirmationCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
@@ -114,7 +115,9 @@ fun ChatScreen(
     onDeleteMessage: (ChatMessage) -> Unit = {},
     simulatedStatusTop: Dp = 0.dp,
     scrollToMessageId: String? = null,
-    onScrollToMessageHandled: () -> Unit = {}
+    onScrollToMessageHandled: () -> Unit = {},
+    onConfirmCalendarEvent: () -> Unit = {},
+    onCancelCalendarEvent: () -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -460,6 +463,15 @@ fun ChatScreen(
                         )
                     }
                 }
+            }
+
+            state.pendingCalendarEvent?.let { draft ->
+                CalendarConfirmationCard(
+                    draft = draft,
+                    onConfirm = onConfirmCalendarEvent,
+                    onCancel = onCancelCalendarEvent,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
 
             MiriaInputRow(

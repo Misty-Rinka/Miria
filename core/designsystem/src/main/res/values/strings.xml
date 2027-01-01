@@ -419,4 +419,46 @@ What will you do with 30 minutes?</string>
     <string name="proactive_tpl_test">This is a proactive push test from Miria. You can reply directly from the notification or tap to open Main chat.</string>
     <string name="weather_alert_uv">UV index is high today; consider sun protection.</string>
     <string name="weather_alert_aqi">Air quality is poor today (AQI %1$d); consider a mask outdoors.</string>
+
+    <!-- v0.4.0 Calendar, To-dos, Reminders -->
+    <string name="drawer_todos">To-dos</string>
+    <string name="settings_todos">To-dos</string>
+    <string name="perm_calendar_read_name">Calendar (Read)</string>
+    <string name="perm_calendar_read_desc">Optional. Lets Miria show your next event in At a Glance, morning brief, and event reminders.</string>
+    <string name="perm_calendar_write_name">Calendar (Write)</string>
+    <string name="perm_calendar_write_desc">Optional. Lets Miria add events only after you tap Confirm on an in-chat card.</string>
+    <string name="todos_title">To-dos</string>
+    <string name="todos_subtitle">Tasks and reminders saved on this device.</string>
+    <string name="todos_add_placeholder">Add a to-do or reminder…</string>
+    <string name="todos_add_action">Add</string>
+    <string name="todos_due_none">No time</string>
+    <string name="todos_due_today_evening">Tonight 20:00</string>
+    <string name="todos_due_tomorrow_morning">Tomorrow 09:00</string>
+    <string name="todos_due_in_1h">In 1 hour</string>
+    <string name="todos_section_open">Open</string>
+    <string name="todos_section_done">Completed</string>
+    <string name="todos_empty">Nothing on your list yet.</string>
+    <string name="todos_delete">Delete</string>
+    <string name="calendar_confirm_badge">Calendar draft</string>
+    <string name="calendar_confirm_title">Add to your calendar?</string>
+    <string name="calendar_confirm_cancel">Cancel</string>
+    <string name="calendar_confirm_accept">Add event</string>
+    <string name="calendar_confirm_all_day">All day</string>
+    <string name="calendar_confirm_added">Added to your calendar: %1$s.</string>
+    <string name="calendar_confirm_cancelled">Cancelled. Nothing was added to your calendar.</string>
+    <string name="calendar_confirm_permission_needed">Please grant Calendar write permission first.</string>
+    <string name="proactive_type_calendar">Calendar event reminders</string>
+    <string name="proactive_type_calendar_desc">Remind you before upcoming events from your system calendar.</string>
+    <string name="proactive_calendar_lead_15">15 min before</string>
+    <string name="proactive_calendar_lead_30">30 min before</string>
+    <string name="proactive_calendar_lead_60">60 min before</string>
+    <string name="proactive_exact_reminders">On-time reminders</string>
+    <string name="proactive_exact_reminders_desc">Use exact alarms for reminders you ask Miria to set. Falls back to standard timing if not granted.</string>
+    <string name="proactive_exact_reminders_grant">Allow exact alarms</string>
+    <string name="proactive_type_user_reminder">Reminder</string>
+    <string name="proactive_fallback_reminder">Reminder: %1$s.</string>
+    <string name="proactive_fallback_calendar">Coming up in %1$d min: %2$s.</string>
+    <string name="glance_todo_prefix">To-do:</string>
+    <string name="glance_next_prefix">Next:</string>
+
 </resources>

@@ -1370,4 +1370,192 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen59_todos_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleTodos = listOf(
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t1", title = "交房租", dueAtMs = 1798938000000L, notes = "轉帳給房東",
+                    isDone = false, createdAtMs = 1798848000000L, explicitTime = true
+                ),
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t2", title = "寄出設計稿檢視連結", dueAtMs = 1798880400000L, notes = "",
+                    isDone = false, createdAtMs = 1798848000000L, explicitTime = true
+                ),
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t3", title = "買烏龍茶葉", dueAtMs = null, notes = "",
+                    isDone = true, completedAtMs = 1798850000000L, createdAtMs = 1798840000000L
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.TodosScreen(
+                        todos = sampleTodos,
+                        onAddTodo = { _, _, _ -> },
+                        onToggleDone = { _, _ -> },
+                        onDelete = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen60_todos_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleTodos = listOf(
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t1", title = "交房租", dueAtMs = 1798938000000L, notes = "轉帳給房東",
+                    isDone = false, createdAtMs = 1798848000000L, explicitTime = true
+                ),
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t2", title = "寄出設計稿檢視連結", dueAtMs = 1798880400000L, notes = "",
+                    isDone = false, createdAtMs = 1798848000000L, explicitTime = true
+                ),
+                io.github.mistyrinka.miria.core.model.TodoItem(
+                    id = "t3", title = "買烏龍茶葉", dueAtMs = null, notes = "",
+                    isDone = true, completedAtMs = 1798850000000L, createdAtMs = 1798840000000L
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.TodosScreen(
+                        todos = sampleTodos,
+                        onAddTodo = { _, _, _ -> },
+                        onToggleDone = { _, _ -> },
+                        onDelete = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen61_glance_events_light_zh_tw() {
+        zhTw()
+        try {
+            val zone = java.time.ZoneId.of("Asia/Taipei")
+            val evStart = java.time.ZonedDateTime.of(2027, 1, 2, 15, 0, 0, 0, zone).toInstant().toEpochMilli()
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                upcomingEvents = listOf(
+                    io.github.mistyrinka.miria.core.model.CalendarEvent("e1", 1L, "產品設計評審", evStart, evStart + 3_600_000L, false, "會議室 B")
+                ),
+                openTodos = listOf(
+                    io.github.mistyrinka.miria.core.model.TodoItem("t1", "交房租", evStart + 7_200_000L)
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "今天還有什麼安排？"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "下午三點在會議室 B 有產品設計評審，另外待辦清單裡還有「交房租」。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen62_glance_events_dark_zh_tw() {
+        zhTw()
+        try {
+            val zone = java.time.ZoneId.of("Asia/Taipei")
+            val evStart = java.time.ZonedDateTime.of(2027, 1, 2, 15, 0, 0, 0, zone).toInstant().toEpochMilli()
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                upcomingEvents = listOf(
+                    io.github.mistyrinka.miria.core.model.CalendarEvent("e1", 1L, "產品設計評審", evStart, evStart + 3_600_000L, false, "會議室 B")
+                ),
+                openTodos = listOf(
+                    io.github.mistyrinka.miria.core.model.TodoItem("t1", "交房租", evStart + 7_200_000L)
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "今天還有什麼安排？"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "下午三點在會議室 B 有產品設計評審，另外待辦清單裡還有「交房租」。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen63_calendar_confirm_light_zh_tw() {
+        zhTw()
+        try {
+            val zone = java.time.ZoneId.of("Asia/Taipei")
+            val start = java.time.ZonedDateTime.of(2027, 1, 3, 10, 30, 0, 0, zone).toInstant().toEpochMilli()
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingCalendarEvent = io.github.mistyrinka.miria.core.model.PendingCalendarEvent(
+                    id = "d1", title = "牙醫回診", startMs = start, endMs = start + 3_600_000L,
+                    allDay = false, location = "台北中山診所", notes = "記得帶健保卡"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我把明天早上十點半的牙醫回診加到行事曆，地點在台北中山診所。"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已經整理好行程草稿，確認無誤後點下方「加入行事曆」就會幫你寫入。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen64_calendar_confirm_dark_zh_tw() {
+        zhTw()
+        try {
+            val zone = java.time.ZoneId.of("Asia/Taipei")
+            val start = java.time.ZonedDateTime.of(2027, 1, 3, 10, 30, 0, 0, zone).toInstant().toEpochMilli()
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingCalendarEvent = io.github.mistyrinka.miria.core.model.PendingCalendarEvent(
+                    id = "d1", title = "牙醫回診", startMs = start, endMs = start + 3_600_000L,
+                    allDay = false, location = "台北中山診所", notes = "記得帶健保卡"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我把明天早上十點半的牙醫回診加到行事曆，地點在台北中山診所。"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已經整理好行程草稿，確認無誤後點下方「加入行事曆」就會幫你寫入。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

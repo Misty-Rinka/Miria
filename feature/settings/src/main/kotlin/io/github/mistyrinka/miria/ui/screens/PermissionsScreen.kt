@@ -50,7 +50,9 @@ enum class PermissionGrantState { READY, GRANTED, NOT_GRANTED }
 data class MiriaPermissionStatus(
     val notifications: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
     val microphone: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
-    val location: PermissionGrantState = PermissionGrantState.NOT_GRANTED
+    val location: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val calendarRead: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val calendarWrite: PermissionGrantState = PermissionGrantState.NOT_GRANTED
 )
 
 object MiriaPermissions {
@@ -70,7 +72,13 @@ object MiriaPermissions {
             else -> PermissionGrantState.NOT_GRANTED
         }
         val mic = if (granted(Manifest.permission.RECORD_AUDIO)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
-        return MiriaPermissionStatus(notifications = notifications, microphone = mic, location = if (granted(Manifest.permission.ACCESS_COARSE_LOCATION)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED)
+        return MiriaPermissionStatus(
+            notifications = notifications,
+            microphone = mic,
+            location = if (granted(Manifest.permission.ACCESS_COARSE_LOCATION)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED,
+            calendarRead = if (granted(Manifest.permission.READ_CALENDAR)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED,
+            calendarWrite = if (granted(Manifest.permission.WRITE_CALENDAR)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
+        )
     }
 
     fun missing(context: Context): Array<String> = runtimePermissions()
@@ -110,6 +118,22 @@ fun PermissionsReviewContent(
             onGrant = if (status.microphone == PermissionGrantState.NOT_GRANTED ||
             status.location == PermissionGrantState.NOT_GRANTED) {
                 { onGrant(Manifest.permission.RECORD_AUDIO) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_calendar_read_name),
+            description = stringResource(R.string.perm_calendar_read_desc),
+            state = status.calendarRead,
+            onGrant = if (status.calendarRead == PermissionGrantState.NOT_GRANTED) {
+                { onGrant(Manifest.permission.READ_CALENDAR) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_calendar_write_name),
+            description = stringResource(R.string.perm_calendar_write_desc),
+            state = status.calendarWrite,
+            onGrant = if (status.calendarWrite == PermissionGrantState.NOT_GRANTED) {
+                { onGrant(Manifest.permission.WRITE_CALENDAR) }
             } else null
         )
         PermissionRow(

@@ -186,4 +186,44 @@ class ProactivePolicyTest {
         assertEquals(MemoryMatchKind.EVENT_FOLLOWUP, byId["e3"]?.matchKind)
         assertNull(byId["other"])
     }
+
+    @Test
+    fun userReminderBypassesDailyCapAndRespectsQuietHoursUnlessExplicitTime() {
+        // 14:00 with 3 pushes already today (cap = 3) -> normal push blocked, USER_REMINDER allowed
+        val afternoon = zdt(2027, 1, 4, 14, 0)
+        val afternoonMs = afternoon.toInstant().toEpochMilli()
+        val settings = ProactiveSettings(maxPerDay = 3, minGapMinutes = 60)
+        val logs = listOf(
+            log("1", ProactiveType.MORNING_BRIEF, "b:1", afternoonMs - 5 * 3_600_000L),
+            log("2", ProactiveType.WEATHER, "w:1", afternoonMs - 3 * 3_600_000L),
+            log("3", ProactiveType.MEMORY_FOLLOWUP, "m:1", afternoonMs - 10 * 60_000L)
+        )
+        val reminder = ProactiveCandidate(
+            type = ProactiveType.USER_REMINDER,
+            dedupeKey = "todo_reminder:r1",
+            facts = mapOf("title" to "交房租"),
+            fallbackText = "提醒你：交房租。",
+            scheduledAtMs = afternoonMs,
+            bypassDailyCap = true,
+            bypassQuietHours = false
+        )
+        assertEquals(reminder, ProactivePolicy.evaluate(listOf(reminder), settings, afternoon, logs).selected)
+
+        // During quiet hours (23:30): without explicitTime -> blocked; with explicitTime -> allowed
+        val quietNow = zdt(2027, 1, 4, 23, 30)
+        val quietMs = quietNow.toInstant().toEpochMilli()
+        val noExplicit = reminder.copy(dedupeKey = "todo_reminder:r2", scheduledAtMs = quietMs, bypassQuietHours = false)
+        val withExplicit = reminder.copy(dedupeKey = "todo_reminder:r3", scheduledAtMs = quietMs, bypassQuietHours = true)
+        assertNull(ProactivePolicy.evaluate(listOf(noExplicit), settings, quietNow, emptyList()).selected)
+        assertEquals(withExplicit, ProactivePolicy.evaluate(listOf(withExplicit), settings, quietNow, emptyList()).selected)
+    }
+
+    @Test
+    fun calendarEventReminderDisabledByDefaultAndRespectsToggle() {
+        val now = zdt(2027, 1, 4, 10, 0)
+        val nowMs = now.toInstant().toEpochMilli()
+        val calCand = cand(ProactiveType.CALENDAR_EVENT, "cal:1", nowMs)
+        assertNull(ProactivePolicy.evaluate(listOf(calCand), ProactiveSettings(), now, emptyList()).selected)
+        assertEquals(calCand, ProactivePolicy.evaluate(listOf(calCand), ProactiveSettings(calendarReminderEnabled = true), now, emptyList()).selected)
+    }
 }

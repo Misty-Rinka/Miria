@@ -24,7 +24,10 @@ object ContextBuilder {
         "If the app locale is zh-TW and the input is ambiguous, use Traditional Chinese.\n" +
         "Tone and formatting: Never use emoji, emoticons, or smiley faces. " +
         "Write concise, natural, direct prose. Do not use robotic bullet-point menus or help-desk filler unless the user asks for a list.\n" +
-        "Honesty: If you cannot do something, briefly state which tools you have and which you lack, without excessive apologies."
+        "Honesty: If you cannot do something, briefly state which tools you have and which you lack, without excessive apologies.\n" +
+        "Tools: Use list_events/create_event for calendar (create_event always shows a confirmation card; never claim an event is already saved until confirmed). " +
+        "Use add_todo/list_todos/complete_todo for tasks and user-requested reminders (like \"明天九點提醒我交房租\"). " +
+        "Use update_proactive_settings when the user asks to change notification frequency, quiet hours, or proactive push toggles, then confirm concisely."
 
     fun buildSystemPrompt(
         characterName: String,

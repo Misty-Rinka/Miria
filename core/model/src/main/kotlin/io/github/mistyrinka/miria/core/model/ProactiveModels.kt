@@ -4,6 +4,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ProactiveType(val priority: Int, val channelId: String) {
+    USER_REMINDER(priority = 90, channelId = "miria_proactive_followup"),
+    CALENDAR_EVENT(priority = 60, channelId = "miria_proactive_followup"),
     MEMORY_FOLLOWUP(priority = 50, channelId = "miria_proactive_followup"),
     BIRTHDAY_ANNIVERSARY(priority = 48, channelId = "miria_proactive_followup"),
     WEATHER(priority = 40, channelId = "miria_weather"),
@@ -44,6 +46,9 @@ data class ProactiveSettings(
     val weatherEnabled: Boolean = true,
     val memoryFollowupEnabled: Boolean = true,
     val birthdayEnabled: Boolean = true,
+    val calendarReminderEnabled: Boolean = false,
+    val calendarLeadMinutes: Int = 30,
+    val exactRemindersEnabled: Boolean = false,
     val qotdEnabled: Boolean = false,
     val qotdWeekday: ProactiveTime = ProactiveTime(19, 0),
     val qotdWeekend: ProactiveTime = ProactiveTime(19, 0),
@@ -67,6 +72,8 @@ data class ProactiveSettings(
     val checkinSuppressedUntilInteraction: Boolean = false
 ) {
     fun isTypeEnabled(type: ProactiveType): Boolean = when (type) {
+        ProactiveType.USER_REMINDER -> true
+        ProactiveType.CALENDAR_EVENT -> calendarReminderEnabled
         ProactiveType.MORNING_BRIEF -> morningBriefEnabled
         ProactiveType.WEATHER -> weatherEnabled
         ProactiveType.QOTD -> qotdEnabled
@@ -99,5 +106,7 @@ data class ProactiveCandidate(
     val fallbackText: String,
     val scheduledAtMs: Long,
     val validUntilMs: Long? = null,
-    val priority: Int = type.priority
+    val priority: Int = type.priority,
+    val bypassDailyCap: Boolean = type == ProactiveType.USER_REMINDER,
+    val bypassQuietHours: Boolean = false
 )

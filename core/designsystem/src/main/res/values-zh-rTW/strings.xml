@@ -410,4 +410,46 @@
     <string name="proactive_tpl_test">這是一則來自 Miria 的主動推送測試。你可以直接在通知裡回覆，或點擊開啟主聊天室。</string>
     <string name="weather_alert_uv">今天紫外線偏強，外出注意防曬。</string>
     <string name="weather_alert_aqi">今天空氣品質較差（AQI %1$d），外出可配戴口罩。</string>
+
+    <!-- v0.4.0 Calendar, To-dos, Reminders -->
+    <string name="drawer_todos">待辦事項</string>
+    <string name="settings_todos">待辦事項</string>
+    <string name="perm_calendar_read_name">行事曆（讀取）</string>
+    <string name="perm_calendar_read_desc">選用。讓 Miria 在首頁摘要、晨間簡報與行程提醒中顯示你的下一場活動。</string>
+    <string name="perm_calendar_write_name">行事曆（寫入）</string>
+    <string name="perm_calendar_write_desc">選用。僅在你點擊對話中的確認卡片後，才為你新增行事曆行程。</string>
+    <string name="todos_title">待辦事項</string>
+    <string name="todos_subtitle">儲存在本機的待辦與提醒事項。</string>
+    <string name="todos_add_placeholder">新增待辦或提醒…</string>
+    <string name="todos_add_action">新增</string>
+    <string name="todos_due_none">不設時間</string>
+    <string name="todos_due_today_evening">今晚 20:00</string>
+    <string name="todos_due_tomorrow_morning">明天 09:00</string>
+    <string name="todos_due_in_1h">1 小時後</string>
+    <string name="todos_section_open">待完成</string>
+    <string name="todos_section_done">已完成</string>
+    <string name="todos_empty">目前沒有待辦事項。</string>
+    <string name="todos_delete">刪除</string>
+    <string name="calendar_confirm_badge">行事曆草稿</string>
+    <string name="calendar_confirm_title">要加入行事曆嗎？</string>
+    <string name="calendar_confirm_cancel">取消</string>
+    <string name="calendar_confirm_accept">加入行事曆</string>
+    <string name="calendar_confirm_all_day">整天</string>
+    <string name="calendar_confirm_added">已為你加入行事曆：%1$s。</string>
+    <string name="calendar_confirm_cancelled">已取消，沒有更動你的行事曆。</string>
+    <string name="calendar_confirm_permission_needed">請先允許行事曆寫入權限。</string>
+    <string name="proactive_type_calendar">行事曆事件提醒</string>
+    <string name="proactive_type_calendar_desc">在系統行事曆活動開始前提醒你。</string>
+    <string name="proactive_calendar_lead_15">15 分鐘前</string>
+    <string name="proactive_calendar_lead_30">30 分鐘前</string>
+    <string name="proactive_calendar_lead_60">60 分鐘前</string>
+    <string name="proactive_exact_reminders">準時提醒</string>
+    <string name="proactive_exact_reminders_desc">為你主動設定的提醒啟用精準鬧鐘；未授權時會自動退回標準排程。</string>
+    <string name="proactive_exact_reminders_grant">前往開啟精準鬧鐘</string>
+    <string name="proactive_type_user_reminder">提醒事項</string>
+    <string name="proactive_fallback_reminder">提醒你：%1$s。</string>
+    <string name="proactive_fallback_calendar">%1$d 分鐘後：%2$s。</string>
+    <string name="glance_todo_prefix">待辦：</string>
+    <string name="glance_next_prefix">接下來：</string>
+
 </resources>

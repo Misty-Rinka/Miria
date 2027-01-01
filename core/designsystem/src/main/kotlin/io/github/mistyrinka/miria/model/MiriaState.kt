@@ -1,6 +1,9 @@
 package io.github.mistyrinka.miria.model
 
+import io.github.mistyrinka.miria.core.model.CalendarEvent
 import io.github.mistyrinka.miria.core.model.MemoryEntry
+import io.github.mistyrinka.miria.core.model.PendingCalendarEvent
+import io.github.mistyrinka.miria.core.model.TodoItem
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
 import io.github.mistyrinka.miria.core.model.ProviderConfig
 import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
@@ -28,7 +31,8 @@ enum class MiriaScreen {
     Language,
     Advanced,
     Settings,
-    ProactiveSettings
+    ProactiveSettings,
+    Todos
 }
 
 enum class BrowserMode {
@@ -105,6 +109,9 @@ data class MiriaUiState(
     val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
     val autoMemoryExtraction: Boolean = true,
     val memories: List<MemoryEntry> = emptyList(),
+    val upcomingEvents: List<CalendarEvent> = emptyList(),
+    val openTodos: List<TodoItem> = emptyList(),
+    val pendingCalendarEvent: PendingCalendarEvent? = null,
     val onboardingCompleted: Boolean = true,
     val blurMaterialEnabled: Boolean = true,
     val reducedMotionEnabled: Boolean = false,

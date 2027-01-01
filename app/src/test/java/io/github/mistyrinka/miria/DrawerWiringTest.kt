@@ -15,6 +15,7 @@ class DrawerWiringTest {
             "onNewChatClick = onNewChatClick",
             "onHistoryClick = onHistoryClick",
             "onMemoryClick = onMemoryClick",
+            "onTodosClick = onTodosClick",
             "onCharacterClick = onCharacterClick",
             "onUsageClick = onUsageClick",
             "onSettingsClick = onSettingsClick",
@@ -41,6 +42,7 @@ class DrawerWiringTest {
             "../feature/chat/src/main/kotlin/io/github/mistyrinka/miria/ui/screens/CallScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/SettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/ProactiveSettingsScreen.kt",
+            "src/main/java/io/github/mistyrinka/miria/ui/screens/TodosScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/AdvancedSettingsScreen.kt",
             "src/main/java/io/github/mistyrinka/miria/ui/screens/ConversationHistoryScreen.kt"
         )

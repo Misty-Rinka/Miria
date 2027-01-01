@@ -57,6 +57,8 @@ import io.github.mistyrinka.miria.data.SecureKeyVault
 import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.core.llm.OpenRouterOAuth
 import io.github.mistyrinka.miria.core.model.UsageAggregator
+import io.github.mistyrinka.miria.data.CalendarRepository
+import io.github.mistyrinka.miria.data.TodoRepository
 import io.github.mistyrinka.miria.data.UsageRepository
 import io.github.mistyrinka.miria.ui.screens.OpenRouterOAuthUiResult
 import io.github.mistyrinka.miria.ui.screens.PermissionsSettingsScreen
@@ -117,6 +119,9 @@ fun MiriaApp(
     val keyVault = remember(baseContext) { SecureKeyVault(baseContext) }
     val db = remember(baseContext) { MiriaDatabase.getInstance(baseContext) }
     val memoryStore = remember(db) { RoomMemoryStore(db.memoryDao()) }
+    val todoRepo = remember(db) { TodoRepository(db.todoDao()) }
+    val calendarRepo = remember(baseContext) { CalendarRepository(baseContext) }
+    var allTodos by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.TodoItem>>(emptyList()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
     val conversationSession = remember(conversationRepo, appPrefs) {
         ConversationSession(conversationRepo, appPrefs.activeConversationStore)
@@ -228,6 +233,18 @@ fun MiriaApp(
         usageRepo.observeAll().collect { usageRecords = it }
     }
     var state by remember { mutableStateOf(initialState) }
+    LaunchedEffect(todoRepo) {
+        todoRepo.observeAll().collect { list ->
+            allTodos = list
+            state = state.copy(openTodos = list.filter { !it.isDone })
+        }
+    }
+    LaunchedEffect(permissionStatus.calendarRead) {
+        if (calendarRepo.hasReadPermission()) {
+            val evs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { calendarRepo.upcomingEvents(48L) }
+            state = state.copy(upcomingEvents = evs)
+        }
+    }
     var mainConversationId by remember { mutableStateOf<String?>(null) }
     var initializedOnboardingCheck by remember { mutableStateOf(false) }
 
@@ -298,13 +315,57 @@ fun MiriaApp(
     val memoryExtractor = remember(memoryStore, embeddingClient) {
         MemoryExtractor(memoryStore, embeddingClient)
     }
-    val agentLoop = remember(memoryStore, memoryRetriever, embeddingClient) {
+    val calendarGateway = remember(calendarRepo) {
+        object : io.github.mistyrinka.miria.core.agent.CalendarToolGateway {
+            override fun hasReadPermission(): Boolean = calendarRepo.hasReadPermission()
+            override fun hasWritePermission(): Boolean = calendarRepo.hasWritePermission()
+            override suspend fun listEvents(startMs: Long, endMs: Long) =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { calendarRepo.listEvents(startMs, endMs) }
+            override suspend fun requestCreateEventConfirmation(draft: io.github.mistyrinka.miria.core.model.PendingCalendarEvent) {
+                state = state.copy(pendingCalendarEvent = draft)
+            }
+        }
+    }
+    val todoGateway = remember(todoRepo, proactivePrefs) {
+        object : io.github.mistyrinka.miria.core.agent.TodoToolGateway {
+            override suspend fun addTodo(title: String, dueAtMs: Long?, notes: String, explicitTime: Boolean): io.github.mistyrinka.miria.core.model.TodoItem {
+                val created = todoRepo.add(title, dueAtMs, notes, state.conversationId, explicitTime)
+                if (dueAtMs != null) {
+                    val ps = proactivePrefs.currentSettings()
+                    io.github.mistyrinka.miria.proactive.ProactiveScheduler.scheduleReminder(baseContext, created.id, dueAtMs, ps.exactRemindersEnabled)
+                }
+                return created
+            }
+            override suspend fun listTodos(includeDone: Boolean) = if (includeDone) todoRepo.listAll() else todoRepo.listOpen()
+            override suspend fun completeTodo(queryOrId: String): io.github.mistyrinka.miria.core.model.TodoItem? {
+                val match = todoRepo.findMatchingOpen(queryOrId) ?: return null
+                todoRepo.setDone(match.id, true)
+                return match.copy(isDone = true)
+            }
+        }
+    }
+    val proactiveGateway = remember(proactivePrefs) {
+        object : io.github.mistyrinka.miria.core.agent.ProactiveToolGateway {
+            override suspend fun updateSettings(transform: (io.github.mistyrinka.miria.core.model.ProactiveSettings) -> io.github.mistyrinka.miria.core.model.ProactiveSettings): io.github.mistyrinka.miria.core.model.ProactiveSettings {
+                val updated = proactivePrefs.update(transform)
+                io.github.mistyrinka.miria.proactive.ProactiveScheduler.sync(baseContext, updated)
+                return updated
+            }
+        }
+    }
+    val agentLoop = remember(memoryStore, memoryRetriever, embeddingClient, calendarGateway, todoGateway, proactiveGateway) {
         AgentLoop(
             ToolRegistry(
                 listOf(
                     GetTimeTool(),
                     RememberFactTool(memoryStore, embeddingClient),
-                    RecallMemoryTool(memoryRetriever)
+                    RecallMemoryTool(memoryRetriever),
+                    io.github.mistyrinka.miria.core.agent.ListEventsTool(calendarGateway),
+                    io.github.mistyrinka.miria.core.agent.CreateEventTool(calendarGateway),
+                    io.github.mistyrinka.miria.core.agent.AddTodoTool(todoGateway),
+                    io.github.mistyrinka.miria.core.agent.ListTodosTool(todoGateway),
+                    io.github.mistyrinka.miria.core.agent.CompleteTodoTool(todoGateway),
+                    io.github.mistyrinka.miria.core.agent.UpdateProactiveSettingsTool(proactiveGateway)
                 )
             )
         )
@@ -929,6 +990,10 @@ fun MiriaApp(
                                 onMemoryClick = {
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.MemorySettings)
                                 },
+                                onTodosClick = {
+                                    fromSettingsHub = false
+                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Todos)
+                                },
                                 onCharacterClick = {
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.CharacterPicker)
                                 },
@@ -949,6 +1014,33 @@ fun MiriaApp(
                                     onDeleteMessage = { deleteChatMessage(it) },
                                     scrollToMessageId = scrollToMessageId,
                                     onScrollToMessageHandled = { scrollToMessageId = null },
+                                    onConfirmCalendarEvent = {
+                                        val draft = state.pendingCalendarEvent ?: return@ChatScreen
+                                        if (!calendarRepo.hasWritePermission()) {
+                                            permissionLauncher.launch(arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR))
+                                            val msg = localizedContext.getString(R.string.calendar_confirm_permission_needed)
+                                            state = state.copy(messages = state.messages + ChatMessage(id = java.util.UUID.randomUUID().toString(), isUser = false, text = msg))
+                                        } else {
+                                            scope.launch {
+                                                val res = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { calendarRepo.createEvent(draft) }
+                                                val reply = if (res.isSuccess) localizedContext.getString(R.string.calendar_confirm_added, draft.title) else (res.exceptionOrNull()?.message ?: "Calendar error")
+                                                val evs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { calendarRepo.upcomingEvents(48L) }
+                                                state.conversationId?.let { cid -> conversationRepo.appendMessage(cid, MessageRole.ASSISTANT, reply) }
+                                                state = state.copy(
+                                                    pendingCalendarEvent = null,
+                                                    upcomingEvents = evs,
+                                                    messages = state.messages + ChatMessage(id = java.util.UUID.randomUUID().toString(), isUser = false, text = reply)
+                                                )
+                                            }
+                                        }
+                                    },
+                                    onCancelCalendarEvent = {
+                                        val reply = localizedContext.getString(R.string.calendar_confirm_cancelled)
+                                        state = state.copy(
+                                            pendingCalendarEvent = null,
+                                            messages = state.messages + ChatMessage(id = java.util.UUID.randomUUID().toString(), isUser = false, text = reply)
+                                        )
+                                    },
                                     onInputChange = { state = state.copy(inputText = it) },
                                     onSend = { scope.launch { proactivePrefs.recordEngaged(null) }; handleSendPrompt(state.inputText) },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
@@ -1255,6 +1347,25 @@ fun MiriaApp(
                                     scope.launch { appPrefs.setCustomSystemPrompt("") }
                                 },
                                 onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.Todos -> {
+                            io.github.mistyrinka.miria.ui.screens.TodosScreen(
+                                todos = allTodos,
+                                onAddTodo = { title, dueAtMs, explicitTime ->
+                                    scope.launch {
+                                        val created = todoRepo.add(title, dueAtMs, "", state.conversationId, explicitTime)
+                                        if (dueAtMs != null) {
+                                            io.github.mistyrinka.miria.proactive.ProactiveScheduler.scheduleReminder(
+                                                baseContext, created.id, dueAtMs, proactiveSettings.exactRemindersEnabled
+                                            )
+                                        }
+                                    }
+                                },
+                                onToggleDone = { id, done -> scope.launch { todoRepo.setDone(id, done) } },
+                                onDelete = { id -> scope.launch { todoRepo.delete(id) } },
+                                onBack = { state = state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
                             )
                         }
 

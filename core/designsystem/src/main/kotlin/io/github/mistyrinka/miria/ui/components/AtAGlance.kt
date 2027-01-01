@@ -9,7 +9,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextOverflow
+import io.github.mistyrinka.miria.core.model.CalendarEvent
 import io.github.mistyrinka.miria.core.model.MemoryEntry
+import io.github.mistyrinka.miria.core.model.TodoItem
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import io.github.mistyrinka.miria.core.model.MemoryKind
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
 import io.github.mistyrinka.miria.model.MiriaUiState
@@ -366,7 +371,9 @@ fun realGlanceItems(
     memories: List<MemoryEntry>,
     content: SummaryContent,
     today: LocalDate = LocalDate.now(),
-    locale: Locale = Locale.getDefault()
+    locale: Locale = Locale.getDefault(),
+    events: List<CalendarEvent> = emptyList(),
+    todos: List<TodoItem> = emptyList()
 ): List<GlanceItem> {
     if (content == SummaryContent.OFF) return emptyList()
 
@@ -386,29 +393,100 @@ fun realGlanceItems(
         today.month.getDisplayName(TextStyle.SHORT, locale) + " · " + weekday
 
     val saved = memories.filter { it.content.isNotBlank() }.sortedByDescending { it.createdAtMs }
+    val nextEvent = events.minByOrNull { it.startMs }
+    val openTodos = todos.filter { !it.isDone }
+    val topTodo = openTodos.firstOrNull()
+    val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+    val zone = ZoneId.systemDefault()
+
+    fun formatEventLine(ev: CalendarEvent): Pair<String, String> {
+        val timePrefix = if (ev.allDay) "" else Instant.ofEpochMilli(ev.startMs).atZone(zone).format(timeFmt)
+        return if (timePrefix.isNotEmpty()) timePrefix to ev.title else ev.title to ""
+    }
+
+    fun formatTodoLine(todo: TodoItem): Pair<String, String> {
+        val label = when (locale.language) {
+            "zh" -> if (traditional || locale.toLanguageTag().contains("Hant")) "待辦" else "待办"
+            "ko" -> "할 일"
+            else -> "To-do"
+        }
+        val extra = if (openTodos.size > 1) " (+${openTodos.size - 1})" else ""
+        return label to (todo.title + extra)
+    }
+
     return GlanceCategory.entries.map { category ->
-        val preferred = when (category) {
-            GlanceCategory.PRIORITY -> saved
-            GlanceCategory.MY_DAY -> saved.filter { it.kind == MemoryKind.EVENT }
-            GlanceCategory.TASK -> saved.filter {
-                it.source.contains("task", ignoreCase = true) ||
-                    it.source.contains("remind", ignoreCase = true) ||
-                    Regex("提醒|記得|记得|待辦|待办|remind|todo|to-do|알림", RegexOption.IGNORE_CASE)
-                        .containsMatchIn(it.content)
+        when {
+            category == GlanceCategory.MY_DAY && nextEvent != null -> {
+                val (pref, hi) = formatEventLine(nextEvent)
+                GlanceItem(
+                    id = "event_${nextEvent.id}",
+                    category = category,
+                    date = date,
+                    dayNumber = today.dayOfMonth.toString(),
+                    monthDayLabel = monthDayLabel,
+                    day = weekday,
+                    prefix = pref,
+                    highlight = hi,
+                    priority = 2
+                )
+            }
+            category == GlanceCategory.TASK && topTodo != null -> {
+                val (pref, hi) = formatTodoLine(topTodo)
+                GlanceItem(
+                    id = "todo_${topTodo.id}",
+                    category = category,
+                    date = date,
+                    dayNumber = today.dayOfMonth.toString(),
+                    monthDayLabel = monthDayLabel,
+                    day = weekday,
+                    prefix = pref,
+                    highlight = hi,
+                    priority = 2
+                )
+            }
+            category == GlanceCategory.PRIORITY && (nextEvent != null || topTodo != null) -> {
+                val (id, pair) = if (nextEvent != null) {
+                    "event_${nextEvent.id}" to formatEventLine(nextEvent)
+                } else {
+                    "todo_${topTodo!!.id}" to formatTodoLine(topTodo)
+                }
+                GlanceItem(
+                    id = id,
+                    category = category,
+                    date = date,
+                    dayNumber = today.dayOfMonth.toString(),
+                    monthDayLabel = monthDayLabel,
+                    day = weekday,
+                    prefix = pair.first,
+                    highlight = pair.second,
+                    priority = 2
+                )
+            }
+            else -> {
+                val preferred = when (category) {
+                    GlanceCategory.PRIORITY -> saved
+                    GlanceCategory.MY_DAY -> saved.filter { it.kind == MemoryKind.EVENT }
+                    GlanceCategory.TASK -> saved.filter {
+                        it.source.contains("task", ignoreCase = true) ||
+                            it.source.contains("remind", ignoreCase = true) ||
+                            Regex("提醒|記得|记得|待辦|待办|remind|todo|to-do|알림", RegexOption.IGNORE_CASE)
+                                .containsMatchIn(it.content)
+                    }
+                }
+                val memory = preferred.firstOrNull() ?: saved.firstOrNull()
+                GlanceItem(
+                    id = memory?.let { "memory_${it.id}" } ?: "date_only",
+                    category = category,
+                    date = date,
+                    dayNumber = today.dayOfMonth.toString(),
+                    monthDayLabel = monthDayLabel,
+                    day = weekday,
+                    prefix = memory?.content?.trim()?.replace(Regex("\\s+"), " ") ?: "",
+                    highlight = "",
+                    priority = 1
+                )
             }
         }
-        val memory = preferred.firstOrNull() ?: saved.firstOrNull()
-        GlanceItem(
-            id = memory?.let { "memory_${it.id}" } ?: "date_only",
-            category = category,
-            date = date,
-            dayNumber = today.dayOfMonth.toString(),
-            monthDayLabel = monthDayLabel,
-            day = weekday,
-            prefix = memory?.content?.trim()?.replace(Regex("\\s+"), " ") ?: "",
-            highlight = "",
-            priority = 1
-        )
     }
 }
 
@@ -436,11 +514,11 @@ fun rememberGlanceItems(state: MiriaUiState, allowDemo: Boolean = true): List<Gl
     }
 
     val effectiveDate = state.glanceDateOverride ?: today
-    return remember(showDemo, state.glanceItems, state.memories, state.summarySettings.content, effectiveDate, locale) {
+    return remember(showDemo, state.glanceItems, state.memories, state.upcomingEvents, state.openTodos, state.summarySettings.content, effectiveDate, locale) {
         when {
             state.summarySettings.content == SummaryContent.OFF -> emptyList()
             showDemo -> state.glanceItems.ifEmpty { demoGlanceItems() }
-            else -> realGlanceItems(state.memories, state.summarySettings.content, effectiveDate, locale)
+            else -> realGlanceItems(state.memories, state.summarySettings.content, effectiveDate, locale, state.upcomingEvents, state.openTodos)
         }
     }
 }

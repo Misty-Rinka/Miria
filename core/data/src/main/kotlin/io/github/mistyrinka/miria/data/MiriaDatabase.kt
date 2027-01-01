@@ -18,6 +18,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.mistyrinka.miria.core.model.ProactiveLogEntry
 import io.github.mistyrinka.miria.core.model.ProactiveStatus
 import io.github.mistyrinka.miria.core.model.ProactiveType
+import io.github.mistyrinka.miria.core.model.TodoItem
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -274,6 +276,141 @@ class ProactiveLogRepository(private val dao: ProactiveLogDao) {
     )
 }
 
+
+@Entity(
+    tableName = "todos",
+    indices = [
+        Index(value = ["isDone", "dueAtMs"]),
+        Index(value = ["reminderSent", "dueAtMs"])
+    ]
+)
+data class TodoEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val dueAtMs: Long?,
+    val notes: String,
+    val isDone: Boolean,
+    val completedAtMs: Long?,
+    val createdAtMs: Long,
+    val sourceConversationId: String?,
+    val explicitTime: Boolean,
+    val reminderSent: Boolean
+)
+
+@Dao
+interface TodoDao {
+    @Query("SELECT * FROM todos ORDER BY isDone ASC, CASE WHEN dueAtMs IS NULL THEN 1 ELSE 0 END ASC, dueAtMs ASC, createdAtMs DESC")
+    fun observeAll(): Flow<List<TodoEntity>>
+
+    @Query("SELECT * FROM todos WHERE isDone = 0 ORDER BY CASE WHEN dueAtMs IS NULL THEN 1 ELSE 0 END ASC, dueAtMs ASC, createdAtMs DESC")
+    fun observeOpen(): Flow<List<TodoEntity>>
+
+    @Query("SELECT * FROM todos WHERE isDone = 0 ORDER BY CASE WHEN dueAtMs IS NULL THEN 1 ELSE 0 END ASC, dueAtMs ASC, createdAtMs DESC")
+    suspend fun listOpen(): List<TodoEntity>
+
+    @Query("SELECT * FROM todos ORDER BY isDone ASC, CASE WHEN dueAtMs IS NULL THEN 1 ELSE 0 END ASC, dueAtMs ASC, createdAtMs DESC")
+    suspend fun listAll(): List<TodoEntity>
+
+    @Query("SELECT * FROM todos WHERE isDone = 0 AND reminderSent = 0 AND dueAtMs IS NOT NULL AND dueAtMs <= :nowMs ORDER BY dueAtMs ASC")
+    suspend fun listDueReminders(nowMs: Long): List<TodoEntity>
+
+    @Query("SELECT * FROM todos WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): TodoEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: TodoEntity)
+
+    @Query("UPDATE todos SET isDone = :done, completedAtMs = :completedAtMs WHERE id = :id")
+    suspend fun setDone(id: String, done: Boolean, completedAtMs: Long?)
+
+    @Query("UPDATE todos SET reminderSent = 1 WHERE id = :id")
+    suspend fun markReminderSent(id: String)
+
+    @Query("DELETE FROM todos WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
+class TodoRepository(private val dao: TodoDao) {
+    fun observeAll(): Flow<List<TodoItem>> = dao.observeAll().map { it.map { e -> e.toModel() } }
+    fun observeOpen(): Flow<List<TodoItem>> = dao.observeOpen().map { it.map { e -> e.toModel() } }
+    suspend fun listOpen(): List<TodoItem> = dao.listOpen().map { it.toModel() }
+    suspend fun listAll(): List<TodoItem> = dao.listAll().map { it.toModel() }
+    suspend fun listDueReminders(nowMs: Long): List<TodoItem> = dao.listDueReminders(nowMs).map { it.toModel() }
+    suspend fun getById(id: String): TodoItem? = dao.getById(id)?.toModel()
+
+    suspend fun add(
+        title: String,
+        dueAtMs: Long? = null,
+        notes: String = "",
+        sourceConversationId: String? = null,
+        explicitTime: Boolean = false
+    ): TodoItem {
+        val now = System.currentTimeMillis()
+        val item = TodoItem(
+            id = UUID.randomUUID().toString(),
+            title = title.trim(),
+            dueAtMs = dueAtMs,
+            notes = notes.trim(),
+            isDone = false,
+            completedAtMs = null,
+            createdAtMs = now,
+            sourceConversationId = sourceConversationId,
+            explicitTime = explicitTime,
+            reminderSent = false
+        )
+        dao.upsert(item.toEntity())
+        return item
+    }
+
+    suspend fun setDone(id: String, done: Boolean) {
+        dao.setDone(id, done, if (done) System.currentTimeMillis() else null)
+    }
+
+    suspend fun markReminderSent(id: String) {
+        dao.markReminderSent(id)
+    }
+
+    suspend fun delete(id: String) {
+        dao.deleteById(id)
+    }
+
+    suspend fun findMatchingOpen(queryOrId: String): TodoItem? {
+        val trimmed = queryOrId.trim()
+        if (trimmed.isEmpty()) return null
+        dao.getById(trimmed)?.let { return it.toModel() }
+        val open = listOpen()
+        return open.firstOrNull { it.title.equals(trimmed, ignoreCase = true) }
+            ?: open.firstOrNull { it.title.contains(trimmed, ignoreCase = true) }
+            ?: open.firstOrNull { trimmed.contains(it.title, ignoreCase = true) }
+    }
+
+    private fun TodoEntity.toModel() = TodoItem(
+        id = id,
+        title = title,
+        dueAtMs = dueAtMs,
+        notes = notes,
+        isDone = isDone,
+        completedAtMs = completedAtMs,
+        createdAtMs = createdAtMs,
+        sourceConversationId = sourceConversationId,
+        explicitTime = explicitTime,
+        reminderSent = reminderSent
+    )
+
+    private fun TodoItem.toEntity() = TodoEntity(
+        id = id,
+        title = title,
+        dueAtMs = dueAtMs,
+        notes = notes,
+        isDone = isDone,
+        completedAtMs = completedAtMs,
+        createdAtMs = createdAtMs,
+        sourceConversationId = sourceConversationId,
+        explicitTime = explicitTime,
+        reminderSent = reminderSent
+    )
+}
+
 @Database(
     entities = [
         ConversationEntity::class,
@@ -281,9 +418,10 @@ class ProactiveLogRepository(private val dao: ProactiveLogDao) {
         MemoryEntity::class,
         MemoryFtsEntity::class,
         UsageRecordEntity::class,
-        ProactiveLogEntity::class
+        ProactiveLogEntity::class,
+        TodoEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
@@ -291,6 +429,7 @@ abstract class MiriaDatabase : RoomDatabase() {
     abstract fun memoryDao(): MemoryDao
     abstract fun usageDao(): UsageDao
     abstract fun proactiveLogDao(): ProactiveLogDao
+    abstract fun todoDao(): TodoDao
 
     companion object {
         @Volatile
@@ -342,13 +481,37 @@ abstract class MiriaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `todos` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `dueAtMs` INTEGER,
+                        `notes` TEXT NOT NULL,
+                        `isDone` INTEGER NOT NULL,
+                        `completedAtMs` INTEGER,
+                        `createdAtMs` INTEGER NOT NULL,
+                        `sourceConversationId` TEXT,
+                        `explicitTime` INTEGER NOT NULL,
+                        `reminderSent` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_todos_isDone_dueAtMs` ON `todos` (`isDone`, `dueAtMs`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_todos_reminderSent_dueAtMs` ON `todos` (`reminderSent`, `dueAtMs`)")
+            }
+        }
+
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { INSTANCE = it }
             }
     }
 }

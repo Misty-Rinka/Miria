@@ -34,6 +34,8 @@ object ProactiveEngine {
         val convRepo = ConversationRepository(db.conversationDao())
         val session = ConversationSession(convRepo, appPrefs.activeConversationStore)
         val memoryStore = RoomMemoryStore(db.memoryDao())
+        val todoRepo = TodoRepository(db.todoDao())
+        val calendarRepo = CalendarRepository(appContext)
         val weatherPrefs = WeatherPreferences(appContext)
         val now = ZonedDateTime.now()
         val nowMs = now.toInstant().toEpochMilli()
@@ -47,6 +49,8 @@ object ProactiveEngine {
             proactivePrefs = proactivePrefs,
             weatherPrefs = weatherPrefs,
             memoryStore = memoryStore,
+            todoRepo = todoRepo,
+            calendarRepo = calendarRepo,
             convRepo = convRepo,
             session = session,
             now = now,
@@ -83,6 +87,9 @@ object ProactiveEngine {
         val recentPreviews = logRepo.recentSentPreviews(limit = 5)
         val generated = generator.generate(chosen, settings, localized, recentPreviews)
 
+        if (chosen.type == ProactiveType.USER_REMINDER) {
+            chosen.facts["todo_id"]?.let { todoRepo.markReminderSent(it) }
+        }
         deliverToMainChatAndNotify(
             appContext = appContext,
             localized = localized,
@@ -222,6 +229,8 @@ object ProactiveEngine {
         proactivePrefs: ProactivePreferences,
         weatherPrefs: WeatherPreferences,
         memoryStore: RoomMemoryStore,
+        todoRepo: TodoRepository,
+        calendarRepo: CalendarRepository,
         convRepo: ConversationRepository,
         session: ConversationSession,
         now: ZonedDateTime,
@@ -239,6 +248,54 @@ object ProactiveEngine {
         val memories = runCatching { memoryStore.listAll() }.getOrDefault(emptyList())
         val matchedEvents = MemoryDateParser.findMatches(memories, today)
 
+        val todayEvents = runCatching { calendarRepo.todayEvents(now.zone) }.getOrDefault(emptyList())
+        val openTodos = runCatching { todoRepo.listOpen() }.getOrDefault(emptyList())
+
+        // 0a. User-created reminders from to-dos (bypass daily cap; bypass quiet hours if explicitTime)
+        val dueReminders = runCatching { todoRepo.listDueReminders(nowMs + 5 * 60_000L) }.getOrDefault(emptyList())
+        for (todo in dueReminders) {
+            val fallback = localized.getString(DesignR.string.proactive_fallback_reminder, todo.title)
+            candidates += ProactiveCandidate(
+                type = ProactiveType.USER_REMINDER,
+                dedupeKey = "todo_reminder:" + todo.id,
+                facts = buildMap {
+                    put("todo_id", todo.id)
+                    put("title", todo.title)
+                    if (todo.notes.isNotBlank()) put("notes", todo.notes)
+                },
+                fallbackText = fallback,
+                scheduledAtMs = todo.dueAtMs ?: nowMs,
+                bypassDailyCap = true,
+                bypassQuietHours = todo.explicitTime
+            )
+        }
+
+        // 0b. Upcoming system calendar event reminders (default OFF, 15/30/60 min before)
+        if ((requestedType == null || requestedType == ProactiveType.CALENDAR_EVENT) &&
+            settings.isTypeEnabled(ProactiveType.CALENDAR_EVENT)
+        ) {
+            val leadMs = TimeUnit.MINUTES.toMillis(settings.calendarLeadMinutes.coerceIn(15, 60).toLong())
+            val soon = runCatching { calendarRepo.listEvents(nowMs, nowMs + leadMs + 10 * 60_000L) }.getOrDefault(emptyList())
+            for (ev in soon.filter { !it.allDay && it.startMs > nowMs }) {
+                val minsLeft = ((ev.startMs - nowMs) / 60_000L).toInt().coerceAtLeast(1)
+                if (minsLeft <= settings.calendarLeadMinutes + 5) {
+                    val fallback = localized.getString(DesignR.string.proactive_fallback_calendar, minsLeft, ev.title)
+                    candidates += ProactiveCandidate(
+                        type = ProactiveType.CALENDAR_EVENT,
+                        dedupeKey = "cal:" + ev.id + ":" + ev.startMs,
+                        facts = buildMap {
+                            put("event_title", ev.title)
+                            put("minutes_until", minsLeft.toString())
+                            if (ev.location.isNotBlank()) put("location", ev.location)
+                        },
+                        fallbackText = fallback,
+                        scheduledAtMs = nowMs,
+                        validUntilMs = ev.startMs
+                    )
+                }
+            }
+        }
+
         // 1. Morning brief
         val briefTime = ProactivePolicy.scheduledTimeFor(ProactiveType.MORNING_BRIEF, today, settings)
         val inBriefWindow = requestedType == ProactiveType.MORNING_BRIEF ||
@@ -255,6 +312,8 @@ object ProactiveEngine {
                     put("date", dateText)
                     if (weatherSummary.isNotBlank()) put("weather", weatherSummary)
                     if (todayMem != null) put("today_memory", todayMem)
+                    if (todayEvents.isNotEmpty()) put("today_events", todayEvents.take(3).joinToString("; ") { it.title })
+                    if (openTodos.isNotEmpty()) put("open_todos", openTodos.take(3).joinToString("; ") { it.title })
                     forecast?.airQuality?.usAqi?.let { put("us_aqi", it.toString()) }
                     forecast?.airQuality?.maxUvToday?.let { put("max_uv", it.roundToInt().toString()) }
                 },
@@ -368,7 +427,7 @@ object ProactiveEngine {
             val tomorrowEvents = MemoryDateParser.findMatches(memories, today.plusDays(1))
                 .filter { it.matchKind == MemoryMatchKind.EVENT_DAY_OF }
                 .map { it.memory.content }
-            if (todayMsgs.isNotEmpty() || tomorrowEvents.isNotEmpty()) {
+            if (todayMsgs.isNotEmpty() || tomorrowEvents.isNotEmpty() || todayEvents.isNotEmpty() || openTodos.isNotEmpty()) {
                 val summary = buildString {
                     if (todayMsgs.isNotEmpty()) append(todayMsgs.last().text.take(90))
                     if (tomorrowEvents.isNotEmpty()) {
@@ -384,6 +443,8 @@ object ProactiveEngine {
                         put("date", dateText)
                         if (todayMsgs.isNotEmpty()) put("today_messages_count", todayMsgs.size.toString())
                         if (summary.isNotBlank()) put("highlights", summary)
+                        if (todayEvents.isNotEmpty()) put("today_events", todayEvents.take(3).joinToString("; ") { it.title })
+                        if (openTodos.isNotEmpty()) put("remaining_todos", openTodos.take(3).joinToString("; ") { it.title })
                     },
                     fallbackText = fallback,
                     scheduledAtMs = nowMs

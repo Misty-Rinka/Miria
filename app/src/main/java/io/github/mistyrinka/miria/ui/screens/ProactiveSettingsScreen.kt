@@ -263,6 +263,44 @@ fun ProactiveSettingsScreen(
                 onCheckedChange = { onSettingsChange(settings.copy(birthdayEnabled = it)) }
             )
             HorizontalDivider(color = MiriaColors.Hairline)
+            ProactiveTypeRow(
+                title = stringResource(R.string.proactive_type_calendar),
+                subtitle = stringResource(R.string.proactive_type_calendar_desc),
+                checked = settings.calendarReminderEnabled,
+                throttled = ProactiveType.CALENDAR_EVENT in settings.throttledTypes,
+                onRestore = { onRestoreTypeFrequency(ProactiveType.CALENDAR_EVENT) },
+                onCheckedChange = { onSettingsChange(settings.copy(calendarReminderEnabled = it)) },
+                timeChips = if (settings.calendarReminderEnabled) {
+                    {
+                        listOf(
+                            15 to stringResource(R.string.proactive_calendar_lead_15),
+                            30 to stringResource(R.string.proactive_calendar_lead_30),
+                            60 to stringResource(R.string.proactive_calendar_lead_60)
+                        ).forEach { (mins, lbl) ->
+                            val selected = settings.calendarLeadMinutes == mins
+                            TimeChip(
+                                text = if (selected) "✓ " + lbl else lbl,
+                                onClick = { onSettingsChange(settings.copy(calendarLeadMinutes = mins)) }
+                            )
+                        }
+                    }
+                } else null
+            )
+            HorizontalDivider(color = MiriaColors.Hairline)
+            ProactiveTypeRow(
+                title = stringResource(R.string.proactive_exact_reminders),
+                subtitle = stringResource(R.string.proactive_exact_reminders_desc),
+                checked = settings.exactRemindersEnabled,
+                throttled = false,
+                onRestore = {},
+                onCheckedChange = { on ->
+                    onSettingsChange(settings.copy(exactRemindersEnabled = on))
+                    if (on && !io.github.mistyrinka.miria.proactive.ProactiveScheduler.canUseExactAlarm(context)) {
+                        io.github.mistyrinka.miria.proactive.ProactiveScheduler.openExactAlarmSettings(context)
+                    }
+                }
+            )
+            HorizontalDivider(color = MiriaColors.Hairline)
             val qotdTitle = stringResource(R.string.proactive_type_qotd)
             ProactiveTypeRow(
                 title = qotdTitle,
@@ -692,6 +730,8 @@ private fun ProactiveChip(label: String, selected: Boolean, onClick: () -> Unit)
 @Composable
 private fun proactiveTypeLabel(type: ProactiveType): String = stringResource(
     when (type) {
+        ProactiveType.USER_REMINDER -> R.string.proactive_type_user_reminder
+        ProactiveType.CALENDAR_EVENT -> R.string.proactive_type_calendar
         ProactiveType.MORNING_BRIEF -> R.string.proactive_type_morning
         ProactiveType.WEATHER -> R.string.proactive_type_weather
         ProactiveType.QOTD -> R.string.proactive_type_qotd

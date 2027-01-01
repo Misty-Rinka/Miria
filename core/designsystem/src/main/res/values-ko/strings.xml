@@ -410,4 +410,46 @@
     <string name="proactive_tpl_test">Miria의 선제적 알림 테스트입니다. 알림에서 바로 답장하거나 눌러서 메인 채팅방을 열 수 있습니다.</string>
     <string name="weather_alert_uv">오늘 자외선 지수가 높으니 자외선 차단에 신경 쓰세요.</string>
     <string name="weather_alert_aqi">오늘 대기질이 좋지 않습니다(AQI %1$d). 외출 시 마스크를 고려하세요.</string>
+
+    <!-- v0.4.0 Calendar, To-dos, Reminders -->
+    <string name="drawer_todos">할 일</string>
+    <string name="settings_todos">할 일</string>
+    <string name="perm_calendar_read_name">캘린더 (읽기)</string>
+    <string name="perm_calendar_read_desc">선택. 한눈에 보기, 아침 브리핑, 일정 알림에 다음 일정을 표시합니다.</string>
+    <string name="perm_calendar_write_name">캘린더 (쓰기)</string>
+    <string name="perm_calendar_write_desc">선택. 대화의 확인 카드를 탭한 후에만 캘린더에 일정을 추가합니다.</string>
+    <string name="todos_title">할 일</string>
+    <string name="todos_subtitle">이 기기에 저장된 할 일과 알림입니다.</string>
+    <string name="todos_add_placeholder">할 일 또는 알림 추가…</string>
+    <string name="todos_add_action">추가</string>
+    <string name="todos_due_none">시간 없음</string>
+    <string name="todos_due_today_evening">오늘 20:00</string>
+    <string name="todos_due_tomorrow_morning">내일 09:00</string>
+    <string name="todos_due_in_1h">1시간 후</string>
+    <string name="todos_section_open">진행 중</string>
+    <string name="todos_section_done">완료됨</string>
+    <string name="todos_empty">아직 할 일이 없습니다.</string>
+    <string name="todos_delete">삭제</string>
+    <string name="calendar_confirm_badge">일정 초안</string>
+    <string name="calendar_confirm_title">캘린더에 추가할까요?</string>
+    <string name="calendar_confirm_cancel">취소</string>
+    <string name="calendar_confirm_accept">일정 추가</string>
+    <string name="calendar_confirm_all_day">하루 종일</string>
+    <string name="calendar_confirm_added">캘린더에 추가했습니다: %1$s.</string>
+    <string name="calendar_confirm_cancelled">취소했습니다. 캘린더에 추가하지 않았습니다.</string>
+    <string name="calendar_confirm_permission_needed">먼저 캘린더 쓰기 권한을 허용해 주세요.</string>
+    <string name="proactive_type_calendar">캘린더 일정 알림</string>
+    <string name="proactive_type_calendar_desc">시스템 캘린더 일정 시작 전에 알려줍니다.</string>
+    <string name="proactive_calendar_lead_15">15분 전</string>
+    <string name="proactive_calendar_lead_30">30분 전</string>
+    <string name="proactive_calendar_lead_60">60분 전</string>
+    <string name="proactive_exact_reminders">정시 알림</string>
+    <string name="proactive_exact_reminders_desc">직접 요청한 알림에 정확한 알람을 사용합니다. 권한이 없으면 기본 일정으로 동작합니다.</string>
+    <string name="proactive_exact_reminders_grant">정확한 알람 허용</string>
+    <string name="proactive_type_user_reminder">알림</string>
+    <string name="proactive_fallback_reminder">알림: %1$s.</string>
+    <string name="proactive_fallback_calendar">%1$d분 후: %2$s.</string>
+    <string name="glance_todo_prefix">할 일:</string>
+    <string name="glance_next_prefix">다음 일정:</string>
+
 </resources>

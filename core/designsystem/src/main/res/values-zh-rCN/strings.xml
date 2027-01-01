@@ -410,4 +410,46 @@
     <string name="proactive_tpl_test">这是一则来自 Miria 的主动推送测试。你可以直接在通知里回复，或点击打开主聊天室。</string>
     <string name="weather_alert_uv">今天紫外线偏强，外出注意防晒。</string>
     <string name="weather_alert_aqi">今天空气质量较差（AQI %1$d），外出可佩戴口罩。</string>
+
+    <!-- v0.4.0 Calendar, To-dos, Reminders -->
+    <string name="drawer_todos">待办事项</string>
+    <string name="settings_todos">待办事项</string>
+    <string name="perm_calendar_read_name">日历（读取）</string>
+    <string name="perm_calendar_read_desc">可选。让 Miria 在首页摘要、晨间简报和日程提醒中显示你的下一场活动。</string>
+    <string name="perm_calendar_write_name">日历（写入）</string>
+    <string name="perm_calendar_write_desc">可选。仅在你点击对话中的确认卡片后，才为你新增日历日程。</string>
+    <string name="todos_title">待办事项</string>
+    <string name="todos_subtitle">保存在本地的待办与提醒事项。</string>
+    <string name="todos_add_placeholder">添加待办或提醒…</string>
+    <string name="todos_add_action">添加</string>
+    <string name="todos_due_none">不设时间</string>
+    <string name="todos_due_today_evening">今晚 20:00</string>
+    <string name="todos_due_tomorrow_morning">明天 09:00</string>
+    <string name="todos_due_in_1h">1 小时后</string>
+    <string name="todos_section_open">待完成</string>
+    <string name="todos_section_done">已完成</string>
+    <string name="todos_empty">目前没有待办事项。</string>
+    <string name="todos_delete">删除</string>
+    <string name="calendar_confirm_badge">日历草稿</string>
+    <string name="calendar_confirm_title">要加入日历吗？</string>
+    <string name="calendar_confirm_cancel">取消</string>
+    <string name="calendar_confirm_accept">加入日历</string>
+    <string name="calendar_confirm_all_day">全天</string>
+    <string name="calendar_confirm_added">已为你加入日历：%1$s。</string>
+    <string name="calendar_confirm_cancelled">已取消，未改动你的日历。</string>
+    <string name="calendar_confirm_permission_needed">请先允许日历写入权限。</string>
+    <string name="proactive_type_calendar">日历日程提醒</string>
+    <string name="proactive_type_calendar_desc">在系统日历活动开始前提醒你。</string>
+    <string name="proactive_calendar_lead_15">15 分钟前</string>
+    <string name="proactive_calendar_lead_30">30 分钟前</string>
+    <string name="proactive_calendar_lead_60">60 分钟前</string>
+    <string name="proactive_exact_reminders">准时提醒</string>
+    <string name="proactive_exact_reminders_desc">为你主动设置的提醒启用精确闹钟；未授权时会自动退回标准调度。</string>
+    <string name="proactive_exact_reminders_grant">前往开启精确闹钟</string>
+    <string name="proactive_type_user_reminder">提醒事项</string>
+    <string name="proactive_fallback_reminder">提醒你：%1$s。</string>
+    <string name="proactive_fallback_calendar">%1$d 分钟后：%2$s。</string>
+    <string name="glance_todo_prefix">待办：</string>
+    <string name="glance_next_prefix">接下来：</string>
+
 </resources>
