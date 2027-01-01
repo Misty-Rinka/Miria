@@ -7,6 +7,14 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **跨 App 操作與 Intent 整合（v0.7.0）**：
+  - **選用 `AccessibilityService`（`MiriaAccessibilityService`）與顯著揭露頁面**：於「設定 → 權限管理」與「設定 → 操作 App」提供完整顯著揭露與使用者同意流程，確認後方引導至系統無障礙設定。
+  - **嚴格白名單與不可存取保護**：逐 App 白名單預設全不勾選；銀行、電子錢包、驗證器與密碼管理器永遠封鎖；絕不讀取或輸入密碼欄位（`isPassword`），也絕不擷取 `FLAG_SECURE` 保護視窗。
+  - **優先使用系統 Intent 與 8 項代理工具**：提供 `list_apps`、`launch_app`（優先觸發撥號畫面、地圖搜尋、分享文字、`AlarmClock` 鬧鐘／計時器等標準 Intent）、`read_screen`（壓縮編號元素樹並以 `<untrusted_screen_data>` 防範 Prompt Injection）、`tap`、`type_in_app`、`scroll_app`、`global_action`（back／home／recents／notifications）與 `stop_app_control`；附單次任務步數上限與逾時保護，並與瀏覽器共用活動紀錄。
+  - **安全確認與即時停止懸浮列**：傳送訊息、發文、付款購買、刪除、變更設定或撥打電話前皆跳出對話內確認卡片；操作期間顯示 `TYPE_ACCESSIBILITY_OVERLAY` 懸浮狀態條（角色頭像＋狀態），點擊即可立即停止。
+  - **Google Play 政策與 `full` / `play` 建置變體**：Google Play 嚴格限制非協助身心障礙用途的 `AccessibilityService` 上架，因此專案提供兩個 Product Flavors：
+    - `full`（GitHub Release 預設 APK，`./gradlew :app:assembleFullDebug`）：完整包含 `MiriaAccessibilityService` 與 `MiriaNotificationListener`。
+    - `play`（Google Play 友善版本，`./gradlew :app:assemblePlayDebug`）：自 Manifest 與建置中完全排除 `MiriaAccessibilityService`，保留 `MiriaNotificationListener` 與標準 Intent 功能。
 - **代理瀏覽器控制（v0.6.0）**：
   - **Iris 風格 3D 瀏覽器卡片**：僅在 Miria 實際操作瀏覽器時浮現（約 480–500 ms `cubic-bezier(.22,.72,.2,1)` 連續變形展開），並於角色頭像下方顯示即時狀態（「正在打開…」「正在閱讀…」）；支援點按展開全寬、手動接管（Take over）、查看本對話操作紀錄（Activity Log）與隨時停止。
   - **應用內 WebView 代理引擎與工具**：提供 `open_url`、`web_search`、`read_page`（注入 JS 擷取可讀文字與編號互動元素快照）、`click`、`type`、`scroll`、`back`、`screenshot`（視覺模型可選）、`close_browser`，並具備單次任務步數上限與逾時保護。

@@ -528,4 +528,42 @@ What will you do with 30 minutes?</string>
     <string name="browser_status_reading">Reading page…</string>
     <string name="browser_status_searching">Searching…</string>
     <string name="browser_status_interacting">Interacting…</string>
+
+    <!-- v0.7.0 App Control -->
+    <string name="settings_app_control">App Control</string>
+    <string name="app_control_settings_title">App Control</string>
+    <string name="app_control_service_label">Miria App Control</string>
+    <string name="app_control_service_description">Opt-in accessibility service allowing Miria to read and operate only explicitly allowlisted apps when you ask.</string>
+    <string name="app_control_disclosure_title">Accessibility Disclosure</string>
+    <string name="app_control_disclosure_heading">How Miria uses AccessibilityService</string>
+    <string name="app_control_disclosure_body">When you opt in and ask Miria to operate another app, Miria uses Android AccessibilityService to read visible UI elements and perform taps, typing, or scrolling on your behalf.
+
+Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenever possible and uses UI automation only when needed.</string>
+    <string name="app_control_disclosure_safeguards">Safeguards:
+• Per-app allowlist (empty by default): Miria only accesses apps you explicitly enable.
+• Banking, wallet, authenticator, and password-manager apps are always blocked.
+• Password fields (isPassword) and FLAG_SECURE windows are never read or auto-filled.
+• Sensitive actions (sending messages, posting, payments, deleting, settings, calls) always pause for your confirmation.
+• A floating stop indicator remains visible while Miria is operating.</string>
+    <string name="app_control_disclosure_accept">Agree &amp; Open Accessibility Settings</string>
+    <string name="app_control_disclosure_decline">Not now</string>
+    <string name="app_control_status_connected">Accessibility service is connected</string>
+    <string name="app_control_status_disconnected">Accessibility service is off. Review disclosure to enable.</string>
+    <string name="app_control_play_flavor_note">Accessibility-based app control is excluded from the Google Play build. Direct Android Intents (Maps, Alarms, Timers, Share) remain available.</string>
+    <string name="app_control_open_disclosure_btn">Review disclosure &amp; enable</string>
+    <string name="app_control_enable_label">Enable app control</string>
+    <string name="app_control_blocked_apps_note">Banking, wallet, authenticator, and password-manager apps are always blocked. Password fields and FLAG_SECURE screens are never captured.</string>
+    <string name="app_control_allowlist_title">Allowed apps (none enabled by default)</string>
+    <string name="app_control_shared_log_title">Shared Browser &amp; App Control log</string>
+    <string name="app_control_stop_now">Stop</string>
+    <string name="app_control_confirm_title">Confirm app action</string>
+    <string name="app_control_confirm_note">Miria paused before completing this action in another app. Review and allow or cancel.</string>
+    <string name="app_control_risk_send">Send message</string>
+    <string name="app_control_risk_post">Post / Publish</string>
+    <string name="app_control_risk_payment">Payment</string>
+    <string name="app_control_risk_delete">Delete</string>
+    <string name="app_control_risk_settings">Change settings</string>
+    <string name="app_control_risk_call">Place call</string>
+    <string name="perm_app_control_name">App Control (Accessibility)</string>
+    <string name="perm_app_control_desc">Optional. Lets Miria operate allowlisted apps when asked. Never accesses banking, passwords, or FLAG_SECURE windows.</string>
 </resources>

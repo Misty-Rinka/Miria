@@ -13,10 +13,22 @@ android {
         applicationId = "io.github.mistyrinka.miria"
         minSdk = 29
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.6.0"
+        versionCode = 15
+        versionName = "0.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ACCESSIBILITY_CONTROL_ENABLED", "true")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ACCESSIBILITY_CONTROL_ENABLED", "false")
+        }
     }
 
     buildTypes {
@@ -40,6 +52,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

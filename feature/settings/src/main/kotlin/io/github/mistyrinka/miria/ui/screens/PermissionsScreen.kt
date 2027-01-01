@@ -53,7 +53,8 @@ data class MiriaPermissionStatus(
     val location: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
     val calendarRead: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
     val calendarWrite: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
-    val notificationAccess: PermissionGrantState = PermissionGrantState.NOT_GRANTED
+    val notificationAccess: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val accessibilityAccess: PermissionGrantState = PermissionGrantState.NOT_GRANTED
 )
 
 object MiriaPermissions {
@@ -136,6 +137,14 @@ fun PermissionsReviewContent(
             state = status.calendarWrite,
             onGrant = if (status.calendarWrite == PermissionGrantState.NOT_GRANTED) {
                 { onGrant(Manifest.permission.WRITE_CALENDAR) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_app_control_name),
+            description = stringResource(R.string.perm_app_control_desc),
+            state = status.accessibilityAccess,
+            onGrant = if (status.accessibilityAccess == PermissionGrantState.NOT_GRANTED) {
+                { onGrant("__MIRIA_ACCESSIBILITY_CONTROL__") }
             } else null
         )
         PermissionRow(

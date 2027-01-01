@@ -519,4 +519,42 @@
     <string name="browser_status_reading">正在閱讀…</string>
     <string name="browser_status_searching">正在搜尋…</string>
     <string name="browser_status_interacting">正在操作網頁…</string>
+
+    <!-- v0.7.0 操作 App -->
+    <string name="settings_app_control">操作 App</string>
+    <string name="app_control_settings_title">操作 App</string>
+    <string name="app_control_service_label">Miria 操作 App</string>
+    <string name="app_control_service_description">選用的無障礙服務，僅在你明確要求時，於你勾選的白名單 App 中協助讀取畫面與操作。</string>
+    <string name="app_control_disclosure_title">無障礙權限說明</string>
+    <string name="app_control_disclosure_heading">Miria 如何使用無障礙服務（AccessibilityService）</string>
+    <string name="app_control_disclosure_body">在你同意啟用並主動要求操作其他 App 時，Miria 會透過 Android 無障礙服務讀取當前可見介面元素，並代為點擊、輸入或捲動。
+
+只要能以系統 Intent（地圖搜尋、鬧鐘與計時器、分享文字）完成的任務，Miria 會優先使用 Intent 而非介面自動化。</string>
+    <string name="app_control_disclosure_safeguards">安全與隱私保護：
+• 逐 App 白名單（預設全不勾選）：僅操作你明確允許的 App。
+• 銀行、電子錢包、驗證器與密碼管理器永遠封鎖。
+• 絕不讀取或輸入密碼欄位（isPassword），也絕不擷取 FLAG_SECURE 保護畫面。
+• 傳送訊息、發文、付款購買、刪除、變更設定或撥打電話前皆會暫停並跳出確認卡片。
+• 操作期間持續顯示懸浮狀態列，點擊即可立即停止。</string>
+    <string name="app_control_disclosure_accept">同意並前往無障礙設定</string>
+    <string name="app_control_disclosure_decline">暫不啟用</string>
+    <string name="app_control_status_connected">無障礙服務已連線</string>
+    <string name="app_control_status_disconnected">無障礙服務尚未開啟。請先閱讀說明後前往開啟。</string>
+    <string name="app_control_play_flavor_note">Google Play 版本不包含無障礙操作 App 服務；地圖、鬧鐘、計時器與分享等標準 Intent 功能仍可正常使用。</string>
+    <string name="app_control_open_disclosure_btn">檢視說明並開啟</string>
+    <string name="app_control_enable_label">啟用操作其他 App</string>
+    <string name="app_control_blocked_apps_note">銀行、錢包、驗證器與密碼管理器永遠封鎖；絕不讀取密碼欄位或 FLAG_SECURE 畫面。</string>
+    <string name="app_control_allowlist_title">允許操作的 App（預設全不勾選）</string>
+    <string name="app_control_shared_log_title">瀏覽器與操作 App 共用紀錄</string>
+    <string name="app_control_stop_now">停止</string>
+    <string name="app_control_confirm_title">確認操作 App 動作</string>
+    <string name="app_control_confirm_note">Miria 在其他 App 執行此敏感動作前已暫停，請確認是否允許繼續。</string>
+    <string name="app_control_risk_send">傳送訊息</string>
+    <string name="app_control_risk_post">發布貼文</string>
+    <string name="app_control_risk_payment">付款購買</string>
+    <string name="app_control_risk_delete">刪除資料</string>
+    <string name="app_control_risk_settings">變更設定</string>
+    <string name="app_control_risk_call">撥打電話</string>
+    <string name="perm_app_control_name">操作 App（無障礙服務）</string>
+    <string name="perm_app_control_desc">選用。僅於白名單 App 中代為操作；永遠封鎖銀行與密碼管理器，絕不讀取密碼或安全畫面。</string>
 </resources>

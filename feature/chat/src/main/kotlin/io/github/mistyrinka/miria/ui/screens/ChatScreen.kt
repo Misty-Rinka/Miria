@@ -86,6 +86,8 @@ import io.github.mistyrinka.miria.model.MiriaUiState
 import io.github.mistyrinka.miria.ui.components.AtAGlanceWidget
 import io.github.mistyrinka.miria.ui.components.BrowserContextChip
 import io.github.mistyrinka.miria.ui.components.CalendarConfirmationCard
+import io.github.mistyrinka.miria.ui.components.AppControlConfirmationCard
+import io.github.mistyrinka.miria.ui.components.AppControlOverlayIndicator
 import io.github.mistyrinka.miria.ui.components.BrowserConfirmationCard
 import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
@@ -125,7 +127,10 @@ fun ChatScreen(
     onApproveBrowserAction: () -> Unit = {},
     onDismissBrowserAction: () -> Unit = {},
     onBrowserTakeOver: () -> Unit = {},
-    browserWebViewSlot: (@Composable () -> Unit)? = null
+    browserWebViewSlot: (@Composable () -> Unit)? = null,
+    onApproveAppControlAction: () -> Unit = {},
+    onDismissAppControlAction: () -> Unit = {},
+    onStopAppControl: () -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -517,6 +522,14 @@ fun ChatScreen(
                 )
             }
 
+            state.pendingAppControlConfirmation?.let { pending ->
+                AppControlConfirmationCard(
+                    pending = pending,
+                    onApprove = onApproveAppControlAction,
+                    onDismiss = onDismissAppControlAction
+                )
+            }
+
             state.pendingBrowserConfirmation?.let { pending ->
                 BrowserConfirmationCard(
                     pending = pending,
@@ -532,6 +545,16 @@ fun ChatScreen(
                 onPlusClick = onAttachClick,
                 onMicOrSendClick = onSend,
                 modifier = Modifier.padding(bottom = effectiveBottomInset + 10.dp)
+            )
+        }
+
+        if (!state.appControlStatusLine.isNullOrBlank()) {
+            AppControlOverlayIndicator(
+                statusLine = state.appControlStatusLine.orEmpty(),
+                onStop = onStopAppControl,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = statusTop + 10.dp)
             )
         }
 

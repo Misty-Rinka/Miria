@@ -1991,4 +1991,210 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen79_app_control_disclosure_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.AppControlDisclosureScreen(
+                        onAcceptAndOpenSettings = {},
+                        onDecline = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen80_app_control_disclosure_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.AppControlDisclosureScreen(
+                        onAcceptAndOpenSettings = {},
+                        onDecline = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen81_app_control_settings_light_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "intent_maps_search", "台北 101", "geo:0,0?q=Taipei+101"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_screen", "Spotify", "com.spotify.music")
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.AppControlSettingsScreen(
+                        isFlavorSupported = true,
+                        serviceConnected = true,
+                        settings = io.github.mistyrinka.miria.core.model.AppControlSettings(
+                            enabled = true,
+                            disclosureAccepted = true,
+                            allowedPackages = setOf("com.google.android.apps.maps", "com.spotify.music")
+                        ),
+                        availableApps = io.github.mistyrinka.miria.accessibility.AppIntentLauncher.DEFAULT_SUGGESTED_APPS,
+                        sharedActivityLog = logs,
+                        onOpenDisclosure = {},
+                        onToggleEnabled = {},
+                        onTogglePackage = { _, _ -> },
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen82_app_control_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            val logs = listOf(
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("1", "c1", "intent_maps_search", "台北 101", "geo:0,0?q=Taipei+101"),
+                io.github.mistyrinka.miria.core.model.BrowserActivityEntry("2", "c1", "read_screen", "Spotify", "com.spotify.music")
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.AppControlSettingsScreen(
+                        isFlavorSupported = true,
+                        serviceConnected = true,
+                        settings = io.github.mistyrinka.miria.core.model.AppControlSettings(
+                            enabled = true,
+                            disclosureAccepted = true,
+                            allowedPackages = setOf("com.google.android.apps.maps", "com.spotify.music")
+                        ),
+                        availableApps = io.github.mistyrinka.miria.accessibility.AppIntentLauncher.DEFAULT_SUGGESTED_APPS,
+                        sharedActivityLog = logs,
+                        onOpenDisclosure = {},
+                        onToggleEnabled = {},
+                        onTogglePackage = { _, _ -> },
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen83_app_control_overlay_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                appControlStatusLine = "正在操作 Spotify…",
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我在 Spotify 播放輕音樂"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "正在開啟 Spotify 並為你搜尋輕音樂播放清單，你隨時可以點擊上方橫條停止。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen84_app_control_overlay_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                appControlStatusLine = "正在操作 Spotify…",
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我在 Spotify 播放輕音樂"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "正在開啟 Spotify 並為你搜尋輕音樂播放清單，你隨時可以點擊上方橫條停止。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen85_app_control_confirm_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                appControlStatusLine = "等待確認",
+                pendingAppControlConfirmation = io.github.mistyrinka.miria.core.model.PendingAppControlConfirmation(
+                    id = "ac1",
+                    category = io.github.mistyrinka.miria.core.model.AppControlRiskCategory.SEND_MESSAGE,
+                    packageName = "jp.naver.line.android",
+                    targetDescription = "傳送訊息「我大概 15 分鐘後到」給 Alex",
+                    toolName = "tap",
+                    argumentsJson = "{\"element_id\":2}"
+                ),
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我在 LINE 傳訊息給 Alex 說我 15 分鐘後到"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已輸入訊息內容，在實際送出前請先確認。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen86_app_control_confirm_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                appControlStatusLine = "等待確認",
+                pendingAppControlConfirmation = io.github.mistyrinka.miria.core.model.PendingAppControlConfirmation(
+                    id = "ac1",
+                    category = io.github.mistyrinka.miria.core.model.AppControlRiskCategory.SEND_MESSAGE,
+                    packageName = "jp.naver.line.android",
+                    targetDescription = "傳送訊息「我大概 15 分鐘後到」給 Alex",
+                    toolName = "tap",
+                    argumentsJson = "{\"element_id\":2}"
+                ),
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我在 LINE 傳訊息給 Alex 說我 15 分鐘後到"),
+                    io.github.mistyrinka.miria.model.ChatMessage("a1", isUser = false, text = "我已輸入訊息內容，在實際送出前請先確認。")
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

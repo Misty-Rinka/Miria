@@ -519,4 +519,42 @@
     <string name="browser_status_reading">페이지 읽는 중…</string>
     <string name="browser_status_searching">검색 중…</string>
     <string name="browser_status_interacting">웹페이지 조작 중…</string>
+
+    <!-- v0.7.0 앱 제어 -->
+    <string name="settings_app_control">앱 제어</string>
+    <string name="app_control_settings_title">앱 제어</string>
+    <string name="app_control_service_label">Miria 앱 제어</string>
+    <string name="app_control_service_description">사용자가 요청할 때 허용 목록에 있는 앱만 읽고 조작할 수 있는 선택적 접근성 서비스입니다.</string>
+    <string name="app_control_disclosure_title">접근성 권한 안내</string>
+    <string name="app_control_disclosure_heading">Miria의 AccessibilityService 사용 방식</string>
+    <string name="app_control_disclosure_body">동의 후 다른 앱 조작을 요청하면 Miria가 Android 접근성 서비스를 사용해 화면 요소를 읽고 탭, 입력, 스크롤을 수행합니다.
+
+지도 검색, 알람/타이머, 공유 등 표준 Android Intent로 가능한 작업은 UI 자동화보다 Intent를 우선 사용합니다.</string>
+    <string name="app_control_disclosure_safeguards">안전 보호:
+• 앱별 허용 목록(기본 비어 있음): 직접 허용한 앱만 접근합니다.
+• 은행, 지갑, 인증기, 비밀번호 관리 앱은 항상 차단됩니다.
+• 비밀번호 필드(isPassword)와 FLAG_SECURE 화면은 절대 읽거나 입력하지 않습니다.
+• 메시지 전송, 게시, 결제, 삭제, 설정 변경, 전화 발신 전에는 항상 확인 카드로 일시 중지합니다.
+• 조작 중 플로팅 중지 표시줄이 표시되며 탭하여 즉시 중지할 수 있습니다.</string>
+    <string name="app_control_disclosure_accept">동의하고 접근성 설정 열기</string>
+    <string name="app_control_disclosure_decline">나중에</string>
+    <string name="app_control_status_connected">접근성 서비스 연결됨</string>
+    <string name="app_control_status_disconnected">접근성 서비스가 꺼져 있습니다. 안내 확인 후 활성화하세요.</string>
+    <string name="app_control_play_flavor_note">Google Play 빌드에서는 접근성 기반 앱 제어가 제외됩니다. 지도, 알람, 타이머, 공유 등 표준 Intent는 계속 사용할 수 있습니다.</string>
+    <string name="app_control_open_disclosure_btn">안내 확인 및 활성화</string>
+    <string name="app_control_enable_label">다른 앱 제어 사용</string>
+    <string name="app_control_blocked_apps_note">은행, 지갑, 인증기, 비밀번호 관리 앱은 항상 차단되며 비밀번호와 FLAG_SECURE 화면은 절대 수집하지 않습니다.</string>
+    <string name="app_control_allowlist_title">허용된 앱 (기본값: 없음)</string>
+    <string name="app_control_shared_log_title">브라우저 및 앱 제어 공유 기록</string>
+    <string name="app_control_stop_now">중지</string>
+    <string name="app_control_confirm_title">앱 작업 확인</string>
+    <string name="app_control_confirm_note">다른 앱에서 민감한 작업을 실행하기 전에 잠시 멈췄습니다. 허용하거나 취소할 수 있습니다.</string>
+    <string name="app_control_risk_send">메시지 전송</string>
+    <string name="app_control_risk_post">게시</string>
+    <string name="app_control_risk_payment">결제</string>
+    <string name="app_control_risk_delete">삭제</string>
+    <string name="app_control_risk_settings">설정 변경</string>
+    <string name="app_control_risk_call">전화 발신</string>
+    <string name="perm_app_control_name">앱 제어 (접근성)</string>
+    <string name="perm_app_control_desc">선택 사항. 허용된 앱만 조작하며 은행 앱, 비밀번호, FLAG_SECURE 화면은 절대 접근하지 않습니다.</string>
 </resources>

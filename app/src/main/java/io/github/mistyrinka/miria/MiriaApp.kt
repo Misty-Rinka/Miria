@@ -131,6 +131,17 @@ fun MiriaApp(
     val notifRepo = remember(db) { NotificationRepository(db.notificationDao()) }
     val notifPrefs = remember(baseContext) { NotificationPreferences(baseContext) }
     val browserPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.BrowserPreferences(baseContext) }
+    val appControlPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.AppControlPreferences(baseContext) }
+    var appControlSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.AppControlSettings()) }
+    val appControlGuard = remember {
+        io.github.mistyrinka.miria.core.agent.BrowserSessionGuard(
+            maxStepsProvider = { appControlSettings.maxStepsPerTask },
+            timeoutMsProvider = { appControlSettings.taskTimeoutSeconds * 1000L }
+        )
+    }
+    LaunchedEffect(appControlPrefs) {
+        appControlPrefs.settingsFlow.collect { appControlSettings = it }
+    }
     var browserSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.BrowserSettings()) }
     val webViewController = remember(baseContext) { io.github.mistyrinka.miria.browser.MiriaWebViewController(baseContext) }
     val browserGuard = remember {
@@ -532,6 +543,95 @@ fun MiriaApp(
                             io.github.mistyrinka.miria.core.agent.BackBrowserTool(gw, browserGuard),
                             io.github.mistyrinka.miria.core.agent.ScreenshotBrowserTool(gw, browserGuard),
                             io.github.mistyrinka.miria.core.agent.CloseBrowserTool(gw, browserGuard)
+                        )
+                    },
+                    *run {
+                        val appGw = object : io.github.mistyrinka.miria.core.agent.AppControlToolGateway {
+                            override fun isFlavorSupported() = BuildConfig.ACCESSIBILITY_CONTROL_ENABLED
+                            override fun isServiceConnected() = io.github.mistyrinka.miria.accessibility.AppControlBridge.isConnected
+                            override fun currentSettings() = appControlSettings
+                            override fun listControllableApps() = io.github.mistyrinka.miria.accessibility.AppIntentLauncher.DEFAULT_SUGGESTED_APPS
+                            override fun isBlockedPackage(packageName: String) = io.github.mistyrinka.miria.data.AppControlSafety.isAlwaysBlockedPackage(packageName)
+                            override fun isAllowedPackage(packageName: String) = io.github.mistyrinka.miria.data.AppControlSafety.isPackageAllowed(packageName, appControlSettings)
+                            override fun buildIntent(
+                                action: io.github.mistyrinka.miria.core.model.AppIntentAction,
+                                query: String,
+                                phone: String,
+                                hour: Int?,
+                                minute: Int?,
+                                durationSeconds: Int?,
+                                label: String
+                            ) = io.github.mistyrinka.miria.data.AppControlSafety.buildIntentSpec(action, query, phone, hour, minute, durationSeconds, label)
+                            override suspend fun launchIntent(spec: io.github.mistyrinka.miria.core.model.AppIntentSpec): String {
+                                return io.github.mistyrinka.miria.accessibility.AppIntentLauncher.launchIntent(baseContext, spec)
+                            }
+                            override suspend fun launchApp(packageOrName: String): String {
+                                state = state.copy(appControlStatusLine = packageOrName)
+                                io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.showOverlay(packageOrName) {
+                                    state = state.copy(appControlStatusLine = null)
+                                }
+                                return io.github.mistyrinka.miria.accessibility.AppIntentLauncher.launchPackageOrName(baseContext, packageOrName)
+                            }
+                            override suspend fun readScreen(): io.github.mistyrinka.miria.core.model.ScreenSnapshot {
+                                val snap = io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.readCurrentScreen()
+                                    ?: io.github.mistyrinka.miria.core.model.ScreenSnapshot("")
+                                lastAppSnap = snap
+                                return snap
+                            }
+                            private var lastAppSnap: io.github.mistyrinka.miria.core.model.ScreenSnapshot? = null
+                            override fun lastSnapshot() = lastAppSnap
+                            override fun serializeSnapshot(snapshot: io.github.mistyrinka.miria.core.model.ScreenSnapshot) =
+                                io.github.mistyrinka.miria.data.AppControlSafety.serializeSnapshot(snapshot)
+                            override fun detectRisk(toolName: String, node: io.github.mistyrinka.miria.core.model.UiNodeElement?, packageName: String) =
+                                io.github.mistyrinka.miria.data.AppControlSafety.detectSensitiveAction(toolName, node, packageName)
+                            override suspend fun tapElement(elementId: Int): io.github.mistyrinka.miria.core.model.ScreenSnapshot {
+                                val snap = io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.tapNode(elementId)
+                                    ?: io.github.mistyrinka.miria.core.model.ScreenSnapshot("")
+                                lastAppSnap = snap
+                                return snap
+                            }
+                            override suspend fun typeIntoElement(elementId: Int, text: String): io.github.mistyrinka.miria.core.model.ScreenSnapshot {
+                                val snap = io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.typeIntoNode(elementId, text)
+                                    ?: io.github.mistyrinka.miria.core.model.ScreenSnapshot("")
+                                lastAppSnap = snap
+                                return snap
+                            }
+                            override suspend fun scroll(direction: String): io.github.mistyrinka.miria.core.model.ScreenSnapshot {
+                                val snap = io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.scroll(direction)
+                                    ?: io.github.mistyrinka.miria.core.model.ScreenSnapshot("")
+                                lastAppSnap = snap
+                                return snap
+                            }
+                            override suspend fun performGlobalAction(action: String): Boolean {
+                                return io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.globalAction(action) ?: false
+                            }
+                            override suspend fun stopControl() {
+                                io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.hideOverlay()
+                                state = state.copy(appControlStatusLine = null, pendingAppControlConfirmation = null)
+                            }
+                            override suspend fun requestConfirmation(confirmation: io.github.mistyrinka.miria.core.model.PendingAppControlConfirmation) {
+                                state = state.copy(pendingAppControlConfirmation = confirmation)
+                            }
+                            override suspend fun recordActivity(action: String, detail: String, target: String) {
+                                val entry = io.github.mistyrinka.miria.core.model.BrowserActivityEntry(
+                                    id = java.util.UUID.randomUUID().toString(),
+                                    conversationId = state.conversationId ?: "default",
+                                    action = action,
+                                    detail = detail,
+                                    url = target
+                                )
+                                state = state.copy(browserActivityLog = (listOf(entry) + state.browserActivityLog).take(50))
+                            }
+                        }
+                        arrayOf(
+                            io.github.mistyrinka.miria.core.agent.ListAppsTool(appGw),
+                            io.github.mistyrinka.miria.core.agent.LaunchAppTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.ReadScreenTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.TapElementTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.TypeInAppTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.ScrollAppTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.GlobalActionTool(appGw, appControlGuard),
+                            io.github.mistyrinka.miria.core.agent.StopAppControlTool(appGw, appControlGuard)
                         )
                     }
                 )
@@ -1248,6 +1348,31 @@ fun MiriaApp(
                                     onDismissBrowserAction = {
                                         state = state.copy(pendingBrowserConfirmation = null)
                                     },
+                                    onApproveAppControlAction = {
+                                        val pending = state.pendingAppControlConfirmation
+                                        state = state.copy(pendingAppControlConfirmation = null)
+                                        if (pending != null) {
+                                            val obj = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(pending.argumentsJson).jsonObject }.getOrNull()
+                                            val elId = obj?.get("element_id")?.jsonPrimitive?.intOrNull
+                                            if (pending.toolName == "tap" && elId != null) {
+                                                io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.tapNode(elId)
+                                            } else if (pending.toolName == "launch_app") {
+                                                val phone = obj?.get("phone")?.jsonPrimitive?.contentOrNull.orEmpty()
+                                                val spec = io.github.mistyrinka.miria.data.AppControlSafety.buildIntentSpec(
+                                                    io.github.mistyrinka.miria.core.model.AppIntentAction.DIAL, phone = phone
+                                                )
+                                                io.github.mistyrinka.miria.accessibility.AppIntentLauncher.launchIntent(baseContext, spec)
+                                            }
+                                        }
+                                    },
+                                    onDismissAppControlAction = {
+                                        state = state.copy(pendingAppControlConfirmation = null)
+                                    },
+                                    onStopAppControl = {
+                                        io.github.mistyrinka.miria.accessibility.AppControlBridge.controller?.hideOverlay()
+                                        appControlGuard.reset()
+                                        state = state.copy(appControlStatusLine = null, pendingAppControlConfirmation = null)
+                                    },
                                     onBrowserTakeOver = {
                                         state = state.copy(
                                             browserMode = BrowserMode.Expanded,
@@ -1571,6 +1696,50 @@ fun MiriaApp(
                                     scope.launch { appPrefs.setCustomSystemPrompt("") }
                                 },
                                 onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.AppControlDisclosure -> {
+                            io.github.mistyrinka.miria.ui.screens.AppControlDisclosureScreen(
+                                onAcceptAndOpenSettings = {
+                                    scope.launch {
+                                        appControlSettings = appControlPrefs.update { it.copy(disclosureAccepted = true) }
+                                    }
+                                    io.github.mistyrinka.miria.accessibility.AppControlBridge.openAccessibilitySettings(baseContext)
+                                    state = state.copy(screen = MiriaScreen.AppControlSettings)
+                                },
+                                onDecline = {
+                                    state = state.copy(screen = MiriaScreen.AppControlSettings)
+                                }
+                            )
+                        }
+
+                        MiriaScreen.AppControlSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.AppControlSettingsScreen(
+                                isFlavorSupported = BuildConfig.ACCESSIBILITY_CONTROL_ENABLED,
+                                serviceConnected = io.github.mistyrinka.miria.accessibility.AppControlBridge.isConnected,
+                                settings = appControlSettings,
+                                availableApps = io.github.mistyrinka.miria.accessibility.AppIntentLauncher.DEFAULT_SUGGESTED_APPS,
+                                sharedActivityLog = state.browserActivityLog,
+                                onOpenDisclosure = {
+                                    state = state.copy(screen = MiriaScreen.AppControlDisclosure)
+                                },
+                                onToggleEnabled = { enabled ->
+                                    if (enabled && !appControlSettings.disclosureAccepted) {
+                                        state = state.copy(screen = MiriaScreen.AppControlDisclosure)
+                                    } else {
+                                        scope.launch { appControlSettings = appControlPrefs.update { it.copy(enabled = enabled) } }
+                                    }
+                                },
+                                onTogglePackage = { pkg, allowed ->
+                                    scope.launch {
+                                        appControlSettings = appControlPrefs.update { cur ->
+                                            val next = if (allowed) cur.allowedPackages + pkg else cur.allowedPackages - pkg
+                                            cur.copy(allowedPackages = next)
+                                        }
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Settings) }
                             )
                         }
 
