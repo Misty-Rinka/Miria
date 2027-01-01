@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Copyright
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
@@ -38,7 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import io.github.mistyrinka.miria.R
+import io.github.mistyrinka.miria.core.designsystem.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,6 +82,9 @@ fun DrawerHost(
     isOpen: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onQuestionCardClick: () -> Unit,
+    onNewChatClick: () -> Unit = {},
+    onModelsClick: () -> Unit = {},
+    onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
     onSummaryClick: () -> Unit,
     onCreditsClick: () -> Unit,
@@ -319,6 +324,9 @@ fun DrawerHost(
 @Composable
 private fun DrawerMenuContent(
     onQuestionCardClick: () -> Unit,
+    onNewChatClick: () -> Unit = {},
+    onModelsClick: () -> Unit = {},
+    onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
     onSummaryClick: () -> Unit,
     onCreditsClick: () -> Unit,
@@ -384,6 +392,9 @@ private fun DrawerMenuContent(
 
             Spacer(modifier = Modifier.height(26.pt))
 
+            DrawerRowItem(icon = Icons.Outlined.Edit, label = stringResource(R.string.drawer_new_chat), onClick = onNewChatClick)
+            DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_models), onClick = onModelsClick)
+            DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
             DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = stringResource(R.string.drawer_summary), onClick = onSummaryClick)
             DrawerRowItem(icon = Icons.Outlined.Copyright, label = stringResource(R.string.drawer_credits), onClick = onCreditsClick)

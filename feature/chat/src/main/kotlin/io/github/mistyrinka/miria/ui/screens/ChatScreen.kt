@@ -1,0 +1,462 @@
+package io.github.mistyrinka.miria.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.mistyrinka.miria.core.designsystem.R
+import io.github.mistyrinka.miria.model.BrowserMode
+import io.github.mistyrinka.miria.model.ChatMessage
+import io.github.mistyrinka.miria.model.MiriaUiState
+import io.github.mistyrinka.miria.ui.components.AtAGlanceWidget
+import io.github.mistyrinka.miria.ui.components.BrowserContextChip
+import io.github.mistyrinka.miria.ui.components.MiriaInputRow
+import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
+import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
+import io.github.mistyrinka.miria.ui.components.featheredBackground
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily
+import io.github.mistyrinka.miria.ui.theme.MiriaColors
+import io.github.mistyrinka.miria.ui.theme.MiriaMotion
+import io.github.mistyrinka.miria.ui.theme.miriaWeight
+
+@Composable
+fun ChatScreen(
+    state: MiriaUiState,
+    onInputChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onAttachClick: () -> Unit,
+    onAvatarClick: () -> Unit,
+    onStatusClick: () -> Unit,
+    onBrowserExpand: () -> Unit,
+    onBrowserCollapse: () -> Unit,
+    onBrowserClose: () -> Unit,
+    onContextChipClick: () -> Unit = onBrowserExpand,
+    onStopStreaming: () -> Unit = {},
+    onRetry: () -> Unit = {},
+    simulatedImeBottom: Dp = 0.dp,
+    modifier: Modifier = Modifier
+) {
+    val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val effectiveBottomInset = maxOf(navBottom, imeBottom, simulatedImeBottom)
+    val listState = rememberLazyListState()
+    val fontFamily = LocalMiriaFontFamily.current
+
+    val expandProgress by animateFloatAsState(
+        targetValue = if (isBrowserExpanded) 1f else 0f,
+        animationSpec = tween(MiriaMotion.BROWSER_EXPAND_MS, easing = MiriaMotion.Easing),
+        label = "browserExpandProgress"
+    )
+
+    val avatarAlpha by animateFloatAsState(
+        targetValue = if (isBrowserExpanded) 0.14f else 1f,
+        animationSpec = tween(MiriaMotion.BROWSER_EXPAND_MS, easing = MiriaMotion.Easing),
+        label = "avatarAlpha"
+    )
+
+    val lastMsgLen = state.messages.lastOrNull()?.text?.length ?: 0
+    LaunchedEffect(state.messages.size, lastMsgLen, effectiveBottomInset) {
+        if (state.messages.isNotEmpty()) {
+            listState.animateScrollToItem(state.messages.lastIndex)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(state.palette.chatBackgroundBrush())
+    ) {
+        // Companion slot bleeds seamlessly to y = 0 behind status bar
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .offset(x = (-10).dp, y = 0.dp)
+                .size(width = 250.dp, height = 390.dp)
+                .graphicsLayer { alpha = avatarAlpha }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = !isBrowserExpanded,
+                    onClick = onAvatarClick
+                )
+        ) {
+            PlaceholderAvatar(
+                palette = state.palette,
+                fadeBottom = true,
+                cropLeft = true,
+                verticalCenterFraction = 0.46f,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        // Top-right At a glance widget
+        AnimatedVisibility(
+            visible = state.browserMode == BrowserMode.None,
+            enter = fadeIn(tween(240, easing = MiriaMotion.Easing)),
+            exit = fadeOut(tween(180, easing = MiriaMotion.Easing)),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = statusTop + 60.dp, end = 22.dp)
+        ) {
+            AtAGlanceWidget(
+                items = state.glanceItems,
+                settings = state.summarySettings,
+                onClick = onStatusClick
+            )
+        }
+
+        // Continuous single-surface morphing browser card (only when AI is actively browsing)
+        AnimatedVisibility(
+            visible = state.browserMode != BrowserMode.None,
+            enter = fadeIn(tween(300, easing = MiriaMotion.Easing)),
+            exit = fadeOut(tween(220, easing = MiriaMotion.Easing)),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            MorphingBrowserCard(
+                expandProgress = expandProgress,
+                onToggle = {
+                    if (isBrowserExpanded) onBrowserCollapse() else onBrowserExpand()
+                },
+                isWorking = state.isBrowserWorking,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = statusTop + 56.dp)
+            )
+        }
+
+        // Bottom conversation stack + streaming status + error banner + IME-aware input row
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+        ) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+                contentPadding = PaddingValues(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 12.dp,
+                    bottom = 14.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
+                reverseLayout = false
+            ) {
+                items(state.messages, key = { it.id }) { msg ->
+                    ChatMessageItem(message = msg)
+                }
+
+                if (state.activeToolStatus != null) {
+                    item(key = "active_tool") {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(Color(0x14000000))
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = state.activeToolStatus.orEmpty(),
+                                fontFamily = fontFamily,
+                                fontSize = 12.5.sp,
+                                fontWeight = miriaWeight(FontWeight.Medium),
+                                color = MiriaColors.SecondaryText
+                            )
+                        }
+                    }
+                }
+
+                if (state.contextChipLabel != null && state.browserMode == BrowserMode.None) {
+                    item(key = "context_chip") {
+                        Box(modifier = Modifier.padding(top = 2.dp)) {
+                            BrowserContextChip(
+                                label = state.contextChipLabel.orEmpty(),
+                                onDismiss = onBrowserClose,
+                                modifier = Modifier.clickable { onContextChipClick() }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Streaming Stop pill
+            AnimatedVisibility(
+                visible = state.isStreaming,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(150))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(MiriaColors.BodyDark)
+                            .clickable(onClick = onStopStreaming)
+                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Stop,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.chat_stop),
+                            fontFamily = fontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = miriaWeight(FontWeight.SemiBold),
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
+            // Localized error banner with Retry action
+            AnimatedVisibility(
+                visible = state.chatError != null,
+                enter = fadeIn(tween(200)),
+                exit = fadeOut(tween(150))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFFFFF0EE))
+                        .border(1.dp, Color(0x33B3261E), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = state.chatError.orEmpty(),
+                        fontFamily = fontFamily,
+                        fontSize = 12.5.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = Color(0xFF8C1D18),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White)
+                            .clickable(onClick = onRetry)
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = null,
+                            tint = Color(0xFF8C1D18),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.chat_retry),
+                            fontFamily = fontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = miriaWeight(FontWeight.SemiBold),
+                            color = Color(0xFF8C1D18)
+                        )
+                    }
+                }
+            }
+
+            MiriaInputRow(
+                value = state.inputText,
+                onValueChange = onInputChange,
+                onPlusClick = onAttachClick,
+                onMicOrSendClick = onSend,
+                modifier = Modifier.padding(bottom = effectiveBottomInset + 10.dp)
+            )
+        }
+
+        // Double-back restrained glass exit pill
+        AnimatedVisibility(
+            visible = state.showExitHintPill,
+            enter = fadeIn(tween(180, easing = MiriaMotion.Easing)) +
+                slideInVertically(
+                    initialOffsetY = { it / 2 },
+                    animationSpec = tween(220, easing = MiriaMotion.Easing)
+                ),
+            exit = fadeOut(tween(180, easing = MiriaMotion.Easing)) +
+                slideOutVertically(
+                    targetOffsetY = { it / 2 },
+                    animationSpec = tween(200, easing = MiriaMotion.Easing)
+                ),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = effectiveBottomInset + 82.dp)
+        ) {
+            ExitHintPill(text = stringResource(R.string.press_back_again_to_exit))
+        }
+    }
+}
+
+@Composable
+fun ExitHintPill(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    Box(
+        modifier = modifier
+            .shadow(
+                elevation = 10.dp,
+                shape = RoundedCornerShape(999.dp),
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.08f)
+            )
+            .clip(RoundedCornerShape(999.dp))
+            .background(Color(0xEE1F2329))
+            .padding(horizontal = 18.dp, vertical = 10.dp)
+    ) {
+        Text(
+            text = text,
+            fontFamily = fontFamily,
+            fontSize = 13.5.sp,
+            fontWeight = miriaWeight(FontWeight.Medium),
+            letterSpacing = (-0.1f).sp,
+            color = Color.White.copy(alpha = 0.96f)
+        )
+    }
+}
+
+@Composable
+fun ChatMessageItem(
+    message: ChatMessage,
+    animate: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    if (message.isUser) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Box(
+                modifier = Modifier
+                    .featheredBackground(
+                        color = MiriaColors.UserBubble,
+                        cornerRadius = 18.dp,
+                        featherRadius = 6.dp
+                    )
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = message.text,
+                    fontFamily = fontFamily,
+                    fontSize = 15.5.sp,
+                    fontWeight = miriaWeight(FontWeight.Medium),
+                    lineHeight = 22.sp,
+                    letterSpacing = (-0.15f).sp,
+                    color = MiriaColors.BodyDark
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val showGlow = message.hasAppearGlow || message.isStreaming
+            Box(
+                modifier = Modifier
+                    .then(
+                        if (showGlow) {
+                            Modifier.featheredBackground(
+                                color = Color(0x66C7E2FA),
+                                cornerRadius = 16.dp,
+                                featherRadius = 10.dp
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .padding(horizontal = if (showGlow) 8.dp else 2.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = if (message.text.isEmpty() && message.isStreaming) {
+                        stringResource(R.string.chat_thinking)
+                    } else {
+                        message.text
+                    },
+                    fontFamily = fontFamily,
+                    fontSize = 15.5.sp,
+                    fontWeight = miriaWeight(FontWeight.Medium),
+                    lineHeight = 23.sp,
+                    letterSpacing = (-0.15f).sp,
+                    color = MiriaColors.BodyDark
+                )
+            }
+            if (!message.toolSummary.isNullOrBlank()) {
+                Text(
+                    text = message.toolSummary.orEmpty(),
+                    fontFamily = fontFamily,
+                    fontSize = 11.5.sp,
+                    color = MiriaColors.SecondaryText,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
+        }
+    }
+}

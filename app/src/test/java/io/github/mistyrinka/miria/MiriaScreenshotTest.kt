@@ -12,7 +12,15 @@ import io.github.mistyrinka.miria.model.SummaryContent
 import io.github.mistyrinka.miria.model.SummaryLayout
 import io.github.mistyrinka.miria.model.SummarySettings
 import io.github.mistyrinka.miria.ui.components.demoGlanceItems
+import io.github.mistyrinka.miria.core.memory.demoMemoryEntries
+import io.github.mistyrinka.miria.core.model.ConnectionTestResult
+import io.github.mistyrinka.miria.core.model.MemoryStorageMode
+import io.github.mistyrinka.miria.core.model.ProviderConfig
+import io.github.mistyrinka.miria.core.model.ProviderType
 import io.github.mistyrinka.miria.ui.screens.LanguageSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.MemorySettingsScreen
+import io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen
+import io.github.mistyrinka.miria.ui.screens.OnboardingScreen
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
@@ -404,6 +412,167 @@ class MiriaScreenshotTest {
                         onBrowserExpand = {},
                         onBrowserCollapse = {},
                         onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+            paparazzi.unsafeUpdateConfig(
+                deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false)
+            )
+        }
+    }
+
+    @Test
+    fun screen20_models_settings() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                ModelsSettingsScreen(
+                    providers = listOf(
+                        ProviderConfig(
+                            id = "p1",
+                            displayName = "OpenAI",
+                            type = ProviderType.OPENAI_COMPATIBLE,
+                            baseUrl = "https://api.openai.com/v1",
+                            modelName = "gpt-4o-mini"
+                        ),
+                        ProviderConfig(
+                            id = "p2",
+                            displayName = "Anthropic",
+                            type = ProviderType.ANTHROPIC,
+                            baseUrl = "https://api.anthropic.com",
+                            modelName = "claude-3-5-sonnet-latest"
+                        )
+                    ),
+                    defaultProviderId = "p1",
+                    demoModeEnabled = false,
+                    hasSavedKey = { true },
+                    onSaveProvider = { _, _, _ -> },
+                    onDeleteProvider = {},
+                    onSelectDefault = {},
+                    onToggleDemoMode = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 142) },
+                    onRerunOnboarding = {},
+                    onBack = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen21_memory_settings() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                MemorySettingsScreen(
+                    memories = demoMemoryEntries(),
+                    storageMode = MemoryStorageMode.ON_DEVICE,
+                    autoExtractEnabled = true,
+                    onSelectStorageMode = {},
+                    onToggleAutoExtract = {},
+                    onAddManualMemory = {},
+                    onDeleteMemory = {},
+                    onBack = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen22_onboarding_step0_welcome() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                OnboardingScreen(
+                    palette = MiriaPalettes.DawnMist,
+                    languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    initialStep = 0,
+                    onSelectLanguage = {},
+                    onSelectFontWeight = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onSkipDemoMode = {},
+                    onComplete = { _, _, _ -> }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen23_onboarding_step1_provider() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                OnboardingScreen(
+                    palette = MiriaPalettes.DawnMist,
+                    languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    initialStep = 1,
+                    onSelectLanguage = {},
+                    onSelectFontWeight = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onSkipDemoMode = {},
+                    onComplete = { _, _, _ -> }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen24_onboarding_step2_key() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                OnboardingScreen(
+                    palette = MiriaPalettes.DawnMist,
+                    languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    initialStep = 2,
+                    onSelectLanguage = {},
+                    onSelectFontWeight = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onSkipDemoMode = {},
+                    onComplete = { _, _, _ -> }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen25_onboarding_step3_memory() {
+        paparazzi.snapshot {
+            MiriaTheme {
+                OnboardingScreen(
+                    palette = MiriaPalettes.DawnMist,
+                    languageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
+                    fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                    initialStep = 3,
+                    onSelectLanguage = {},
+                    onSelectFontWeight = {},
+                    onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                    onSkipDemoMode = {},
+                    onComplete = { _, _, _ -> }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen26_onboarding_step4_appearance() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(
+                softButtons = false,
+                locale = "zh-rTW"
+            )
+        )
+        try {
+            paparazzi.snapshot {
+                MiriaTheme {
+                    OnboardingScreen(
+                        palette = MiriaPalettes.DawnMist,
+                        languageOption = MiriaLanguageOption.TRADITIONAL_CHINESE,
+                        fontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
+                        initialStep = 4,
+                        onSelectLanguage = {},
+                        onSelectFontWeight = {},
+                        onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 120) },
+                        onSkipDemoMode = {},
+                        onComplete = { _, _, _ -> }
                     )
                 }
             }

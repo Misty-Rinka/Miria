@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml:2:13-83
+INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml:2:13-83
+	package
+		INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml
+	xmlns:android
+		ADDED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml:2:23-81
+uses-sdk
+INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml reason: use-sdk injection requested
+INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml
+INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml
+	android:targetSdkVersion
+		INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml
+	android:minSdkVersion
+		INJECTED from /workspace/miria/feature/settings/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest8044854743509290462.xml
