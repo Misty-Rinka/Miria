@@ -174,6 +174,8 @@ fun MiriaApp(
     var activeCharacterId by remember { mutableStateOf("miria") }
     var storeCatalog by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CharacterIndexEntry>>(emptyList()) }
     var storeStatusMsg by remember { mutableStateOf<String?>(null) }
+    var storeLoading by remember { mutableStateOf(false) }
+    var storeErrorMsg by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(charStorePrefs) {
         charStorePrefs.installedFlow.collect { installedCharacters = it }
     }
@@ -1357,7 +1359,12 @@ fun MiriaApp(
                                     }
                                 },
                                 onMemoryClick = {
+                                    fromSettingsHub = false
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.MemorySettings)
+                                },
+                                onCharacterStoreClick = {
+                                    fromSettingsHub = false
+                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.CharacterStore)
                                 },
                                 onTodosClick = {
                                     fromSettingsHub = false
@@ -2004,16 +2011,31 @@ fun MiriaApp(
                         }
 
                         MiriaScreen.CharacterStore -> {
+                            LaunchedEffect(Unit) {
+                                if (storeCatalog.isEmpty() && !storeLoading) {
+                                    storeLoading = true
+                                    storeErrorMsg = null
+                                    charStoreClient.fetchIndex()
+                                        .onSuccess { storeCatalog = it.characters; storeErrorMsg = null }
+                                        .onFailure { storeErrorMsg = it.message ?: "Offline" }
+                                    storeLoading = false
+                                }
+                            }
                             io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
                                 catalog = storeCatalog,
                                 installed = installedCharacters,
                                 activeCharacterId = activeCharacterId,
                                 statusMessage = storeStatusMsg,
+                                isLoading = storeLoading,
+                                errorMessage = storeErrorMsg,
                                 onRefreshCatalog = {
                                     scope.launch {
+                                        storeLoading = true
+                                        storeErrorMsg = null
                                         charStoreClient.fetchIndex(forceRefresh = true)
-                                            .onSuccess { storeCatalog = it.characters; storeStatusMsg = null }
-                                            .onFailure { storeStatusMsg = it.message }
+                                            .onSuccess { storeCatalog = it.characters; storeStatusMsg = null; storeErrorMsg = null }
+                                            .onFailure { storeErrorMsg = it.message ?: "Offline" }
+                                        storeLoading = false
                                     }
                                 },
                                 onInstallFromStore = { entry ->

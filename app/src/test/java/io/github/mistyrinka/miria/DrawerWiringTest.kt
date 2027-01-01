@@ -15,6 +15,7 @@ class DrawerWiringTest {
             "onNewChatClick = onNewChatClick",
             "onHistoryClick = onHistoryClick",
             "onMemoryClick = onMemoryClick",
+            "onCharacterStoreClick = onCharacterStoreClick",
             "onTodosClick = onTodosClick",
             "onCharacterClick = onCharacterClick",
             "onUsageClick = onUsageClick",
@@ -24,6 +25,29 @@ class DrawerWiringTest {
             assertTrue("Missing drawer wiring: $expected", sharp.contains(expected))
         }
         assertTrue(src.contains("verticalScroll"))
+    }
+
+    @Test
+    fun miriaAppWiresEveryDrawerCallbackAndCharacterStoreFromSettings() {
+        val appSrc = File("src/main/java/io/github/mistyrinka/miria/MiriaApp.kt").readText()
+        val drawerCall = appSrc.substringAfter("DrawerHost(").substringBefore("ChatScreen(")
+        listOf(
+            "onQuestionCardClick =",
+            "onNewChatClick =",
+            "onHistoryClick =",
+            "onMemoryClick =",
+            "onCharacterStoreClick =",
+            "onTodosClick =",
+            "onCharacterClick =",
+            "onUsageClick =",
+            "onSettingsClick =",
+            "onSignOutClick ="
+        ).forEach { expected ->
+            assertTrue("MiriaApp DrawerHost call missing callback: $expected", drawerCall.contains(expected))
+        }
+        assertTrue("MiriaApp must handle MiriaScreen.CharacterStore", appSrc.contains("MiriaScreen.CharacterStore ->"))
+        val settingsSrc = File("src/main/java/io/github/mistyrinka/miria/ui/screens/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must include MiriaScreen.CharacterStore", settingsSrc.contains("MiriaScreen.CharacterStore"))
     }
 
     @Test

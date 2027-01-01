@@ -690,4 +690,6 @@
     <string name="character_creator_pick_images_hint">미리보기 및 레이어 PNG/WebP 이미지 선택 (선택)</string>
     <string name="character_creator_export_button">팩 ZIP 내보내기 및 적용</string>
     <string name="character_creator_submit_pr">GitHub PR 제출 가이드 열기</string>
+    <string name="character_store_loading">캐릭터 목록을 불러오는 중…</string>
+    <string name="character_store_retry">다시 시도</string>
 </resources>

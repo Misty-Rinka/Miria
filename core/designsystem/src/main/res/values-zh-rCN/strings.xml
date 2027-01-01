@@ -690,4 +690,6 @@
     <string name="character_creator_pick_images_hint">选择预览图与图层 PNG／WebP 头像素材（选填）</string>
     <string name="character_creator_export_button">导出角色包 ZIP 并应用</string>
     <string name="character_creator_submit_pr">前往 GitHub PR 投稿指南</string>
+    <string name="character_store_loading">正在加载角色目录…</string>
+    <string name="character_store_retry">重试</string>
 </resources>

@@ -68,6 +68,8 @@ fun CharacterStoreScreen(
     installed: List<InstalledCharacter>,
     activeCharacterId: String,
     statusMessage: String? = null,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onRefreshCatalog: () -> Unit = {},
     onInstallFromStore: (CharacterIndexEntry) -> Unit = {},
     onApplyCharacter: (String) -> Unit = {},
@@ -277,6 +279,51 @@ fun CharacterStoreScreen(
                         color = if (sel) MiriaColors.Card else MiriaColors.BodyDark
                     )
                 }
+            }
+        }
+
+        if (isLoading) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.character_store_loading),
+                fontFamily = fontFamily,
+                fontSize = 12.5.sp,
+                color = MiriaColors.BodyDark.copy(alpha = 0.65f)
+            )
+        }
+
+        errorMessage?.let { err ->
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MiriaColors.ChipUnselected)
+                    .border(1.dp, MiriaColors.BodyDark.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = err,
+                    fontFamily = fontFamily,
+                    fontSize = 12.sp,
+                    color = MiriaColors.BodyDark.copy(alpha = 0.75f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(R.string.character_store_retry),
+                    fontFamily = fontFamily,
+                    fontSize = 12.5.sp,
+                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                    color = MiriaColors.BodyDark,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onRefreshCatalog)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
 

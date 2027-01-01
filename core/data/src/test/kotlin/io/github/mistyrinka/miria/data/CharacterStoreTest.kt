@@ -88,4 +88,68 @@ class CharacterStoreTest {
         assertTrue(merged.indexOf(guard) < merged.indexOf(userPrompt))
         assertTrue(merged.indexOf(userPrompt) < merged.indexOf("Character Persona"))
     }
+
+    @Test
+    fun indexJsonFromGitHubRepoParsesCleanly() {
+        val sampleLiveIndex = """
+            {
+              "schemaVersion": 1,
+              "repository": "Misty-Rinka/miria-characters",
+              "characters": [
+                {
+                  "id": "example-kumo",
+                  "name": {"en": "Kumo (Example Template)", "zh-TW": "小雲 Kumo（範例模板）"},
+                  "author": "Misty-Rinka",
+                  "license": "CC0-1.0",
+                  "version": "1.0.0",
+                  "minAppVersion": "0.11.0",
+                  "description": {"en": "Example", "zh-TW": "範例"},
+                  "tags": ["example", "template", "cozy"],
+                  "isExample": true,
+                  "isDefault": false,
+                  "manifestPath": "characters/example-kumo/manifest.json",
+                  "previewPath": "characters/example-kumo/preview.png",
+                  "sha256": "29a4680cde471b150fe700d71f1c876c0a7d3d5c4d8b45991f07e442ed26ed74",
+                  "packSizeBytes": 10296
+                },
+                {
+                  "id": "miria",
+                  "name": {"en": "Miria", "zh-TW": "Miria"},
+                  "author": "Misty-Rinka",
+                  "license": "GPL-3.0",
+                  "version": "1.0.0",
+                  "minAppVersion": "0.11.0",
+                  "description": {"en": "Default", "zh-TW": "預設"},
+                  "tags": ["default", "calm", "assistant"],
+                  "isExample": false,
+                  "isDefault": true,
+                  "manifestPath": "characters/miria/manifest.json",
+                  "previewPath": "characters/miria/preview.png",
+                  "sha256": "ff1164fb1b641b4fca7230eed8abc2da8283abc2393a82233a7660c74652b049",
+                  "packSizeBytes": 9608
+                }
+              ]
+            }
+        """.trimIndent()
+        val parsed = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+            .decodeFromString<io.github.mistyrinka.miria.core.model.CharacterIndex>(sampleLiveIndex)
+        assertEquals(2, parsed.characters.size)
+        assertEquals("example-kumo", parsed.characters[0].id)
+        assertEquals("miria", parsed.characters[1].id)
+    }
+
+    @Test
+    fun storeClientFailsGracefullyWithoutCrashingWhenOfflineOrUnreachable() = kotlinx.coroutines.runBlocking {
+        val tmpDir = java.nio.file.Files.createTempDirectory("miria_store_test").toFile()
+        try {
+            val failingClient = okhttp3.OkHttpClient.Builder()
+                .addInterceptor { throw java.io.IOException("Simulated offline") }
+                .build()
+            val client = CharacterStoreClient(cacheDir = tmpDir, httpClient = failingClient)
+            val result = client.fetchIndex(forceRefresh = true)
+            assertTrue("Offline fetch must return Result.failure instead of crashing", result.isFailure)
+        } finally {
+            tmpDir.deleteRecursively()
+        }
+    }
 }

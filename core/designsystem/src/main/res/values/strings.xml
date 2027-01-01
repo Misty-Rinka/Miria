@@ -699,4 +699,6 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="character_creator_pick_images_hint">Pick preview &amp; layered avatar PNG/WebP images (optional)</string>
     <string name="character_creator_export_button">Export pack ZIP &amp; apply</string>
     <string name="character_creator_submit_pr">Open GitHub PR submission guide</string>
+    <string name="character_store_loading">Loading character catalog…</string>
+    <string name="character_store_retry">Retry</string>
 </resources>
