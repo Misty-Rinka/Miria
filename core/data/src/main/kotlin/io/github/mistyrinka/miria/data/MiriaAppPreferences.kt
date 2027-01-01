@@ -1,0 +1,124 @@
+package io.github.mistyrinka.miria.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import io.github.mistyrinka.miria.core.model.MemoryStorageMode
+import io.github.mistyrinka.miria.core.model.ProviderConfig
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+private val Context.miriaAppDataStore by preferencesDataStore(name = "miria_app_prefs")
+
+data class MiriaAppSettings(
+    val providers: List<ProviderConfig> = emptyList(),
+    val defaultProviderId: String? = null,
+    val demoModeEnabled: Boolean = true,
+    val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
+    val autoMemoryExtraction: Boolean = true,
+    val onboardingCompleted: Boolean = false
+) {
+    val activeProvider: ProviderConfig?
+        get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()
+}
+
+class MiriaAppPreferences(private val context: Context) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private val keyProviders = stringPreferencesKey("providers_json")
+    private val keyDefaultProviderId = stringPreferencesKey("default_provider_id")
+    private val keyDemoMode = booleanPreferencesKey("demo_mode_enabled")
+    private val keyMemoryMode = stringPreferencesKey("memory_storage_mode")
+    private val keyAutoMemory = booleanPreferencesKey("auto_memory_extraction")
+    private val keyOnboardingDone = booleanPreferencesKey("onboarding_completed")
+
+    val settingsFlow: Flow<MiriaAppSettings> = context.miriaAppDataStore.data.map { prefs ->
+        val providers = prefs[keyProviders]?.let { raw ->
+            try {
+                json.decodeFromString<List<ProviderConfig>>(raw)
+            } catch (_: Exception) {
+                emptyList()
+            }
+        } ?: emptyList()
+
+        val memMode = prefs[keyMemoryMode]?.let { m ->
+            MemoryStorageMode.entries.firstOrNull { it.name == m }
+        } ?: MemoryStorageMode.ON_DEVICE
+
+        MiriaAppSettings(
+            providers = providers,
+            defaultProviderId = prefs[keyDefaultProviderId],
+            demoModeEnabled = prefs[keyDemoMode] ?: providers.isEmpty(),
+            memoryStorageMode = memMode,
+            autoMemoryExtraction = prefs[keyAutoMemory] ?: true,
+            onboardingCompleted = prefs[keyOnboardingDone] ?: false
+        )
+    }
+
+    suspend fun currentSettings(): MiriaAppSettings = settingsFlow.first()
+
+    suspend fun upsertProvider(config: ProviderConfig, setAsDefault: Boolean = false) {
+        context.miriaAppDataStore.edit { prefs ->
+            val current = prefs[keyProviders]?.let {
+                try { json.decodeFromString<List<ProviderConfig>>(it) } catch (_: Exception) { emptyList() }
+            } ?: emptyList()
+            val updated = current.filterNot { it.id == config.id } + config
+            prefs[keyProviders] = json.encodeToString(updated)
+            if (setAsDefault || prefs[keyDefaultProviderId].isNullOrBlank()) {
+                prefs[keyDefaultProviderId] = config.id
+            }
+            if (updated.isNotEmpty()) {
+                prefs[keyDemoMode] = false
+            }
+        }
+    }
+
+    suspend fun deleteProvider(id: String) {
+        context.miriaAppDataStore.edit { prefs ->
+            val current = prefs[keyProviders]?.let {
+                try { json.decodeFromString<List<ProviderConfig>>(it) } catch (_: Exception) { emptyList() }
+            } ?: emptyList()
+            val updated = current.filterNot { it.id == id }
+            prefs[keyProviders] = json.encodeToString(updated)
+            if (prefs[keyDefaultProviderId] == id) {
+                prefs[keyDefaultProviderId] = updated.firstOrNull()?.id ?: ""
+            }
+        }
+    }
+
+    suspend fun setDefaultProvider(id: String) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyDefaultProviderId] = id
+            prefs[keyDemoMode] = false
+        }
+    }
+
+    suspend fun setDemoModeEnabled(enabled: Boolean) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyDemoMode] = enabled
+        }
+    }
+
+    suspend fun setMemoryStorageMode(mode: MemoryStorageMode) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyMemoryMode] = mode.name
+        }
+    }
+
+    suspend fun setAutoMemoryExtraction(enabled: Boolean) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyAutoMemory] = enabled
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyOnboardingDone] = completed
+        }
+    }
+}

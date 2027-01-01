@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Miria</string>
+    <string name="input_placeholder">Say something to Miria…</string>
+    <string name="call_input_placeholder">Message Miria only</string>
+    <string name="press_back_again_to_exit">Press back again to exit</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="later">Later</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="skip">Skip</string>
+
+    <!-- Drawer -->
+    <string name="drawer_qotd_label">Question of the day</string>
+    <string name="drawer_qotd_title">30 minutes to spare?</string>
+    <string name="drawer_new_chat">New conversation</string>
+    <string name="drawer_models">Models</string>
+    <string name="drawer_memory">Memory</string>
+    <string name="drawer_character">Character</string>
+    <string name="drawer_summary">Summary</string>
+    <string name="drawer_credits">Credits</string>
+    <string name="drawer_display">Display</string>
+    <string name="drawer_privacy">Privacy</string>
+    <string name="drawer_language">Language</string>
+    <string name="drawer_sign_out">Sign out</string>
+
+    <!-- Chat streaming & errors -->
+    <string name="chat_stop">Stop</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_thinking">Thinking…</string>
+    <string name="chat_using_tool">Using %1$s…</string>
+    <string name="chat_demo_badge">Demo mode</string>
+    <string name="chat_no_model_error">No model configured. Add one in Settings → Models or enable Demo mode.</string>
+    <string name="chat_network_error">Network error. Check your connection and retry.</string>
+    <string name="chat_auth_error">Authentication failed. Please check your API key.</string>
+    <string name="chat_rate_limit_error">Rate limited by provider. Please wait and retry.</string>
+    <string name="chat_generic_error">Something went wrong: %1$s</string>
+
+    <!-- Attachment Sheet -->
+    <string name="attach_title">Add to chat</string>
+    <string name="attach_photos">Photos</string>
+    <string name="attach_camera">Camera</string>
+    <string name="attach_files">Files</string>
+    <string name="attach_location">Location</string>
+    <string name="attach_browser_demo">Try AI browser: Find a sea-view stay in Jeju</string>
+    <string name="attach_call">Place a call with Miria</string>
+
+    <!-- Question of the day -->
+    <string name="qotd_question">You’re early for an appointment.
+What will you do with 30 minutes?</string>
+    <string name="qotd_helper">Your answer is sent to the AI along with
+related chats.</string>
+    <string name="qotd_option_a">Find a café nearby</string>
+    <string name="qotd_option_b">Finish one task</string>
+
+    <!-- Summary / At a glance -->
+    <string name="summary_subtitle">See it right above.</string>
+    <string name="summary_content">Content</string>
+    <string name="summary_content_priorities">Priorities</string>
+    <string name="summary_content_my_day">My day</string>
+    <string name="summary_content_tasks">Tasks for Miria</string>
+    <string name="summary_content_off">Off</string>
+    <string name="summary_layout">Layout</string>
+    <string name="summary_layout_big_date">Big date</string>
+    <string name="summary_layout_big_text">Big text</string>
+    <string name="summary_layout_date_pill">Date pill</string>
+    <string name="summary_layout_card">Card</string>
+    <string name="summary_text_color">Text color</string>
+    <string name="summary_color_auto">Auto</string>
+    <string name="summary_color_white">White</string>
+    <string name="summary_text_size">Text size</string>
+    <string name="summary_size_small">Small</string>
+    <string name="summary_size_regular">Regular</string>
+
+    <!-- Models Settings -->
+    <string name="models_title">Models</string>
+    <string name="models_subtitle">Bring your own API key. Keys are encrypted with Android Keystore.</string>
+    <string name="models_add_provider">Add provider</string>
+    <string name="models_default_badge">Default</string>
+    <string name="models_set_default">Set default</string>
+    <string name="models_provider_type">Provider</string>
+    <string name="models_display_name">Label</string>
+    <string name="models_base_url">Base URL</string>
+    <string name="models_model_name">Model name</string>
+    <string name="models_api_key">API Key</string>
+    <string name="models_api_key_saved">Encrypted key saved</string>
+    <string name="models_paste_key">Paste</string>
+    <string name="models_test_connection">Test connection</string>
+    <string name="models_testing">Testing…</string>
+    <string name="models_test_ok">Connected (%1$d ms)</string>
+    <string name="models_test_failed">Connection failed: %1$s</string>
+    <string name="models_demo_mode">Demo mode</string>
+    <string name="models_demo_mode_desc">Run offline UI demos without calling an AI API</string>
+    <string name="models_rerun_onboarding">Run setup guide again</string>
+    <string name="models_empty">No providers configured yet.</string>
+    <string name="provider_openai_name">OpenAI-compatible</string>
+    <string name="provider_openai_hint">Works with OpenAI, DeepSeek, OpenRouter, Ollama, or any compatible gateway.</string>
+    <string name="provider_anthropic_name">Anthropic Claude</string>
+    <string name="provider_anthropic_hint">Get an API key at console.anthropic.com.</string>
+    <string name="provider_gemini_name">Google Gemini</string>
+    <string name="provider_gemini_hint">Get a free or paid key at aistudio.google.com.</string>
+
+    <!-- Memory Settings -->
+    <string name="memory_title">Memory</string>
+    <string name="memory_subtitle">Facts Miria remembers about you across conversations.</string>
+    <string name="memory_storage_label">Memory storage</string>
+    <string name="memory_mode_on_device">On-device (Room / FTS)</string>
+    <string name="memory_mode_on_device_desc">Stays 100% on your phone. Fast local keyword search, zero cloud upload.</string>
+    <string name="memory_mode_cloud">Cloud embeddings</string>
+    <string name="memory_mode_cloud_desc">Uses your configured provider’s /embeddings API for semantic recall.</string>
+    <string name="memory_auto_extract">Auto-extract after turns</string>
+    <string name="memory_auto_extract_desc">Automatically save durable facts &amp; preferences</string>
+    <string name="memory_add_placeholder">Add a memory manually…</string>
+    <string name="memory_add_action">Add</string>
+    <string name="memory_empty">No memories saved yet. Chat with Miria or add one above.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Meet Miria</string>
+    <string name="onboarding_welcome_body">Your calm, open-source personal AI companion. Bring your own model, keep your memory on device.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip_demo">Skip · Try demo mode</string>
+    <string name="onboarding_provider_title">Choose your AI provider</string>
+    <string name="onboarding_provider_subtitle">You can add more or switch anytime in Settings → Models.</string>
+    <string name="onboarding_key_title">Connect your model</string>
+    <string name="onboarding_key_subtitle">Your API key is encrypted with Android Keystore and never leaves your device except to call your provider.</string>
+    <string name="onboarding_memory_title">How should Miria remember?</string>
+    <string name="onboarding_memory_subtitle">Choose where memory indexing runs. You can inspect or delete any memory anytime.</string>
+    <string name="onboarding_appearance_title">Language &amp; typography</string>
+    <string name="onboarding_appearance_subtitle">Optional quick pick before we start chatting.</string>
+    <string name="onboarding_finish">Start chatting</string>
+    <string name="onboarding_greeting">Hi! I’m Miria. Everything’s ready — what’s on your mind?</string>
+
+    <!-- Subpages -->
+    <string name="credits_subtitle">Earned from daily check-ins and questions.</string>
+    <string name="credits_balance">Available balance</string>
+    <string name="credits_local_mode">Local demo mode</string>
+    <string name="credits_unlimited">Unlimited</string>
+
+    <string name="display_subtitle">Material depth and motion preferences.</string>
+    <string name="display_glass">Glass &amp; feather material</string>
+    <string name="display_standard">Standard</string>
+    <string name="display_performance">Performance</string>
+    <string name="display_motion">Motion</string>
+    <string name="display_fluid">Fluid</string>
+    <string name="display_reduced">Reduced</string>
+    <string name="display_font_title">Font</string>
+    <string name="display_about_title">About &amp; Licenses</string>
+
+    <string name="font_title">Font</string>
+    <string name="font_subtitle">MiSans · Adjust global weight or follow system</string>
+    <string name="font_follow_system">Follow system</string>
+    <string name="font_follow_system_desc">Use Android system font weight adjustment</string>
+    <string name="font_weight_levels">Weight levels (5 steps)</string>
+
+    <string name="privacy_subtitle">Control what Miria stores on device.</string>
+    <string name="privacy_voice">On-device voice transcription</string>
+    <string name="privacy_enabled">Enabled</string>
+    <string name="privacy_off">Off</string>
+    <string name="privacy_memory">Long-term memory</string>
+    <string name="privacy_remember">Remember</string>
+    <string name="privacy_paused">Paused</string>
+
+    <string name="language_subtitle">Preferred display and assistant language.</string>
+    <string name="language_follow_system">Follow system</string>
+
+    <string name="sign_out_title">Sign out of Miria?</string>
+    <string name="sign_out_message">Clears the current conversation view. Your saved providers and memories remain intact.</string>
+    <string name="about_subtitle">Miria v0.2.0 · Open-source personal AI assistant</string>
+</resources>
