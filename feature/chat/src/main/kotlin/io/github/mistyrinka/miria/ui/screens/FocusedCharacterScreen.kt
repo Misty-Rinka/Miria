@@ -73,22 +73,12 @@ fun FocusedCharacterScreen(
                 .size(width = 393.pt, height = 490.pt)
         )
 
-        // Top-left chevron down respecting status bar inset
-        Box(
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(
+            onClick = onDismiss,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 18.pt, top = maxOf(statusTop + 16.dp, 70.pt))
-                .size(32.pt)
-                .tactilePress(onClick = onDismiss),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Back to chat",
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier.size(26.pt)
-            )
-        }
+                .padding(start = 24.dp, top = statusTop + 16.dp)
+        )
 
         // Centered dialogue lines (shift upward smoothly if keyboard is open)
         Column(

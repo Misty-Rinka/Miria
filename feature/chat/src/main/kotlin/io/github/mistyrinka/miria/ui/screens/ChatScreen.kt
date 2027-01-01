@@ -1,5 +1,22 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import androidx.compose.foundation.gestures.scrollBy
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -50,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import io.github.mistyrinka.miria.ui.components.rememberGlanceItems
 import io.github.mistyrinka.miria.model.SummaryContent
 import androidx.compose.ui.draw.clip
@@ -93,15 +111,22 @@ fun ChatScreen(
     simulatedImeBottom: Dp = 0.dp,
     modifier: Modifier = Modifier,
     glanceReady: Boolean = true,
-    onDeleteMessage: (ChatMessage) -> Unit = {}
+    onDeleteMessage: (ChatMessage) -> Unit = {},
+    simulatedStatusTop: Dp = 0.dp
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusTop = maxOf(WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), simulatedStatusTop)
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     val effectiveBottomInset = maxOf(navBottom, imeBottom, simulatedImeBottom)
-    val listState = rememberLazyListState()
+    val chatVisibleMessages = if (state.demoModeEnabled) state.messages else state.messages.filterNot { candidate ->
+        defaultIdleMessages().any { it.id == candidate.id && it.text == candidate.text }
+    }
+    val chatEndIndex = chatVisibleMessages.size +
+        (if (state.activeToolStatus != null) 1 else 0) +
+        (if (state.contextChipLabel != null && state.browserMode == BrowserMode.None) 1 else 0)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = chatEndIndex)
     val fontFamily = LocalMiriaFontFamily.current
 
     val expandProgress by animateFloatAsState(
@@ -116,29 +141,70 @@ fun ChatScreen(
         label = "avatarAlpha"
     )
 
-    val lastMsgLen = state.messages.lastOrNull()?.text?.length ?: 0
-    LaunchedEffect(state.messages.size, lastMsgLen, effectiveBottomInset) {
-        if (state.messages.isNotEmpty()) {
-            listState.animateScrollToItem(state.messages.lastIndex)
-        }
-    }
-
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(state.palette.chatBackground())
     ) {
+    val density = LocalDensity.current
+    val dark = LocalMiriaDark.current
+    val keyboardOpenNow = imeBottom > 0.dp || simulatedImeBottom > 0.dp
+    var expandedScreenHeight by remember { mutableStateOf(maxHeight) }
+    if (!keyboardOpenNow && expandedScreenHeight != maxHeight) expandedScreenHeight = maxHeight
+    val screenHeight = if (keyboardOpenNow) maxOf(maxHeight, expandedScreenHeight) else maxHeight
+    var glanceBottom by remember(state.conversationId) { mutableIntStateOf(0) }
+    val baseHeaderBottom = (statusTop + 292.dp).coerceAtMost(screenHeight * 0.55f)
+        .coerceAtLeast(statusTop + 160.dp)
+    val glanceVisible = glanceReady && state.browserMode == BrowserMode.None &&
+        state.summarySettings.content != SummaryContent.OFF
+    val headerBottom = if (glanceVisible) maxOf(baseHeaderBottom, with(density) { glanceBottom.toDp() }) else baseHeaderBottom
+    val topScrimHeight = statusTop + 32.dp
+    val isImeVisible = imeBottom > 0.dp || simulatedImeBottom > 0.dp
+    var rootTop by remember { mutableFloatStateOf(0f) }
+    var listTop by remember { mutableFloatStateOf(0f) }
+    val capture = remember { ChatTopCapture() }
+
+    // The companion remains visible for every conversation while the keyboard is closed.
+    val hideHeader = isImeVisible
+    val headerVisibility by animateFloatAsState(
+        targetValue = if (hideHeader) 0f else 1f,
+        animationSpec = tween(if (state.reducedMotionEnabled) 0 else 220, easing = MiriaMotion.Easing),
+        label = "chatHeaderVisibility"
+    )
+    val idleTopPadding = headerBottom + 8.dp
+    val listTopPadding = idleTopPadding * headerVisibility
+
+    val lastMsgLen = state.messages.lastOrNull()?.text?.length ?: 0
+    var initiallyScrolled by remember(state.conversationId) { mutableStateOf(false) }
+    LaunchedEffect(state.conversationId, state.messages.size, lastMsgLen, effectiveBottomInset, hideHeader, chatEndIndex) {
+        if (chatVisibleMessages.isNotEmpty()) {
+            if (!initiallyScrolled || state.reducedMotionEnabled) {
+                listState.scrollToItem(chatEndIndex)
+                initiallyScrolled = true
+            } else {
+                listState.animateScrollToItem(chatEndIndex)
+            }
+        }
+    }
+
+    androidx.compose.foundation.layout.Spacer(
+        modifier = Modifier.matchParentSize().onGloballyPositioned { rootTop = it.positionInRoot().y }
+    )
         // Companion slot bleeds seamlessly to y = 0 behind status bar
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .offset(x = (-10).dp, y = 0.dp)
                 .size(width = 250.dp, height = 390.dp)
-                .graphicsLayer { alpha = avatarAlpha }
+                .graphicsLayer {
+                    alpha = avatarAlpha * headerVisibility
+                    translationY = -24.dp.toPx() * (1f - headerVisibility)
+                }
+                .then(if (hideHeader) Modifier.clearAndSetSemantics {} else Modifier)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    enabled = !isBrowserExpanded,
+                    enabled = !isBrowserExpanded && !hideHeader,
                     onClick = onAvatarClick
                 )
         ) {
@@ -160,6 +226,11 @@ fun ChatScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .fillMaxWidth(0.5f)
+                .graphicsLayer {
+                    alpha = headerVisibility
+                    translationY = -24.dp.toPx() * (1f - headerVisibility)
+                }
+                .then(if (hideHeader) Modifier.clearAndSetSemantics {} else Modifier)
                 .padding(start = 4.dp, end = 32.dp)
                 .layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints.copy(minHeight = 0))
@@ -174,7 +245,7 @@ fun ChatScreen(
                 AtAGlanceWidget(
                     items = rememberGlanceItems(state),
                     settings = state.summarySettings,
-                    onClick = onStatusClick
+                    onClick = { if (!hideHeader) onStatusClick() }
                 )
             }
         }
@@ -203,26 +274,55 @@ fun ChatScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .padding(top = listTopPadding)
         ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false),
+                    .weight(1f, fill = true)
+                    .onGloballyPositioned { listTop = it.positionInRoot().y }
+                    .clipToBounds()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        if (size.height > 0f) {
+                            val fadeHeight = statusTop.toPx() * (1f - headerVisibility) +
+                                32.dp.toPx()
+                            val fade = (fadeHeight / size.height).coerceIn(0.001f, 1f)
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    fade to Color.Black,
+                                    1f to Color.Black,
+                                    startY = 0f,
+                                    endY = size.height
+                                ),
+                                blendMode = BlendMode.DstIn
+                            )
+                        }
+                    }
+                    .drawWithContent {
+                        if (state.blurMaterialEnabled && headerVisibility < 0.99f && size.width > 0f && size.height > 0f) {
+                            capture.record(this) { this.drawContent() }
+                        }
+                        drawContent()
+                    },
                 contentPadding = PaddingValues(
                     start = 24.dp,
                     end = 24.dp,
-                    top = 12.dp,
+                    top = 12.dp + topScrimHeight * (1f - headerVisibility),
                     bottom = 14.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
                 reverseLayout = false
             ) {
-                val visibleMessages = if (state.demoModeEnabled) state.messages else state.messages.filterNot { candidate ->
-                    defaultIdleMessages().any { it.id == candidate.id && it.text == candidate.text }
-                }
+                val visibleMessages = chatVisibleMessages
                 items(visibleMessages, key = { it.id }) { msg ->
-                    ChatMessageItem(message = msg, onLongClick = { selectedMessage = msg })
+                    ChatMessageItem(
+                        message = msg,
+                        onLongClick = { selectedMessage = msg }
+                    )
                 }
 
                 if (state.activeToolStatus != null) {
@@ -253,6 +353,11 @@ fun ChatScreen(
                                 modifier = Modifier.clickable { onContextChipClick() }
                             )
                         }
+                    }
+                }
+                if (visibleMessages.isNotEmpty()) {
+                    item(key = "chat_end_anchor") {
+                        Spacer(Modifier.height(1.dp))
                     }
                 }
             }
@@ -353,6 +458,37 @@ fun ChatScreen(
                 onPlusClick = onAttachClick,
                 onMicOrSendClick = onSend,
                 modifier = Modifier.padding(bottom = effectiveBottomInset + 10.dp)
+            )
+        }
+
+        // Status-bar veil above scrolling content and the companion header.
+        val scrimColor = if (dark) Color(0xFF0E1016) else state.palette.bgTop
+        val scrimAlpha = if (isBrowserExpanded) 0f else (1f - headerVisibility)
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(topScrimHeight)
+                .graphicsLayer { alpha = scrimAlpha }
+        ) {
+            if (state.blurMaterialEnabled && !isBrowserExpanded) {
+                ChatTopBlur(
+                    capture = capture,
+                    translateY = listTop - rootTop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to scrimColor,
+                            (statusTop / topScrimHeight).coerceIn(0f, 0.9f) to scrimColor,
+                            ((statusTop / topScrimHeight) + (1f - statusTop / topScrimHeight) * 0.45f) to scrimColor.copy(alpha = 0.72f),
+                            1f to scrimColor.copy(alpha = 0f)
+                        )
+                    )
             )
         }
 

@@ -71,21 +71,7 @@ private fun SubpageScaffold(
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
 
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .tactilePress(onClick = onBack)
-                .clip(CircleShape)
-                .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
 
         Spacer(Modifier.height(18.dp))
 
@@ -123,48 +109,6 @@ private fun SubpageScaffold(
 }
 
 @Composable
-fun CreditsSettingsScreen(onBack: () -> Unit) {
-    val fontFamily = LocalMiriaFontFamily.current
-    SubpageScaffold(
-        title = stringResource(R.string.drawer_credits),
-        subtitle = stringResource(R.string.credits_subtitle),
-        onBack = onBack
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MiriaColors.Card)
-                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(20.dp))
-                    .padding(20.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = stringResource(R.string.credits_balance),
-                        fontFamily = fontFamily,
-                        fontSize = 13.5.sp,
-                        fontWeight = miriaWeight(FontWeight.Medium),
-                        color = MiriaColors.SecondaryText
-                    )
-                    Text(
-                        text = "120 C",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 30.sp,
-                        fontWeight = miriaWeight(FontWeight.Bold),
-                        color = MiriaColors.Ink
-                    )
-                }
-            }
-            SettingInfoRow(
-                label = stringResource(R.string.credits_local_mode),
-                value = stringResource(R.string.credits_unlimited)
-            )
-        }
-    }
-}
-
-@Composable
 fun DisplaySettingsScreen(
     blurEnabled: Boolean,
     reducedMotion: Boolean,
@@ -175,6 +119,7 @@ fun DisplaySettingsScreen(
     onOpenAboutLicenses: () -> Unit,
     themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
     onSelectThemeMode: (ThemeMode) -> Unit = {},
+    onOpenAdvanced: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val fontFamily = LocalMiriaFontFamily.current
@@ -281,6 +226,24 @@ fun DisplaySettingsScreen(
                         modifier = Modifier.size(18.dp)
                     )
                 }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tactilePress(onClick = onOpenAdvanced)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MiriaColors.Card)
+                    .border(1.dp, MiriaColors.Hairline, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.advanced_title),
+                    color = MiriaColors.BodyDark,
+                    fontFamily = LocalMiriaFontFamily.current,
+                    fontSize = 15.sp
+                )
             }
 
             Row(

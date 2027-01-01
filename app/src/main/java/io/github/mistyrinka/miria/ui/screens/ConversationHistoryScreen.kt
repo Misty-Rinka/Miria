@@ -70,13 +70,7 @@ fun ConversationHistoryScreen(
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(16.dp))
-        IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
-            Icon(
-                Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = MiriaColors.BodyDark
-            )
-        }
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),

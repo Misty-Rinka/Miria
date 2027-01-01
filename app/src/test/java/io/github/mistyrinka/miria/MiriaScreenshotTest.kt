@@ -152,8 +152,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = true, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onSummaryClick = {}, onCreditsClick = {}, onDisplayClick = {}, onPrivacyClick = {},
-                    onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
+                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -222,8 +221,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = false, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onSummaryClick = {}, onCreditsClick = {}, onDisplayClick = {}, onPrivacyClick = {},
-                    onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.30f
+                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.30f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -242,8 +240,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = false, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onSummaryClick = {}, onCreditsClick = {}, onDisplayClick = {}, onPrivacyClick = {},
-                    onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.50f
+                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.50f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -728,8 +725,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
                 DrawerHost(
                     isOpen = true, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onSummaryClick = {}, onCreditsClick = {}, onDisplayClick = {}, onPrivacyClick = {},
-                    onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
+                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -1108,4 +1104,182 @@ class MiriaScreenshotTest {
             MiriaStartupSplash(dark = true, animate = false)
         }
     }
+
+    @Test
+    fun screen48_question_of_day_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    QuestionOfDaySheet(onDismiss = {}, onSelectOption = {})
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    private fun longChatMessages(): List<io.github.mistyrinka.miria.model.ChatMessage> =
+        List(12) { i ->
+            io.github.mistyrinka.miria.model.ChatMessage(
+                id = "long_" + i,
+                isUser = i % 2 == 0,
+                text = if (i % 2 == 0) "第" + (i / 2 + 1) + "個問題：今天下午適合做什麼？"
+                else "可以先把手邊的事情整理一下，再到附近走走。天氣不錯的話，找個安靜的地方休息片刻也不錯。這段訊息用來確認捲動後的文字仍然清楚。"
+            )
+        }
+
+    @Test
+    fun screen49_chat_ime_long_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            demoModeEnabled = false,
+                            languageOption = MiriaLanguageOption.TRADITIONAL_CHINESE,
+                            browserMode = BrowserMode.None,
+                            messages = longChatMessages()
+                        ),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {},
+                        simulatedImeBottom = 290.dp,
+                        simulatedStatusTop = 32.dp
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen50_chat_long_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                ChatScreen(
+                    state = MiriaUiState(
+                        demoModeEnabled = false,
+                        browserMode = BrowserMode.None,
+                        messages = longChatMessages()
+                    ),
+                    onInputChange = {}, onAttachClick = {}, onSend = {},
+                    onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                    onBrowserCollapse = {}, onBrowserClose = {},
+                    simulatedStatusTop = 32.dp
+                )
+            }
+        }
+    }
+
+    @Test
+    fun screen51_advanced_system_prompt_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.AdvancedSettingsScreen(
+                        customPrompt = "", onSave = {}, onReset = {}, onBack = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen52_chat_weather_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        io.github.mistyrinka.miria.ui.components.LocalMiriaWeather provides
+                            io.github.mistyrinka.miria.core.model.WeatherForecast(
+                                time = "2027-01-02T10:00", temperature = 18.0, weatherCode = 61,
+                                hourly = emptyList()
+                            )
+                    ) {
+                        ChatScreen(
+                            state = MiriaUiState(
+                                demoModeEnabled = false,
+                                languageOption = MiriaLanguageOption.TRADITIONAL_CHINESE,
+                                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                                browserMode = BrowserMode.None,
+                                messages = emptyList()
+                            ),
+                            onInputChange = {}, onAttachClick = {}, onSend = {},
+                            onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                            onBrowserCollapse = {}, onBrowserClose = {}
+                        )
+                    }
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen53_weather_settings_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.SummarySettingsScreen(
+                        palette = MiriaPalettes.DawnMist,
+                        settings = SummarySettings(),
+                        glanceItems = emptyList(),
+                        onSettingsChange = {},
+                        onDone = {},
+                        weatherSettingsContent = {
+                            io.github.mistyrinka.miria.ui.screens.WeatherSettingsSection(
+                                settings = io.github.mistyrinka.miria.core.model.WeatherSettings(
+                                    city = io.github.mistyrinka.miria.core.model.WeatherCity("台北", 25.033, 121.5654),
+                                    alertsEnabled = true
+                                ),
+                                onSearch = { emptyList() },
+                                onCitySelected = {},
+                                onAlertsChanged = {}
+                            )
+                        }
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+
+    @Test
+    fun screen54_settings_hub_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.SettingsScreen(onSelect = {}, onBack = {})
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen55_character_picker_dark() {
+        paparazzi.snapshot {
+            MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen(
+                    selected = MiriaPalettes.DawnMist,
+                    onSelect = {},
+                    onDone = {}
+                )
+            }
+        }
+    }
+
 }

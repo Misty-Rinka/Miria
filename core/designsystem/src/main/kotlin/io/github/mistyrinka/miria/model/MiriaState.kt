@@ -18,14 +18,16 @@ enum class MiriaScreen {
     SummarySettings,
     ModelsSettings,
     MemorySettings,
-    Credits,
+    Usage,
     Display,
     FontSettings,
     AboutLicenses,
     Privacy,
     Permissions,
     History,
-    Language
+    Language,
+    Advanced,
+    Settings
 }
 
 enum class BrowserMode {

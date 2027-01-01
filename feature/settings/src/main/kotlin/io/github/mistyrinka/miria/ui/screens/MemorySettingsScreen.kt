@@ -79,21 +79,7 @@ fun MemorySettingsScreen(
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
 
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .tactilePress(onClick = onBack)
-                .clip(CircleShape)
-                .background(Color(0x12000000)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
 
         Spacer(Modifier.height(16.dp))
 

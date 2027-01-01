@@ -92,6 +92,13 @@ fun CallScreen(
                 .size(width = 230.pt, height = 260.pt)
         )
 
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(
+            onClick = onHangUp,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 24.dp, top = statusTop + 16.dp)
+        )
+
         // Right call header respecting status bar inset
         Column(
             modifier = Modifier

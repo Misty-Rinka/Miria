@@ -68,25 +68,7 @@ fun AboutLicensesScreen(
                 )
                 .verticalScroll(rememberScrollState())
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.pt)
-                    .tactilePress(onClick = onBack)
-                    .featheredBackground(
-                        color = MiriaColors.InputFill,
-                        cornerRadius = 999.dp,
-                        featherRadius = 5.dp,
-                        inset = 1.5.dp
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ChevronLeft,
-                    contentDescription = "Back",
-                    tint = MiriaColors.BodyDark,
-                    modifier = Modifier.size(22.pt)
-                )
-            }
+            io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
 
             Spacer(modifier = Modifier.height(18.pt))
 

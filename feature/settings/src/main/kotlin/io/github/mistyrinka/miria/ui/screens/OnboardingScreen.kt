@@ -229,7 +229,8 @@ fun OnboardingScreen(
                             PermissionsReviewContent(status = permissionStatus, onGrant = onGrantPermission)
                             Spacer(Modifier.height(4.dp))
                             val optionalPending = permissionStatus.notifications == PermissionGrantState.NOT_GRANTED ||
-                                permissionStatus.microphone == PermissionGrantState.NOT_GRANTED
+                                permissionStatus.microphone == PermissionGrantState.NOT_GRANTED ||
+                                permissionStatus.location == PermissionGrantState.NOT_GRANTED
                             if (optionalPending) {
                             MiriaSoftButton(
                                 text = stringResource(R.string.perm_grant_all),

@@ -56,7 +56,8 @@ data class MiriaAppSettings(
     val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
     val autoMemoryExtraction: Boolean = true,
     val onboardingCompleted: Boolean = false,
-    val themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM
+    val themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
+    val customSystemPrompt: String = ""
 ) {
     val activeProvider: ProviderConfig?
         get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()
@@ -77,6 +78,7 @@ class MiriaAppPreferences(private val context: Context) {
     private val keyAutoMemory = booleanPreferencesKey("auto_memory_extraction")
     private val keyOnboardingDone = booleanPreferencesKey("onboarding_completed")
     private val keyThemeMode = stringPreferencesKey("theme_mode")
+    private val keyCustomSystemPrompt = stringPreferencesKey("custom_system_prompt")
 
     val settingsFlow: Flow<MiriaAppSettings> = context.miriaAppDataStore.data.map { prefs ->
         val providers = prefs[keyProviders]?.let { raw ->
@@ -98,7 +100,8 @@ class MiriaAppPreferences(private val context: Context) {
             memoryStorageMode = memMode,
             autoMemoryExtraction = prefs[keyAutoMemory] ?: true,
             onboardingCompleted = prefs[keyOnboardingDone] ?: false,
-            themeMode = ThemeMode.parse(prefs[keyThemeMode])
+            themeMode = ThemeMode.parse(prefs[keyThemeMode]),
+            customSystemPrompt = prefs[keyCustomSystemPrompt].orEmpty()
         )
     }
 
@@ -187,6 +190,13 @@ class MiriaAppPreferences(private val context: Context) {
     suspend fun setThemeMode(mode: ThemeMode) {
         context.miriaAppDataStore.edit { prefs ->
             prefs[keyThemeMode] = mode.name
+        }
+    }
+
+    suspend fun setCustomSystemPrompt(prompt: String) {
+        context.miriaAppDataStore.edit { prefs ->
+            if (prompt.isBlank()) prefs.remove(keyCustomSystemPrompt)
+            else prefs[keyCustomSystemPrompt] = prompt.trim()
         }
     }
 }

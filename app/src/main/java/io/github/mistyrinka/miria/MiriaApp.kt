@@ -74,7 +74,6 @@ import io.github.mistyrinka.miria.ui.screens.AttachmentSheet
 import io.github.mistyrinka.miria.ui.screens.CallScreen
 import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
 import io.github.mistyrinka.miria.ui.screens.ChatScreen
-import io.github.mistyrinka.miria.ui.screens.CreditsSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.DisplaySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.DrawerHost
 import io.github.mistyrinka.miria.ui.screens.FocusedCharacterScreen
@@ -93,6 +92,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import java.util.UUID
 
 @Composable
@@ -121,6 +121,37 @@ fun MiriaApp(
     }
     var startupFontReady by remember { mutableStateOf(false) }
     var startupLanguageReady by remember { mutableStateOf(false) }
+    var customSystemPrompt by remember { mutableStateOf("") }
+    var advancedReturnScreen by remember { mutableStateOf(MiriaScreen.Chat) }
+    var fromSettingsHub by remember { mutableStateOf(false) }
+    val weatherPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.WeatherPreferences(baseContext) }
+    val weatherClient = remember { io.github.mistyrinka.miria.data.OpenMeteoClient() }
+    var weatherSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.WeatherSettings()) }
+    var weather by remember { mutableStateOf<io.github.mistyrinka.miria.core.model.WeatherForecast?>(null) }
+    LaunchedEffect(weatherPrefs) {
+        weatherPrefs.flow.collect { savedWeather ->
+            weatherSettings = savedWeather
+            io.github.mistyrinka.miria.WeatherReminderWorker.sync(
+                baseContext,
+                savedWeather.effectiveCity(io.github.mistyrinka.miria.data.CoarseLocation.hasPermission(baseContext)) != null && savedWeather.alertsEnabled
+            )
+        }
+    }
+    LaunchedEffect(weatherSettings.useCurrentLocation, weatherSettings.city, weatherSettings.currentLocation) {
+        weather = null
+        val city = weatherSettings.effectiveCity(io.github.mistyrinka.miria.data.CoarseLocation.hasPermission(baseContext)) ?: return@LaunchedEffect
+        while (true) {
+            try {
+                weather = weatherClient.forecast(city)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep the last available forecast until the next refresh.
+            }
+            delay(30 * 60 * 1000L)
+        }
+    }
+
     var themeMode by remember { mutableStateOf(initialThemeMode) }
     val usageRepo = remember(db) { UsageRepository(db.usageDao()) }
     var usageRecords by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.UsageRecord>>(emptyList()) }
@@ -140,6 +171,42 @@ fun MiriaApp(
     }
     LaunchedEffect(permissionRefresh) {
         permissionStatus = MiriaPermissions.read(baseContext)
+    }
+    val weatherLocationGranted = permissionStatus.location == io.github.mistyrinka.miria.ui.screens.PermissionGrantState.GRANTED ||
+        io.github.mistyrinka.miria.data.CoarseLocation.hasPermission(baseContext)
+    LaunchedEffect(weatherSettings.useCurrentLocation, weatherLocationGranted, permissionRefresh) {
+        io.github.mistyrinka.miria.WeatherReminderWorker.sync(
+            baseContext,
+            weatherSettings.effectiveCity(weatherLocationGranted) != null && weatherSettings.alertsEnabled
+        )
+        if (!weatherSettings.useCurrentLocation || !weatherLocationGranted) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(if (weatherSettings.currentLocation != null) 1500L else 0L)
+            val saved = weatherSettings
+            val option = languagePrefs.languageOptionFlow.first()
+            val localized = MiriaLanguagePreferences.createLocalizedContext(baseContext, option)
+            val result = io.github.mistyrinka.miria.data.CoarseLocation.resolve(
+                baseContext,
+                java.util.Locale.forLanguageTag(localized.getString(R.string.miria_locale)),
+                localized.getString(R.string.weather_current_location)
+            )
+            if (result != null && result != saved.currentLocation) weatherPrefs.refreshCurrentLocation(result)
+            kotlinx.coroutines.delay(30 * 60 * 1000L)
+        }
+    }
+    LaunchedEffect(weatherLocationGranted, weatherSettings.useCurrentLocation) {
+        if (weatherLocationGranted && weatherSettings.useCurrentLocation) {
+            val city = weatherSettings.currentLocation
+            if (city != null && weather == null) {
+                try {
+                    val fetched = weatherClient.forecast(city)
+                    if (weatherSettings.effectiveCity(true) == city) weather = fetched
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                }
+            }
+        }
     }
     LaunchedEffect(usageRepo) {
         usageRepo.observeAll().collect { usageRecords = it }
@@ -164,6 +231,7 @@ fun MiriaApp(
                 onFailure = { OpenRouterOAuthUiResult(error = it.message ?: "exchange failed") }
             )
         }
+        fromSettingsHub = false
         state = state.copy(screen = MiriaScreen.ModelsSettings)
     }
 
@@ -271,6 +339,7 @@ fun MiriaApp(
                 screen = if (showOnboarding) MiriaScreen.Onboarding else state.screen
             )
             themeMode = saved.themeMode
+            customSystemPrompt = saved.customSystemPrompt
             appPrefs.startupTheme.write(saved.themeMode)
             if (first) {
                 try {
@@ -355,7 +424,7 @@ fun MiriaApp(
         }
     }
 
-    fun sendRealAiTurn(prompt: String) {
+    fun sendRealAiTurn(prompt: String, immediateMemory: MemoryEntry? = null) {
         val providerCfg = state.activeProvider
         if (providerCfg == null) {
             state = state.copy(
@@ -391,6 +460,7 @@ fun MiriaApp(
                 conversationSession.markActive(convId)
                 conversationRepo.appendMessage(convId, MessageRole.USER, prompt, id = userMsgId)
 
+                if (immediateMemory != null) saveQuestionPreference(memoryStore, immediateMemory)
                 val recalled = if (state.memoryEnabled) {
                     memoryRetriever.recall(prompt, mode = state.memoryStorageMode, limit = 6)
                 } else {
@@ -398,7 +468,11 @@ fun MiriaApp(
                 }
                 val systemPrompt = ContextBuilder.buildSystemPrompt(
                     characterName = state.palette.name,
-                    recalledMemories = recalled
+                    recalledMemories = if (immediateMemory != null)
+                        (listOf(immediateMemory) + recalled.filterNot { it.id == immediateMemory.id })
+                    else recalled,
+                    appLocale = localizedContext.getString(R.string.miria_locale),
+                    customSystemPrompt = customSystemPrompt,
                 )
 
                 val history = updatedMessages
@@ -504,7 +578,7 @@ fun MiriaApp(
         }
     }
 
-    fun handleSendPrompt(prompt: String) {
+    fun handleSendPrompt(prompt: String, immediateMemory: MemoryEntry? = null) {
         val trimmed = prompt.trim()
         if (trimmed.isEmpty() || state.isStreaming || !conversationReady || conversationTransition) return
 
@@ -523,12 +597,12 @@ fun MiriaApp(
                     ) + ChatMessage(
                         id = "a_$nextIdx",
                         isUser = false,
-                        text = "Got it — I’ll keep that in mind."
+                        text = localizedContext.getString(R.string.chat_demo_saved_reply)
                     )
                 )
             }
         } else {
-            sendRealAiTurn(trimmed)
+            sendRealAiTurn(trimmed, immediateMemory)
         }
     }
 
@@ -635,8 +709,12 @@ fun MiriaApp(
                 state.browserMode == BrowserMode.Expanded -> state.copy(browserMode = BrowserMode.Collapsed, showExitHintPill = false)
                 state.screen == MiriaScreen.FontSettings || state.screen == MiriaScreen.AboutLicenses ->
                     state.copy(screen = MiriaScreen.Display, showExitHintPill = false)
+                state.screen == MiriaScreen.Advanced ->
+                    state.copy(screen = advancedReturnScreen, showExitHintPill = false)
                 state.screen == MiriaScreen.Permissions ->
                     state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
+                state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy) && fromSettingsHub ->
+                    state.copy(screen = MiriaScreen.Settings, showExitHintPill = false)
                 state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat, showExitHintPill = false)
                 else -> state
             }
@@ -654,7 +732,18 @@ fun MiriaApp(
         }
     }
 
-    CompositionLocalProvider(LocalContext provides localizedContext) {
+    // Preserve the activity chain so permission launchers work in every app language.
+    val composeLocalizedContext = remember(baseContext, localizedContext) {
+        if (localizedContext === baseContext) baseContext
+        else object : android.content.ContextWrapper(baseContext) {
+            override fun getResources(): android.content.res.Resources = localizedContext.resources
+            override fun getAssets(): android.content.res.AssetManager = localizedContext.assets
+        }
+    }
+    CompositionLocalProvider(
+        LocalContext provides composeLocalizedContext,
+        io.github.mistyrinka.miria.ui.components.LocalMiriaWeather provides weather.takeIf { !weatherSettings.useCurrentLocation || weatherLocationGranted }
+    ) {
         val configuredDark = androidx.compose.foundation.isSystemInDarkTheme()
         val appCompatMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode()
         // The activity may have launched with an explicit theme. Preserve the real
@@ -794,29 +883,18 @@ fun MiriaApp(
                                         state = state.copy(isDrawerOpen = false, screen = MiriaScreen.History)
                                     }
                                 },
-                                onModelsClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.ModelsSettings)
-                                },
                                 onMemoryClick = {
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.MemorySettings)
                                 },
                                 onCharacterClick = {
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.CharacterPicker)
                                 },
-                                onSummaryClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.SummarySettings)
+                                onUsageClick = {
+                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Usage)
                                 },
-                                onCreditsClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Credits)
-                                },
-                                onDisplayClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Display)
-                                },
-                                onPrivacyClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Privacy)
-                                },
-                                onLanguageClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Language)
+                                onSettingsClick = {
+                                    fromSettingsHub = true
+                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Settings)
                                 },
                                 onSignOutClick = {
                                     state = state.copy(isDrawerOpen = false, isSignOutDialogOpen = true)
@@ -830,7 +908,7 @@ fun MiriaApp(
                                     onSend = { handleSendPrompt(state.inputText) },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                     onAvatarClick = { state = state.copy(screen = MiriaScreen.Focused) },
-                                    onStatusClick = { state = state.copy(screen = MiriaScreen.SummarySettings) },
+                                    onStatusClick = { fromSettingsHub = false; state = state.copy(screen = MiriaScreen.SummarySettings) },
                                     onBrowserExpand = { state = state.copy(browserMode = BrowserMode.Expanded) },
                                     onBrowserCollapse = { state = state.copy(browserMode = BrowserMode.Collapsed) },
                                     onBrowserClose = {
@@ -913,7 +991,7 @@ fun MiriaApp(
                                 onRerunOnboarding = {
                                     state = state.copy(screen = MiriaScreen.Onboarding)
                                 },
-                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
                             )
                         }
 
@@ -1009,11 +1087,27 @@ fun MiriaApp(
                                 settings = state.summarySettings,
                                 glanceItems = io.github.mistyrinka.miria.ui.components.rememberGlanceItems(state, allowDemo = conversationReady),
                                 onSettingsChange = { state = state.copy(summarySettings = it) },
-                                onDone = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onDone = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) },
+                                weatherSettingsContent = {
+                                    io.github.mistyrinka.miria.ui.screens.WeatherSettingsSection(
+                                        settings = weatherSettings,
+                                        onSearch = { query ->
+                                            val tag = localizedContext.getString(R.string.miria_locale)
+                                            weatherClient.searchCities(query, tag.substringBefore('-'))
+                                        },
+                                        onCitySelected = { city -> scope.launch { weatherPrefs.setCity(city) } },
+                                        onAlertsChanged = { enabled -> scope.launch { weatherPrefs.setAlertsEnabled(enabled) } },
+                                        onCurrentLocationSelected = { city ->
+                                            permissionStatus = MiriaPermissions.read(baseContext)
+                                            scope.launch { weatherPrefs.setCurrentLocation(city) }
+                                        },
+                                        onFollowedCityMode = { scope.launch { weatherPrefs.useFollowedCity() } }
+                                    )
+                                }
                             )
                         }
 
-                        MiriaScreen.Credits -> {
+                        MiriaScreen.Usage -> {
                             val startOfToday = java.util.Calendar.getInstance().apply {
                                 set(java.util.Calendar.HOUR_OF_DAY, 0)
                                 set(java.util.Calendar.MINUTE, 0)
@@ -1037,13 +1131,17 @@ fun MiriaApp(
                                 onToggleReducedMotion = { state = state.copy(reducedMotionEnabled = it) },
                                 onOpenFontSettings = { state = state.copy(screen = MiriaScreen.FontSettings) },
                                 onOpenAboutLicenses = { state = state.copy(screen = MiriaScreen.AboutLicenses) },
+                                onOpenAdvanced = {
+                                    advancedReturnScreen = MiriaScreen.Display
+                                    state = state.copy(screen = MiriaScreen.Advanced)
+                                },
                                 themeMode = themeMode,
                                 onSelectThemeMode = { mode ->
                                     themeMode = mode
                                     appPrefs.startupTheme.write(mode)
                                     scope.launch { appPrefs.setThemeMode(mode) }
                                 },
-                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
                             )
                         }
 
@@ -1071,7 +1169,7 @@ fun MiriaApp(
                                 onToggleVoice = { state = state.copy(onDeviceVoiceEnabled = it) },
                                 onToggleMemory = { state = state.copy(memoryEnabled = it) },
                                 onOpenPermissions = { state = state.copy(screen = MiriaScreen.Permissions) },
-                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
                             )
                         }
 
@@ -1100,6 +1198,35 @@ fun MiriaApp(
                             )
                         }
 
+                        MiriaScreen.Advanced -> {
+                            io.github.mistyrinka.miria.ui.screens.AdvancedSettingsScreen(
+                                customPrompt = customSystemPrompt,
+                                onSave = { prompt ->
+                                    customSystemPrompt = prompt
+                                    scope.launch { appPrefs.setCustomSystemPrompt(prompt) }
+                                },
+                                onReset = {
+                                    customSystemPrompt = ""
+                                    scope.launch { appPrefs.setCustomSystemPrompt("") }
+                                },
+                                onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.Settings -> {
+                            io.github.mistyrinka.miria.ui.screens.SettingsScreen(
+                                onSelect = { selectedScreen ->
+                                    fromSettingsHub = true
+                                    if (selectedScreen == MiriaScreen.Advanced) advancedReturnScreen = MiriaScreen.Settings
+                                    state = state.copy(screen = selectedScreen)
+                                },
+                                onBack = {
+                                    fromSettingsHub = false
+                                    state = state.copy(screen = MiriaScreen.Chat)
+                                }
+                            )
+                        }
+
                         MiriaScreen.Language -> {
                             LanguageSettingsScreen(
                                 selected = state.languageOption,
@@ -1107,7 +1234,7 @@ fun MiriaApp(
                                     state = state.copy(languageOption = option)
                                     scope.launch { languagePrefs.setLanguageOption(option) }
                                 },
-                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
+                                onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
                             )
                         }
                     }
@@ -1137,6 +1264,7 @@ fun MiriaApp(
                             }
                         },
                         onManageModels = {
+                            fromSettingsHub = false
                             state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.ModelsSettings)
                         },
                         onDismiss = { state = state.copy(isAttachmentSheetOpen = false) },
@@ -1170,9 +1298,34 @@ fun MiriaApp(
                 ) {
                     QuestionOfDaySheet(
                         onDismiss = { state = state.copy(isQuestionSheetOpen = false) },
-                        onSelectOption = { choice ->
-                            state = state.copy(isQuestionSheetOpen = false)
-                            appendLocalUserMessage(choice)
+                        onSelectOption = {},
+                        onAnswer = { question, choice ->
+                            if (state.isQuestionSheetOpen && !state.isStreaming &&
+                                conversationReady && !conversationTransition
+                            ) {
+                                val demo = state.demoModeEnabled
+                                submitQuestionOfDay(
+                                    choice = choice,
+                                    memoryText = localizedContext.getString(R.string.qotd_memory, question, choice.trim()),
+                                    saveMemory = state.memoryEnabled,
+                                    close = {
+                                        state = state.copy(
+                                            isQuestionSheetOpen = false,
+                                            isDrawerOpen = false,
+                                            screen = MiriaScreen.Chat
+                                        )
+                                    },
+                                    save = { entry ->
+                                        if (demo) scope.launch { saveQuestionPreference(memoryStore, entry) }
+                                    },
+                                    send = { text, entry ->
+                                        if (!demo && state.activeProvider == null && entry != null) {
+                                            scope.launch { saveQuestionPreference(memoryStore, entry) }
+                                        }
+                                        handleSendPrompt(text, entry)
+                                    }
+                                )
+                            }
                         }
                     )
                 }

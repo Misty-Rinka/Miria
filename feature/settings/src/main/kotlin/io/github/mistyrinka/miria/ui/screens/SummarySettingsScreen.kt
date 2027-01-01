@@ -72,7 +72,8 @@ fun SummarySettingsScreen(
     glanceItems: List<GlanceItem>,
     onSettingsChange: (SummarySettings) -> Unit,
     onDone: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    weatherSettingsContent: (@Composable () -> Unit)? = null
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -84,7 +85,9 @@ fun SummarySettingsScreen(
             .background(MiriaColors.Card)
             .padding(horizontal = 24.dp)
     ) {
-        Spacer(Modifier.height(statusTop + 14.dp))
+        Spacer(Modifier.height(statusTop + 16.dp))
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onDone)
+        Spacer(Modifier.height(12.dp))
 
         // Live preview card rendering the real AtAGlanceWidget
         Box(
@@ -146,6 +149,8 @@ fun SummarySettingsScreen(
                     color = MiriaColors.SecondaryText
                 )
             }
+
+            weatherSettingsContent?.invoke()
 
             OptionGroup(
                 icon = Icons.Outlined.Tune,

@@ -26,6 +26,7 @@ android {
 dependencies {
     api(project(":core:model"))
     api(project(":core:memory"))
+    implementation(libs.okhttp)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.datastore.preferences)
@@ -36,5 +37,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
 }

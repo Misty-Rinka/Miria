@@ -70,24 +70,10 @@ fun UsageSettingsScreen(
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .tactilePress(onClick = onBack)
-                .clip(CircleShape)
-                .background(Color(0x12000000)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
         Spacer(Modifier.height(18.dp))
         Text(
-            text = stringResource(R.string.drawer_credits),
+            text = stringResource(R.string.drawer_usage),
             fontFamily = fontFamily,
             fontSize = 24.sp,
             fontWeight = miriaWeight(FontWeight.SemiBold),

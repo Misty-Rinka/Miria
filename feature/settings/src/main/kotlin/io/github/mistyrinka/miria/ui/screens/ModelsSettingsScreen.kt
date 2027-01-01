@@ -312,21 +312,7 @@ fun ModelsSettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .tactilePress(onClick = { if (showEditor) showEditor = false else onBack() })
-                    .clip(CircleShape)
-                    .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MiriaColors.BodyDark,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = { if (showEditor) showEditor = false else onBack() })
 
             if (!showEditor) {
                 MiriaSoftButton(

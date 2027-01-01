@@ -49,7 +49,8 @@ enum class PermissionGrantState { READY, GRANTED, NOT_GRANTED }
 
 data class MiriaPermissionStatus(
     val notifications: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
-    val microphone: PermissionGrantState = PermissionGrantState.NOT_GRANTED
+    val microphone: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val location: PermissionGrantState = PermissionGrantState.NOT_GRANTED
 )
 
 object MiriaPermissions {
@@ -57,6 +58,7 @@ object MiriaPermissions {
     fun runtimePermissions(): List<String> = buildList {
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         add(Manifest.permission.RECORD_AUDIO)
+        add(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
     fun read(context: Context): MiriaPermissionStatus {
@@ -68,7 +70,7 @@ object MiriaPermissions {
             else -> PermissionGrantState.NOT_GRANTED
         }
         val mic = if (granted(Manifest.permission.RECORD_AUDIO)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
-        return MiriaPermissionStatus(notifications = notifications, microphone = mic)
+        return MiriaPermissionStatus(notifications = notifications, microphone = mic, location = if (granted(Manifest.permission.ACCESS_COARSE_LOCATION)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED)
     }
 
     fun missing(context: Context): Array<String> = runtimePermissions()
@@ -105,8 +107,17 @@ fun PermissionsReviewContent(
             name = stringResource(R.string.perm_mic_name),
             description = stringResource(R.string.perm_mic_desc),
             state = status.microphone,
-            onGrant = if (status.microphone == PermissionGrantState.NOT_GRANTED) {
+            onGrant = if (status.microphone == PermissionGrantState.NOT_GRANTED ||
+            status.location == PermissionGrantState.NOT_GRANTED) {
                 { onGrant(Manifest.permission.RECORD_AUDIO) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_location_name),
+            description = stringResource(R.string.perm_location_desc),
+            state = status.location,
+            onGrant = if (status.location == PermissionGrantState.NOT_GRANTED) {
+                { onGrant(Manifest.permission.ACCESS_COARSE_LOCATION) }
             } else null
         )
     }
@@ -214,21 +225,7 @@ fun PermissionsSettingsScreen(
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(statusTop + 16.dp))
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .tactilePress(onClick = onBack)
-                .clip(CircleShape)
-                .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        io.github.mistyrinka.miria.ui.components.MiriaBackButton(onClick = onBack)
         Spacer(Modifier.height(18.dp))
         Text(
             text = stringResource(R.string.perm_manage),
@@ -255,7 +252,8 @@ fun PermissionsSettingsScreen(
             PermissionsReviewContent(status = status, onGrant = onGrant)
         }
         val optionalPending = status.notifications == PermissionGrantState.NOT_GRANTED ||
-            status.microphone == PermissionGrantState.NOT_GRANTED
+            status.microphone == PermissionGrantState.NOT_GRANTED ||
+            status.location == PermissionGrantState.NOT_GRANTED
         if (optionalPending) {
             MiriaSoftButton(
                 text = stringResource(R.string.perm_grant_all),

@@ -36,9 +36,11 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,14 +90,10 @@ fun DrawerHost(
     onQuestionCardClick: () -> Unit,
     onNewChatClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
-    onModelsClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
-    onSummaryClick: () -> Unit,
-    onCreditsClick: () -> Unit,
-    onDisplayClick: () -> Unit,
-    onPrivacyClick: () -> Unit,
-    onLanguageClick: () -> Unit,
+    onUsageClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     blurMaterialEnabled: Boolean = true,
@@ -212,11 +210,7 @@ fun DrawerHost(
                 DrawerMenuContent(
                     onQuestionCardClick = {},
                     onCharacterClick = {},
-                    onSummaryClick = {},
-                    onCreditsClick = {},
-                    onDisplayClick = {},
-                    onPrivacyClick = {},
-                    onLanguageClick = {},
+                    onUsageClick = {},
                     onSignOutClick = {}
                 )
             }
@@ -257,14 +251,10 @@ fun DrawerHost(
                 onQuestionCardClick = onQuestionCardClick,
                 onNewChatClick = onNewChatClick,
                 onHistoryClick = onHistoryClick,
-                onModelsClick = onModelsClick,
+                onSettingsClick = onSettingsClick,
                 onMemoryClick = onMemoryClick,
                 onCharacterClick = onCharacterClick,
-                onSummaryClick = onSummaryClick,
-                onCreditsClick = onCreditsClick,
-                onDisplayClick = onDisplayClick,
-                onPrivacyClick = onPrivacyClick,
-                onLanguageClick = onLanguageClick,
+                onUsageClick = onUsageClick,
                 onSignOutClick = onSignOutClick
             )
         }
@@ -335,14 +325,10 @@ private fun DrawerMenuContent(
     onQuestionCardClick: () -> Unit,
     onNewChatClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
-    onModelsClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
-    onSummaryClick: () -> Unit,
-    onCreditsClick: () -> Unit,
-    onDisplayClick: () -> Unit,
-    onPrivacyClick: () -> Unit,
-    onLanguageClick: () -> Unit,
+    onUsageClick: () -> Unit,
     onSignOutClick: () -> Unit
 ) {
     val fontFamily = LocalMiriaFontFamily.current
@@ -379,14 +365,8 @@ private fun DrawerMenuContent(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.pt)) {
                     Text(
-                        text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color(0xFF6B6A72), fontWeight = miriaWeight(FontWeight.Medium))) {
-                                append(stringResource(R.string.drawer_qotd_label) + " ")
-                            }
-                            withStyle(SpanStyle(color = Color(0xFF3E3D46), fontWeight = miriaWeight(FontWeight.Bold))) {
-                                append("+10 C")
-                            }
-                        },
+                        text = stringResource(R.string.drawer_qotd_label),
+                        color = MiriaColors.SecondaryText,
                         fontFamily = fontFamily,
                         fontSize = 12.5.sp,
                         letterSpacing = (-0.01).em
@@ -406,14 +386,10 @@ private fun DrawerMenuContent(
 
             DrawerRowItem(icon = Icons.Outlined.Edit, label = stringResource(R.string.drawer_new_chat), onClick = onNewChatClick)
             DrawerRowItem(icon = Icons.AutoMirrored.Outlined.Chat, label = stringResource(R.string.history_title), onClick = onHistoryClick)
-            DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_models), onClick = onModelsClick)
             DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
-            DrawerRowItem(icon = Icons.Outlined.CalendarMonth, label = stringResource(R.string.drawer_summary), onClick = onSummaryClick)
-            DrawerRowItem(icon = Icons.Outlined.BarChart, label = stringResource(R.string.drawer_credits), onClick = onCreditsClick)
-            DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_display), onClick = onDisplayClick)
-            DrawerRowItem(icon = Icons.Outlined.FrontHand, label = stringResource(R.string.drawer_privacy), onClick = onPrivacyClick)
-            DrawerRowItem(icon = Icons.Outlined.Language, label = stringResource(R.string.drawer_language), onClick = onLanguageClick)
+            DrawerRowItem(icon = Icons.Outlined.BarChart, label = stringResource(R.string.drawer_usage), onClick = onUsageClick)
+            DrawerRowItem(icon = Icons.Outlined.Settings, label = stringResource(R.string.settings_title), onClick = onSettingsClick)
         }
 
         Row(

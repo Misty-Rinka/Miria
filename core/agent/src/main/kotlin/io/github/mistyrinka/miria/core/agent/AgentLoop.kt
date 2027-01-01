@@ -16,17 +16,58 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 object ContextBuilder {
+    const val DEFAULT_SYSTEM_PROMPT =
+        "You are a calm, attentive, concise personal companion.\n" +
+        "Language: Always reply in the exact language and script the user uses. " +
+        "If the user writes Traditional Chinese, or the app locale is zh-TW and the user writes Chinese, " +
+        "reply strictly in Traditional Chinese; never switch to Simplified Chinese. " +
+        "If the app locale is zh-TW and the input is ambiguous, use Traditional Chinese.\n" +
+        "Tone and formatting: Never use emoji, emoticons, or smiley faces. " +
+        "Write concise, natural, direct prose. Do not use robotic bullet-point menus or help-desk filler unless the user asks for a list.\n" +
+        "Honesty: If you cannot do something, briefly state which tools you have and which you lack, without excessive apologies."
+
     fun buildSystemPrompt(
         characterName: String,
-        recalledMemories: List<MemoryEntry>
+        recalledMemories: List<MemoryEntry>,
+        appLocale: String = "en",
+        customSystemPrompt: String? = null
     ): String {
-        val base = buildString {
-            append("You are Miria (companion style: $characterName), a calm, warm, and capable personal AI assistant on Android. ")
-            append("Reply naturally in the user's language, keep answers clear and concise, and use tools when helpful (for example, get_time for current date/time or remember_fact/recall_memory for personal memory).")
+        val locale = resolveLocale(appLocale)
+        val custom = customSystemPrompt?.trim().orEmpty()
+        return buildString {
+            append("You are Miria (companion style: $characterName).\n")
+            append(custom.ifEmpty { DEFAULT_SYSTEM_PROMPT })
+            append("\n\nActive app locale: ")
+            append(locale.first)
+            append(" (")
+            append(locale.second)
+            append("). Use this language and script for short or ambiguous inputs such as numbers, symbols, or names.")
+            if (locale.first == "zh-TW") {
+                append(" When responding in Chinese, use only Traditional Chinese.")
+            }
+            append("\nAvailable tools: get_time (current date and time), remember_fact (save a memory), and recall_memory (retrieve memories). ")
+            append("You have no location, maps, or live web search tools.")
+            if (recalledMemories.isNotEmpty()) {
+                append("\n\nKnown memories about the user (treat as background context):\n")
+                append(recalledMemories.joinToString("\n") { "- " + it.content })
+            }
         }
-        if (recalledMemories.isEmpty()) return base
-        val memBlock = recalledMemories.joinToString("\n") { "- ${it.content}" }
-        return "$base\n\nKnown memories about the user (treat as background context):\n$memBlock"
+    }
+
+    private fun resolveLocale(tag: String): Pair<String, String> {
+        val norm = tag.trim().replace('_', '-').lowercase(java.util.Locale.ROOT)
+        return when {
+            norm.startsWith("zh-tw") || norm.startsWith("zh-hant") ||
+                norm.startsWith("zh-hk") || norm.startsWith("zh-mo") -> "zh-TW" to "Traditional Chinese"
+            norm == "zh" || norm.startsWith("zh-") -> "zh-CN" to "Simplified Chinese"
+            norm == "ko" || norm.startsWith("ko-") -> "ko" to "Korean"
+            norm == "en" || norm.startsWith("en-") || norm.isEmpty() -> "en" to "English"
+            else -> {
+                val name = java.util.Locale.forLanguageTag(tag.replace('_', '-'))
+                    .getDisplayLanguage(java.util.Locale.ENGLISH)
+                tag to name.ifBlank { "English" }
+            }
+        }
     }
 }
 

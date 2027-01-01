@@ -61,13 +61,17 @@ fun CharacterPickerScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = maxOf(statusTop + 12.dp, 60.pt))
+                .padding(top = statusTop + 16.dp)
         ) {
+            io.github.mistyrinka.miria.ui.components.MiriaBackButton(
+                onClick = onDone,
+                modifier = Modifier.padding(start = 24.dp, bottom = 12.dp)
+            )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 19.pt)
-                    .height(264.pt)
+                    .height(222.pt)
                     .featheredBackground(
                         color = selected.tileColor,
                         cornerRadius = 68.pt,

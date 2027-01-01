@@ -217,6 +217,7 @@ fun AtAGlanceWidget(
                             fontFamily = fontFamily
                         )
                     }
+                    GlanceWeather(color = primaryColor, scale = sizeScale)
                 }
             }
 
@@ -253,6 +254,7 @@ fun AtAGlanceWidget(
                             fontFamily = fontFamily
                         )
                     }
+                    GlanceWeather(color = primaryColor, scale = sizeScale)
                 }
             }
 
@@ -286,6 +288,7 @@ fun AtAGlanceWidget(
                             fontFamily = fontFamily
                         )
                     }
+                    GlanceWeather(color = primaryColor, scale = sizeScale)
                 }
             }
 
@@ -326,6 +329,7 @@ fun AtAGlanceWidget(
                                 fontFamily = fontFamily
                             )
                         }
+                        GlanceWeather(color = pillPrimary, scale = sizeScale)
                     }
                 }
             }
