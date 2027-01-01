@@ -137,7 +137,7 @@ private fun PermissionRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(MiriaColors.CardMuted)
-            .border(1.dp, Color(0x12000000), RoundedCornerShape(18.dp))
+            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000)), RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -175,9 +175,9 @@ private fun PermissionRow(
 @Composable
 private fun StatusBadge(state: PermissionGrantState) {
     val (label, bg, fg) = when (state) {
-        PermissionGrantState.READY -> Triple(stringResource(R.string.perm_status_ready), Color(0xFFDDF1E2), Color(0xFF1F6E43))
-        PermissionGrantState.GRANTED -> Triple(stringResource(R.string.perm_status_granted), Color(0xFFDDF1E2), Color(0xFF1F6E43))
-        PermissionGrantState.NOT_GRANTED -> Triple(stringResource(R.string.perm_status_not_granted), Color(0xFFEDEDF3), MiriaColors.SecondaryText)
+        PermissionGrantState.READY -> Triple(stringResource(R.string.perm_status_ready), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1D3B2B) else Color(0xFFDDF1E2), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43))
+        PermissionGrantState.GRANTED -> Triple(stringResource(R.string.perm_status_granted), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1D3B2B) else Color(0xFFDDF1E2), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43))
+        PermissionGrantState.NOT_GRANTED -> Triple(stringResource(R.string.perm_status_not_granted), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFEDEDF3), if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else MiriaColors.SecondaryText)
     }
     Box(
         modifier = Modifier
@@ -219,7 +219,7 @@ fun PermissionsSettingsScreen(
                 .size(38.dp)
                 .tactilePress(onClick = onBack)
                 .clip(CircleShape)
-                .background(Color(0x12000000)),
+                .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
             contentAlignment = Alignment.Center
         ) {
             Icon(

@@ -1,5 +1,25 @@
 package io.github.mistyrinka.miria.ui.components
 
+import androidx.compose.foundation.border
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.mistyrinka.miria.core.model.MemoryEntry
+import io.github.mistyrinka.miria.core.model.MemoryKind
+import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.model.MiriaUiState
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
+import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.TextStyle
+import java.util.Locale
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -130,6 +150,13 @@ fun AtAGlanceWidget(
     } else {
         MiriaColors.BodyDark
     }
+    val dark = LocalMiriaDark.current
+    val pillPrimary = if (dark) Color(0xFFF2F4F8) else primaryColor
+    val pillSecondary = if (dark) Color(0xFFDCE1EC) else if (settings.textColor == SummaryTextColor.WHITE) {
+        Color.White.copy(alpha = 0.78f)
+    } else {
+        MiriaColors.SecondaryText
+    }
     val secondaryColor = if (settings.textColor == SummaryTextColor.WHITE) {
         Color.White.copy(alpha = 0.78f)
     } else {
@@ -157,7 +184,8 @@ fun AtAGlanceWidget(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.56f))
+                            .background(if (dark) Color(0xFF2A2E3C) else Color.White.copy(alpha = 0.56f))
+                            .then(if (dark) Modifier.border(1.dp, Color(0xFF474D5E), RoundedCornerShape(10.dp)) else Modifier)
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Row(
@@ -166,27 +194,29 @@ fun AtAGlanceWidget(
                         ) {
                             Text(
                                 text = item.date,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = if (item.date.any { it.isLetter() }) fontFamily else FontFamily.Monospace,
                                 fontSize = (13.5f * sizeScale).sp,
                                 fontWeight = miriaWeight(FontWeight.SemiBold),
-                                color = primaryColor
+                                color = pillPrimary
                             )
                             Text(
                                 text = item.day,
                                 fontFamily = fontFamily,
                                 fontSize = (13.5f * sizeScale).sp,
                                 fontWeight = miriaWeight(FontWeight.Medium),
-                                color = secondaryColor
+                                color = pillSecondary
                             )
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    GlanceHeadlineText(
-                        item = item,
-                        fontSizeSp = 15.5f * sizeScale,
-                        primaryColor = primaryColor,
-                        fontFamily = fontFamily
-                    )
+                    if (item.prefix.isNotBlank() || item.highlight.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        GlanceHeadlineText(
+                            item = item,
+                            fontSizeSp = 15.5f * sizeScale,
+                            primaryColor = primaryColor,
+                            fontFamily = fontFamily
+                        )
+                    }
                 }
             }
 
@@ -214,13 +244,15 @@ fun AtAGlanceWidget(
                             modifier = Modifier.padding(bottom = 3.dp)
                         )
                     }
-                    Spacer(Modifier.height(3.dp))
-                    GlanceHeadlineText(
-                        item = item,
-                        fontSizeSp = 14f * sizeScale,
-                        primaryColor = primaryColor,
-                        fontFamily = fontFamily
-                    )
+                    if (item.prefix.isNotBlank() || item.highlight.isNotBlank()) {
+                        Spacer(Modifier.height(3.dp))
+                        GlanceHeadlineText(
+                            item = item,
+                            fontSizeSp = 14f * sizeScale,
+                            primaryColor = primaryColor,
+                            fontFamily = fontFamily
+                        )
+                    }
                 }
             }
 
@@ -245,13 +277,15 @@ fun AtAGlanceWidget(
                             color = secondaryColor
                         )
                     }
-                    Spacer(Modifier.height(2.dp))
-                    GlanceHeadlineText(
-                        item = item,
-                        fontSizeSp = 17.5f * sizeScale,
-                        primaryColor = primaryColor,
-                        fontFamily = fontFamily
-                    )
+                    if (item.prefix.isNotBlank() || item.highlight.isNotBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        GlanceHeadlineText(
+                            item = item,
+                            fontSizeSp = 17.5f * sizeScale,
+                            primaryColor = primaryColor,
+                            fontFamily = fontFamily
+                        )
+                    }
                 }
             }
 
@@ -260,7 +294,7 @@ fun AtAGlanceWidget(
                     modifier = Modifier
                         .widthIn(min = 132.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.62f))
+                        .background(if (dark) Color(0xFF2A2E3C) else Color.White.copy(alpha = 0.62f))
                         .padding(horizontal = 13.dp, vertical = 10.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.Start) {
@@ -273,23 +307,25 @@ fun AtAGlanceWidget(
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = (12.5f * sizeScale).sp,
                                 fontWeight = miriaWeight(FontWeight.SemiBold),
-                                color = secondaryColor
+                                color = pillSecondary
                             )
                             Text(
                                 text = item.day,
                                 fontFamily = fontFamily,
                                 fontSize = (12.5f * sizeScale).sp,
                                 fontWeight = miriaWeight(FontWeight.Medium),
-                                color = secondaryColor
+                                color = pillSecondary
                             )
                         }
-                        Spacer(Modifier.height(3.dp))
-                        GlanceHeadlineText(
-                            item = item,
-                            fontSizeSp = 15f * sizeScale,
-                            primaryColor = primaryColor,
-                            fontFamily = fontFamily
-                        )
+                        if (item.prefix.isNotBlank() || item.highlight.isNotBlank()) {
+                            Spacer(Modifier.height(3.dp))
+                            GlanceHeadlineText(
+                                item = item,
+                                fontSizeSp = 15f * sizeScale,
+                                primaryColor = pillPrimary,
+                                fontFamily = fontFamily
+                            )
+                        }
                     }
                 }
             }
@@ -307,7 +343,7 @@ private fun GlanceHeadlineText(
     Text(
         text = buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = miriaWeight(FontWeight.Medium))) {
-                append("${item.prefix} ")
+                append(if (item.highlight.isEmpty()) item.prefix else "${item.prefix} ")
             }
             withStyle(SpanStyle(fontWeight = miriaWeight(FontWeight.Bold))) {
                 append(item.highlight)
@@ -316,6 +352,91 @@ private fun GlanceHeadlineText(
         fontFamily = fontFamily,
         fontSize = fontSizeSp.sp,
         letterSpacing = (-0.2f).sp,
-        color = primaryColor
+        color = primaryColor,
+        maxLines = if (item.id.startsWith("memory_")) 3 else Int.MAX_VALUE,
+        overflow = TextOverflow.Ellipsis
     )
+}
+
+fun realGlanceItems(
+    memories: List<MemoryEntry>,
+    content: SummaryContent,
+    today: LocalDate = LocalDate.now(),
+    locale: Locale = Locale.getDefault()
+): List<GlanceItem> {
+    if (content == SummaryContent.OFF) return emptyList()
+
+    val cjk = locale.language == "zh" || locale.language == "ko"
+    val traditional = locale.country in setOf("TW", "HK", "MO")
+    val weekday = when (locale.language) {
+        "zh" -> (if (traditional || locale.toLanguageTag().contains("Hant")) "週" else "周") +
+            listOf("一", "二", "三", "四", "五", "六", "日")[today.dayOfWeek.value - 1]
+        else -> today.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+    }
+    val date = when (locale.language) {
+        "zh" -> "${today.monthValue}月${today.dayOfMonth}日"
+        "ko" -> "${today.monthValue}월 ${today.dayOfMonth}일"
+        else -> "${today.monthValue}.${today.dayOfMonth}"
+    }
+    val monthDayLabel = if (cjk) "$date $weekday" else
+        today.month.getDisplayName(TextStyle.SHORT, locale) + " · " + weekday
+
+    val saved = memories.filter { it.content.isNotBlank() }.sortedByDescending { it.createdAtMs }
+    return GlanceCategory.entries.map { category ->
+        val preferred = when (category) {
+            GlanceCategory.PRIORITY -> saved
+            GlanceCategory.MY_DAY -> saved.filter { it.kind == MemoryKind.EVENT }
+            GlanceCategory.TASK -> saved.filter {
+                it.source.contains("task", ignoreCase = true) ||
+                    it.source.contains("remind", ignoreCase = true) ||
+                    Regex("提醒|記得|记得|待辦|待办|remind|todo|to-do|알림", RegexOption.IGNORE_CASE)
+                        .containsMatchIn(it.content)
+            }
+        }
+        val memory = preferred.firstOrNull() ?: saved.firstOrNull()
+        GlanceItem(
+            id = memory?.let { "memory_${it.id}" } ?: "date_only",
+            category = category,
+            date = date,
+            dayNumber = today.dayOfMonth.toString(),
+            monthDayLabel = monthDayLabel,
+            day = weekday,
+            prefix = memory?.content?.trim()?.replace(Regex("\\s+"), " ") ?: "",
+            highlight = "",
+            priority = 1
+        )
+    }
+}
+
+@Composable
+fun rememberGlanceItems(state: MiriaUiState, allowDemo: Boolean = true): List<GlanceItem> {
+    val resourceLocale = androidx.compose.ui.res.stringResource(io.github.mistyrinka.miria.core.designsystem.R.string.miria_locale)
+    val locale = if (state.languageOption != MiriaLanguageOption.FOLLOW_SYSTEM) {
+        Locale.forLanguageTag(state.languageOption.languageTag)
+    } else {
+        Locale.forLanguageTag(resourceLocale)
+    }
+    val showDemo = allowDemo && state.demoModeEnabled
+    var today by remember { mutableStateOf(state.glanceDateOverride ?: LocalDate.now()) }
+    val inspection = LocalInspectionMode.current
+
+    LaunchedEffect(showDemo, state.glanceDateOverride, inspection, state.summarySettings.content) {
+        if (showDemo || inspection || state.glanceDateOverride != null ||
+            state.summarySettings.content == SummaryContent.OFF) return@LaunchedEffect
+        while (true) {
+            today = LocalDate.now()
+            val now = ZonedDateTime.now()
+            val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            delay(Duration.between(now, midnight).toMillis().coerceIn(1_000L, 60_000L))
+        }
+    }
+
+    val effectiveDate = state.glanceDateOverride ?: today
+    return remember(showDemo, state.glanceItems, state.memories, state.summarySettings.content, effectiveDate, locale) {
+        when {
+            state.summarySettings.content == SummaryContent.OFF -> emptyList()
+            showDemo -> state.glanceItems.ifEmpty { demoGlanceItems() }
+            else -> realGlanceItems(state.memories, state.summarySettings.content, effectiveDate, locale)
+        }
+    }
 }

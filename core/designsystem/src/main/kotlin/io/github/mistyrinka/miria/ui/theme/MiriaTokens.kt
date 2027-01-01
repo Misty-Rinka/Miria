@@ -116,13 +116,13 @@ object MiriaColors {
     val Sheet: Color
         @Composable get() = if (LocalMiriaDark.current) Color(0xFF171A24) else Color(0xFFFFFFFF)
     val OptionRow: Color
-        @Composable get() = if (LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFE5E5ED)
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF1E2230) else Color(0xFFE5E5ED)
     val QuestionCardFill: Color
         @Composable get() = if (LocalMiriaDark.current) Color(0xFF232734) else Color(0xFFEDECF1)
     val ChipSelectedPurple: Color
-        @Composable get() = if (LocalMiriaDark.current) Color(0xFF6E68A8) else Color(0xFFB9B2E5)
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF514A8C) else Color(0xFFB9B2E5)
     val ChipUnselected: Color
-        @Composable get() = if (LocalMiriaDark.current) Color(0xFF2A2E3C) else Color(0xFFE6E6EE)
+        @Composable get() = if (LocalMiriaDark.current) Color(0xFF1E2230) else Color(0xFFE6E6EE)
     val HangupPink: Color
         @Composable get() = if (LocalMiriaDark.current) Color(0xFFF5799C) else Color(0xFFF5799C)
     val StatusTime: Color
@@ -421,3 +421,20 @@ fun MiriaTheme(
 @Composable
 fun miriaGlass(alpha: Float): Color =
     if (LocalMiriaDark.current) Color(0xFF1C202B).copy(alpha = alpha.coerceAtMost(0.96f)) else Color.White.copy(alpha = alpha)
+
+/** Deeper, saturated fills for buttons and selected options in Dark Mode. */
+val MiriaCharacterPalette.buttonAccent: Color
+    @Composable get() {
+        if (!LocalMiriaDark.current) return accentPill
+        return when (id) {
+        "sprout" -> Color(0xFF326F37)
+        "lemon" -> Color(0xFF73611F)
+        "dawn_mist" -> Color(0xFF2C4D8B)
+        "clear_breath" -> Color(0xFF2E508A)
+        "noon_nap" -> Color(0xFF7F396C)
+        "mocha" -> Color(0xFF7F5139)
+        "call_pink" -> Color(0xFF91276B)
+        "summary_lavender" -> Color(0xFF413780)
+            else -> Color(0xFF354E78)
+        }
+    }

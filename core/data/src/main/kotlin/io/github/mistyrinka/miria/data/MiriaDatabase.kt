@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -75,6 +76,33 @@ interface ConversationDao {
 
     @Query("DELETE FROM messages WHERE conversationId = :conversationId")
     suspend fun deleteMessagesForConversation(conversationId: String)
+
+    @Query("SELECT * FROM conversations WHERE id = :id LIMIT 1")
+    suspend fun getConversation(id: String): ConversationEntity?
+
+    @Query("SELECT * FROM messages ORDER BY createdAtMs ASC, rowid ASC")
+    fun observeAllMessages(): Flow<List<MessageEntity>>
+
+    @Query("DELETE FROM messages WHERE id = :messageId AND conversationId = :conversationId")
+    suspend fun deleteMessage(conversationId: String, messageId: String)
+
+    @Query("DELETE FROM messages")
+    suspend fun deleteAllMessages()
+
+    @Query("DELETE FROM conversations")
+    suspend fun deleteAllConversations()
+
+    @Transaction
+    suspend fun deleteConversationAndMessages(id: String) {
+        deleteMessagesForConversation(id)
+        deleteConversation(id)
+    }
+
+    @Transaction
+    suspend fun clearAllConversations() {
+        deleteAllMessages()
+        deleteAllConversations()
+    }
 }
 
 @Dao

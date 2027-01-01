@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,7 +110,7 @@ fun AboutLicensesScreen(
             Spacer(modifier = Modifier.height(22.pt))
 
             MiriaFeatheredPill(
-                color = palette.accentPill.copy(alpha = 0.45f),
+                color = palette.buttonAccent.copy(alpha = 0.45f),
                 cornerRadius = 22.pt,
                 featherRadius = 6.dp,
                 inset = 1.5.dp,
@@ -174,7 +176,7 @@ fun AboutLicensesScreen(
         }
 
         MiriaFeatheredPill(
-            color = palette.accentPill,
+            color = palette.buttonAccent,
             cornerRadius = 27.pt,
             featherRadius = 7.dp,
             inset = 2.dp,

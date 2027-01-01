@@ -7,6 +7,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
+import io.github.mistyrinka.miria.data.ConversationHistoryItem
+import io.github.mistyrinka.miria.core.model.MemoryEntry
+import io.github.mistyrinka.miria.ui.screens.ConversationHistoryScreen
 import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.data.MiriaLanguagePreferences
 import io.github.mistyrinka.miria.model.SummaryContent
@@ -68,7 +71,7 @@ class MiriaScreenshotTest {
         paparazzi.snapshot {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
-                    state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                    state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                     onInputChange = {}, onAttachClick = {}, onSend = {},
                     onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                     onBrowserCollapse = {}, onBrowserClose = {}
@@ -83,6 +86,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         browserMode = BrowserMode.Collapsed,
                         isBrowserWorking = true,
                         contextChipLabel = "Jeju Stay",
@@ -102,6 +106,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         browserMode = BrowserMode.Expanded,
                         contextChipLabel = "Jeju Stay",
                         messages = browserExpandedMessages()
@@ -151,7 +156,7 @@ class MiriaScreenshotTest {
                     onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
                 ) {
                     ChatScreen(
-                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                         onInputChange = {}, onAttachClick = {}, onSend = {},
                         onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                         onBrowserCollapse = {}, onBrowserClose = {}
@@ -200,7 +205,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     ChatScreen(
-                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                         onInputChange = {}, onAttachClick = {}, onSend = {},
                         onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                         onBrowserCollapse = {}, onBrowserClose = {}
@@ -221,7 +226,7 @@ class MiriaScreenshotTest {
                     onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.30f
                 ) {
                     ChatScreen(
-                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                         onInputChange = {}, onAttachClick = {}, onSend = {},
                         onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                         onBrowserCollapse = {}, onBrowserClose = {}
@@ -241,7 +246,7 @@ class MiriaScreenshotTest {
                     onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.50f
                 ) {
                     ChatScreen(
-                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                         onInputChange = {}, onAttachClick = {}, onSend = {},
                         onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                         onBrowserCollapse = {}, onBrowserClose = {}
@@ -257,6 +262,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         browserMode = BrowserMode.None,
                         messages = defaultIdleMessages(),
                         inputText = "Remind me at 6 PM"
@@ -308,6 +314,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         browserMode = BrowserMode.Collapsed,
                         isBrowserWorking = true,
                         contextChipLabel = "Jeju Stay",
@@ -352,6 +359,7 @@ class MiriaScreenshotTest {
             MiriaTheme {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         summarySettings = SummarySettings(
                             content = SummaryContent.MY_DAY,
                             layout = SummaryLayout.BIG_DATE
@@ -376,6 +384,7 @@ class MiriaScreenshotTest {
             MiriaTheme {
                 ChatScreen(
                     state = MiriaUiState(
+                        demoModeEnabled = true, glanceItems = demoGlanceItems(),
                         summarySettings = SummarySettings(
                             content = SummaryContent.TASKS,
                             layout = SummaryLayout.CARD
@@ -407,6 +416,7 @@ class MiriaScreenshotTest {
                 MiriaTheme {
                     ChatScreen(
                         state = MiriaUiState(
+                            demoModeEnabled = true, glanceItems = demoGlanceItems(),
                             showExitHintPill = true
                         ),
                         onInputChange = {},
@@ -702,7 +712,7 @@ class MiriaScreenshotTest {
         paparazzi.snapshot {
             MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
                 ChatScreen(
-                    state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                    state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                     onInputChange = {}, onAttachClick = {}, onSend = {},
                     onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                     onBrowserCollapse = {}, onBrowserClose = {}
@@ -721,7 +731,7 @@ class MiriaScreenshotTest {
                     onLanguageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
                 ) {
                     ChatScreen(
-                        state = MiriaUiState(browserMode = BrowserMode.None, messages = defaultIdleMessages()),
+                        state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
                         onInputChange = {}, onAttachClick = {}, onSend = {},
                         onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
                         onBrowserCollapse = {}, onBrowserClose = {}
@@ -811,4 +821,175 @@ class MiriaScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun screen36_chat_real_empty_light() {
+
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            demoModeEnabled = false,
+                            messages = emptyList(),
+                            memories = emptyList(),
+                            glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+                        ),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+
+        }
+    }
+
+    @Test
+    fun screen37_chat_real_empty_dark() {
+
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            demoModeEnabled = false,
+                            messages = emptyList(),
+                            memories = emptyList(),
+                            glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+                        ),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+
+        }
+    }
+
+    @Test
+    fun screen38_chat_real_empty_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            demoModeEnabled = false,
+                            messages = emptyList(),
+                            memories = emptyList(),
+                            glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+                        ),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen39_chat_real_memory_dark() {
+
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = MiriaUiState(
+                            browserMode = BrowserMode.None,
+                            demoModeEnabled = false,
+                            messages = emptyList(),
+                            memories = listOf(MemoryEntry(id = "mem", content = "明天上午和朋友去散步", createdAtMs = 1)),
+                            glanceDateOverride = java.time.LocalDate.of(2027, 1, 2)
+                        ),
+                        onInputChange = {}, onAttachClick = {}, onSend = {},
+                        onAvatarClick = {}, onStatusClick = {}, onBrowserExpand = {},
+                        onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally {
+
+        }
+    }
+
+    @Test
+    fun screen40_history() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ConversationHistoryScreen(
+                        conversations = listOf(
+                            ConversationHistoryItem("h1", "週末旅行計畫", "可以先去海邊走走。", 6, today),
+                            ConversationHistoryItem("h2", "晚餐食譜", "番茄和雞蛋很容易做。", 3, today - 86_400_000),
+                            ConversationHistoryItem("h3", "New chat", "", 0, today - 172_800_000)
+                        ),
+                        activeConversationId = "h1",
+                        onOpen = {}, onDelete = {}, onClearAll = {}, onBack = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
+    @Test
+    fun screen41_history_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ConversationHistoryScreen(
+                        conversations = listOf(
+                            ConversationHistoryItem("h1", "週末旅行計畫", "可以先去海邊走走。", 6, today),
+                            ConversationHistoryItem("h2", "晚餐食譜", "番茄和雞蛋很容易做。", 3, today - 86_400_000),
+                            ConversationHistoryItem("h3", "New chat", "", 0, today - 172_800_000)
+                        ),
+                        activeConversationId = "h1",
+                        onOpen = {}, onDelete = {}, onClearAll = {}, onBack = {}
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+    @Test
+    fun screen42_ai_sources_editor_dark() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ModelsSettingsScreen(
+                        providers = emptyList(),
+                        defaultProviderId = null,
+                        demoModeEnabled = false,
+                        hasSavedKey = { true },
+                        onSaveProvider = { _, _, _ -> },
+                        onDeleteProvider = {},
+                        onSelectDefault = {},
+                        onToggleDemoMode = {},
+                        onTestConnection = { _, _ -> ConnectionTestResult(true, "ok", 142) },
+                        onRerunOnboarding = {},
+                        onBack = {},
+                        initialShowEditor = true
+                    )
+                }
+            }
+        } finally {
+            resetLocale()
+        }
+    }
+
 }

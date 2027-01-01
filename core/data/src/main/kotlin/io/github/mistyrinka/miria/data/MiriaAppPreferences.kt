@@ -31,6 +31,9 @@ data class MiriaAppSettings(
 }
 
 class MiriaAppPreferences(private val context: Context) {
+    val activeConversationStore: ActiveConversationStore =
+        DataStoreActiveConversationStore(context.miriaAppDataStore)
+
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private val keyProviders = stringPreferencesKey("providers_json")

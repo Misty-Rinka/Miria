@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,7 +140,7 @@ fun CharacterPickerScreen(
         }
 
         MiriaFeatheredPill(
-            color = selected.accentPill,
+            color = selected.buttonAccent,
             cornerRadius = 27.pt,
             featherRadius = 7.dp,
             inset = 2.dp,
@@ -210,7 +212,7 @@ private fun CharacterTileRow(
 
                 if (isSelected) {
                     MiriaFeatheredPill(
-                        color = item.accentPill.copy(alpha = 0.85f),
+                        color = item.buttonAccent.copy(alpha = 0.85f),
                         featherRadius = 4.dp,
                         inset = 1.dp,
                         contentPadding = PaddingValues(horizontal = 10.pt, vertical = 3.pt)

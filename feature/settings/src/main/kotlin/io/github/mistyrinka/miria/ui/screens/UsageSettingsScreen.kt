@@ -174,7 +174,7 @@ fun UsageSettingsScreen(
                     fontFamily = fontFamily,
                     fontSize = 13.5.sp,
                     fontWeight = miriaWeight(FontWeight.SemiBold),
-                    color = Color(0xFFB3261E),
+                    color = (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E)),
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .clickable(onClick = onClearHistory)

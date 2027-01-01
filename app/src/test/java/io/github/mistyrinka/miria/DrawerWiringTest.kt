@@ -13,6 +13,7 @@ class DrawerWiringTest {
         listOf(
             "onQuestionCardClick = onQuestionCardClick",
             "onNewChatClick = onNewChatClick",
+            "onHistoryClick = onHistoryClick",
             "onModelsClick = onModelsClick",
             "onMemoryClick = onMemoryClick",
             "onCharacterClick = onCharacterClick",

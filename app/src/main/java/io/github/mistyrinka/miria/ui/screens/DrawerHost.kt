@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -86,6 +87,7 @@ fun DrawerHost(
     onOpenChange: (Boolean) -> Unit,
     onQuestionCardClick: () -> Unit,
     onNewChatClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
     onModelsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
@@ -254,6 +256,7 @@ fun DrawerHost(
             DrawerMenuContent(
                 onQuestionCardClick = onQuestionCardClick,
                 onNewChatClick = onNewChatClick,
+                onHistoryClick = onHistoryClick,
                 onModelsClick = onModelsClick,
                 onMemoryClick = onMemoryClick,
                 onCharacterClick = onCharacterClick,
@@ -331,6 +334,7 @@ fun DrawerHost(
 private fun DrawerMenuContent(
     onQuestionCardClick: () -> Unit,
     onNewChatClick: () -> Unit = {},
+    onHistoryClick: () -> Unit = {},
     onModelsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
@@ -401,6 +405,7 @@ private fun DrawerMenuContent(
             Spacer(modifier = Modifier.height(26.pt))
 
             DrawerRowItem(icon = Icons.Outlined.Edit, label = stringResource(R.string.drawer_new_chat), onClick = onNewChatClick)
+            DrawerRowItem(icon = Icons.Rounded.History, label = stringResource(R.string.history_title), onClick = onHistoryClick)
             DrawerRowItem(icon = Icons.Rounded.Tune, label = stringResource(R.string.drawer_models), onClick = onModelsClick)
             DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
@@ -447,7 +452,7 @@ private fun DrawerRowItem(
     Row(
         modifier = Modifier
             .width(220.pt)
-            .height(52.pt)
+            .height(46.pt)
             .tactilePress(onClick = onClick)
             .padding(start = 4.pt),
         verticalAlignment = Alignment.CenterVertically

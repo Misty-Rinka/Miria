@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -215,7 +217,7 @@ fun AttachmentSheet(
 
             // Call assistant action row
             MiriaFeatheredPill(
-                color = palette.accentPill.copy(alpha = 0.55f),
+                color = palette.buttonAccent.copy(alpha = 0.55f),
                 cornerRadius = 18.pt,
                 featherRadius = 6.dp,
                 inset = 1.5.dp,

@@ -226,4 +226,20 @@ AI에게 전달됩니다.</string>
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>
     <string name="perm_all_ready">모든 권한이 준비되었습니다</string>
+    <string name="history_title">대화 기록</string>
+    <string name="history_clear_all">모두 지우기</string>
+    <string name="history_empty">아직 대화가 없습니다</string>
+    <string name="history_no_messages">메시지 없음</string>
+    <string name="history_current">현재</string>
+    <string name="history_delete_title">대화를 삭제할까요?</string>
+    <string name="history_delete_body">“%1$s” 대화와 모든 메시지가 영구적으로 삭제됩니다.</string>
+    <string name="history_clear_title">모든 대화 기록을 지울까요?</string>
+    <string name="history_clear_body">모든 대화와 메시지가 영구적으로 삭제됩니다. 저장된 기억은 유지됩니다.</string>
+    <string name="message_copy">복사</string>
+    <string name="message_actions">메시지 작업</string>
+    <plurals name="history_message_count">
+        <item quantity="one">메시지 %1$d개</item>
+        <item quantity="other">메시지 %1$d개</item>
+    </plurals>
+    <string name="miria_locale">ko</string>
 </resources>

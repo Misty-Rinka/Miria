@@ -363,7 +363,7 @@ fun OnboardingScreen(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
                                             .background(MiriaColors.Card)
-                                            .border(1.dp, Color(0x18000000), RoundedCornerShape(8.dp))
+                                            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x18000000)), RoundedCornerShape(8.dp))
                                             .clickable {
                                                 clipboard.getText()?.text?.trim()?.let { apiKey = it }
                                             }
@@ -391,7 +391,7 @@ fun OnboardingScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(MiriaColors.Card)
-                                        .border(1.dp, Color(0x1A000000), RoundedCornerShape(14.dp))
+                                        .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x1A000000)), RoundedCornerShape(14.dp))
                                         .padding(horizontal = 14.dp, vertical = 13.dp)
                                 ) {
                                     BasicTextField(
@@ -427,7 +427,7 @@ fun OnboardingScreen(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(MiriaColors.Card)
-                                    .border(1.dp, Color(0x22000000), RoundedCornerShape(14.dp))
+                                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x22000000)), RoundedCornerShape(14.dp))
                                     .clickable(enabled = !testing) {
                                         val draft = ProviderConfig(
                                             id = "onboarding_test",
@@ -463,7 +463,7 @@ fun OnboardingScreen(
                                     fontFamily = fontFamily,
                                     fontSize = 13.sp,
                                     fontWeight = miriaWeight(FontWeight.Medium),
-                                    color = if (r.success) Color(0xFF1F6E43) else Color(0xFFB3261E)
+                                    color = if (r.success) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43)) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E))
                                 )
                             }
                         }
@@ -554,7 +554,7 @@ fun OnboardingScreen(
                                             .background(if (selected) MiriaColors.Card else MiriaColors.ChipUnselected)
                                             .border(
                                                 if (selected) 1.5.dp else 1.dp,
-                                                if (selected) MiriaColors.BodyDark else Color(0x12000000),
+                                                if (selected) MiriaColors.BodyDark else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000)),
                                                 RoundedCornerShape(14.dp)
                                             )
                                             .clickable { onSelectLanguage(opt) }
@@ -604,8 +604,8 @@ fun OnboardingScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(if (selected) MiriaColors.BodyDark else Color.White)
-                                            .border(1.dp, Color(0x16000000), RoundedCornerShape(12.dp))
+                                            .background(if (selected) MiriaColors.BodyDark else if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1E2230) else Color.White)
+                                            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(12.dp))
                                             .clickable { onSelectFontWeight(w) }
                                             .padding(vertical = 10.dp),
                                         contentAlignment = Alignment.Center
@@ -720,7 +720,7 @@ private fun ProviderOptionCard(
             .background(if (selected) MiriaColors.Card else MiriaColors.ChipUnselected)
             .border(
                 width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) MiriaColors.BodyDark else Color(0x14000000),
+                color = if (selected) MiriaColors.BodyDark else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)),
                 shape = RoundedCornerShape(18.dp)
             )
             .clickable(onClick = onClick)

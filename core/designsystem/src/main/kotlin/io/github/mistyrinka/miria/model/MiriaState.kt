@@ -6,7 +6,6 @@ import io.github.mistyrinka.miria.core.model.ProviderConfig
 import io.github.mistyrinka.miria.data.MiriaFontWeightSetting
 import io.github.mistyrinka.miria.data.MiriaLanguageOption
 import io.github.mistyrinka.miria.ui.components.GlanceItem
-import io.github.mistyrinka.miria.ui.components.demoGlanceItems
 import io.github.mistyrinka.miria.ui.theme.MiriaCharacterPalette
 import io.github.mistyrinka.miria.ui.theme.MiriaPalettes
 
@@ -25,6 +24,7 @@ enum class MiriaScreen {
     AboutLicenses,
     Privacy,
     Permissions,
+    History,
     Language
 }
 
@@ -94,7 +94,8 @@ data class MiriaUiState(
     val fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,
     val languageOption: MiriaLanguageOption = MiriaLanguageOption.FOLLOW_SYSTEM,
     val summarySettings: SummarySettings = SummarySettings(),
-    val glanceItems: List<GlanceItem> = demoGlanceItems(),
+    val glanceItems: List<GlanceItem> = emptyList(),
+    val glanceDateOverride: java.time.LocalDate? = null,
     val providers: List<ProviderConfig> = emptyList(),
     val defaultProviderId: String? = null,
     val demoModeEnabled: Boolean = true,

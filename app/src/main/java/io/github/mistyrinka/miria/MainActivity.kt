@@ -29,6 +29,10 @@ class MainActivity : AppCompatActivity() {
         oauthCallback = intent?.data?.takeIf { it.scheme == "miria" }
         setContent {
             MiriaApp(
+                initialState = io.github.mistyrinka.miria.model.MiriaUiState(
+                    messages = emptyList(),
+                    demoModeEnabled = false
+                ),
                 onMoveTaskToBack = { moveTaskToBack(true) },
                 oauthCallbackUri = oauthCallback,
                 onOAuthCallbackConsumed = { oauthCallback = null },

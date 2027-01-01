@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import io.github.mistyrinka.miria.data.ThemeMode
 
 import androidx.compose.foundation.background
@@ -74,7 +76,7 @@ private fun SubpageScaffold(
                 .size(38.dp)
                 .tactilePress(onClick = onBack)
                 .clip(CircleShape)
-                .background(Color(0x12000000)),
+                .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -134,7 +136,7 @@ fun CreditsSettingsScreen(onBack: () -> Unit) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
                     .background(MiriaColors.Card)
-                    .border(1.dp, Color(0x14000000), RoundedCornerShape(20.dp))
+                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(20.dp))
                     .padding(20.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -238,7 +240,7 @@ fun DisplaySettingsScreen(
                     .tactilePress(onClick = onOpenFontSettings)
                     .clip(RoundedCornerShape(16.dp))
                     .background(MiriaColors.Card)
-                    .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -287,7 +289,7 @@ fun DisplaySettingsScreen(
                     .tactilePress(onClick = onOpenAboutLicenses)
                     .clip(RoundedCornerShape(16.dp))
                     .background(MiriaColors.Card)
-                    .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -355,7 +357,7 @@ fun PrivacySettingsScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(MiriaColors.Card)
-                    .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(16.dp))
                     .clickable(onClick = onOpenPermissions)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -408,7 +410,7 @@ fun LanguageSettingsScreen(
                         .background(if (isSelected) MiriaColors.Card else MiriaColors.ChipUnselected)
                         .border(
                             width = 1.dp,
-                            color = if (isSelected) MiriaColors.BodyDark else Color(0x14000000),
+                            color = if (isSelected) MiriaColors.BodyDark else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)),
                             shape = RoundedCornerShape(16.dp)
                         )
                         .clickable { onSelect(option) }
@@ -520,7 +522,7 @@ fun SignOutConfirmDialog(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
+                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.buttonAccent)
                         .clickable(onClick = onConfirm)
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
@@ -551,7 +553,7 @@ private fun SettingToggleRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MiriaColors.Card)
-            .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -585,7 +587,7 @@ private fun SettingInfoRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MiriaColors.Card)
-            .border(1.dp, Color(0x14000000), RoundedCornerShape(16.dp))
+            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)), RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

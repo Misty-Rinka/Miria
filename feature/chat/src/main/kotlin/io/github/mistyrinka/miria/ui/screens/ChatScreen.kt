@@ -1,5 +1,11 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.mistyrinka.miria.model.defaultIdleMessages
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -43,6 +49,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import io.github.mistyrinka.miria.ui.components.rememberGlanceItems
+import io.github.mistyrinka.miria.model.SummaryContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -82,8 +91,11 @@ fun ChatScreen(
     onStopStreaming: () -> Unit = {},
     onRetry: () -> Unit = {},
     simulatedImeBottom: Dp = 0.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    glanceReady: Boolean = true,
+    onDeleteMessage: (ChatMessage) -> Unit = {}
 ) {
+    var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -139,20 +151,32 @@ fun ChatScreen(
             )
         }
 
-        // Top-right At a glance widget
+        // At a glance widget, centered beside the avatar at eye-to-cheek level
         AnimatedVisibility(
-            visible = state.browserMode == BrowserMode.None,
+            visible = glanceReady && state.browserMode == BrowserMode.None &&
+                state.summarySettings.content != SummaryContent.OFF,
             enter = fadeIn(tween(240, easing = MiriaMotion.Easing)),
             exit = fadeOut(tween(180, easing = MiriaMotion.Easing)),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = statusTop + 60.dp, end = 22.dp)
+                .fillMaxWidth(0.5f)
+                .padding(start = 4.dp, end = 32.dp)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints.copy(minHeight = 0))
+                    val centerY = maxOf(190.dp.roundToPx(), (statusTop + 48.dp).roundToPx() + placeable.height / 2)
+                    val y = centerY - placeable.height / 2
+                    layout(placeable.width, y + placeable.height) {
+                        placeable.placeRelative(0, y)
+                    }
+                }
         ) {
-            AtAGlanceWidget(
-                items = state.glanceItems,
-                settings = state.summarySettings,
-                onClick = onStatusClick
-            )
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                AtAGlanceWidget(
+                    items = rememberGlanceItems(state),
+                    settings = state.summarySettings,
+                    onClick = onStatusClick
+                )
+            }
         }
 
         // Continuous single-surface morphing browser card (only when AI is actively browsing)
@@ -194,8 +218,11 @@ fun ChatScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
                 reverseLayout = false
             ) {
-                items(state.messages, key = { it.id }) { msg ->
-                    ChatMessageItem(message = msg)
+                val visibleMessages = if (state.demoModeEnabled) state.messages else state.messages.filterNot { candidate ->
+                    defaultIdleMessages().any { it.id == candidate.id && it.text == candidate.text }
+                }
+                items(visibleMessages, key = { it.id }) { msg ->
+                    ChatMessageItem(message = msg, onLongClick = { selectedMessage = msg })
                 }
 
                 if (state.activeToolStatus != null) {
@@ -254,7 +281,7 @@ fun ChatScreen(
                         Icon(
                             imageVector = Icons.Rounded.Stop,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = MiriaColors.Card,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
@@ -262,7 +289,7 @@ fun ChatScreen(
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
                             fontWeight = miriaWeight(FontWeight.SemiBold),
-                            color = Color.White
+                            color = MiriaColors.Card
                         )
                     }
                 }
@@ -348,6 +375,16 @@ fun ChatScreen(
         ) {
             ExitHintPill(text = stringResource(R.string.press_back_again_to_exit))
         }
+        BackHandler(enabled = selectedMessage != null) {
+            selectedMessage = null
+        }
+        selectedMessage?.let { message ->
+            MessageActionSheet(
+                message = message,
+                onDismiss = { selectedMessage = null },
+                onDelete = { onDeleteMessage(message) }
+            )
+        }
     }
 }
 
@@ -380,13 +417,24 @@ fun ExitHintPill(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChatMessageItem(
     message: ChatMessage,
     animate: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null
 ) {
     val fontFamily = LocalMiriaFontFamily.current
+    val longPressModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {},
+            onLongClickLabel = stringResource(R.string.message_actions),
+            onLongClick = onLongClick
+        )
+    } else Modifier
     if (message.isUser) {
         Row(
             modifier = modifier.fillMaxWidth(),
@@ -399,6 +447,7 @@ fun ChatMessageItem(
                         cornerRadius = 18.dp,
                         featherRadius = 6.dp
                     )
+                    .then(longPressModifier)
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 Text(
@@ -414,7 +463,7 @@ fun ChatMessageItem(
         }
     } else {
         Column(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().then(longPressModifier),
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {

@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -92,7 +94,7 @@ fun SummarySettingsScreen(
                 .clip(RoundedCornerShape(24.dp))
                 .background(
                     Brush.horizontalGradient(
-                        listOf(palette.bgTop, Color(0xFFD6E2EF))
+                        if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) listOf(androidx.compose.ui.graphics.lerp(Color(0xFF10131B), palette.bgTop, 0.22f), Color(0xFF10131B)) else listOf(palette.bgTop, Color(0xFFD6E2EF))
                     )
                 )
         ) {
@@ -260,7 +262,7 @@ fun SummarySettingsScreen(
                 .padding(top = 10.dp, bottom = navBottom + 20.dp)
                 .tactilePress(onClick = onDone)
                 .clip(RoundedCornerShape(16.dp))
-                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
+                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.buttonAccent)
                 .padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -321,7 +323,7 @@ private fun SummaryChip(
             .background(bg)
             .border(
                 width = 1.dp,
-                color = if (selected) MiriaColors.BodyDark else Color(0x14000000),
+                color = if (selected) MiriaColors.BodyDark else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x14000000)),
                 shape = RoundedCornerShape(13.dp)
             )
             .clickable(onClick = onClick)

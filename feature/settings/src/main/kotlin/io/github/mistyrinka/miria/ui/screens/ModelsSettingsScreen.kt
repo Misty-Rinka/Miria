@@ -268,7 +268,7 @@ fun ModelsSettingsScreen(
                     .size(38.dp)
                     .tactilePress(onClick = { if (showEditor) showEditor = false else onBack() })
                     .clip(CircleShape)
-                    .background(Color(0x12000000)),
+                    .background((if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x12000000))),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -332,7 +332,7 @@ fun ModelsSettingsScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
                         .background(MiriaColors.CardMuted)
-                        .border(1.dp, Color(0x16000000), RoundedCornerShape(20.dp))
+                        .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(20.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -355,10 +355,10 @@ fun ModelsSettingsScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) MiriaColors.ChipSelectedPurple else Color.White)
+                                    .background(if (selected) MiriaColors.ChipSelectedPurple else if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1E2230) else Color.White)
                                     .border(
                                         width = if (selected) 1.5.dp else 1.dp,
-                                        color = if (selected) MiriaColors.BodyDark.copy(alpha = 0.55f) else Color(0x16000000),
+                                        color = if (selected) MiriaColors.BodyDark.copy(alpha = 0.55f) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)),
                                         shape = RoundedCornerShape(12.dp)
                                     )
                                     .clickable {
@@ -379,7 +379,7 @@ fun ModelsSettingsScreen(
                                     fontFamily = fontFamily,
                                     fontSize = 13.sp,
                                     fontWeight = miriaWeight(FontWeight.SemiBold),
-                                    color = MiriaColors.BodyDark
+                                    color = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFE8ECF4) else MiriaColors.BodyDark,
                                 )
                             }
                         }
@@ -414,7 +414,7 @@ fun ModelsSettingsScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(MiriaColors.Card)
-                                    .border(1.dp, Color(0x18000000), RoundedCornerShape(8.dp))
+                                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x18000000)), RoundedCornerShape(8.dp))
                                     .clickable { clipboard.getText()?.text?.trim()?.let { apiKey = it } }
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -440,7 +440,7 @@ fun ModelsSettingsScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MiriaColors.Card)
-                                .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
+                                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x1A000000)), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 11.dp)
                         ) {
                             BasicTextField(
@@ -490,7 +490,7 @@ fun ModelsSettingsScreen(
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
                             fontWeight = miriaWeight(FontWeight.Medium),
-                            color = if (oauthFailed) Color(0xFFB3261E) else Color(0xFF1F6E43)
+                            color = if (oauthFailed) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E)) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43))
                         )
                     }
                     clipboardOffer?.let { offer ->
@@ -499,7 +499,7 @@ fun ModelsSettingsScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MiriaColors.Card)
-                                .border(1.dp, Color(0x16000000), RoundedCornerShape(12.dp))
+                                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -543,7 +543,7 @@ fun ModelsSettingsScreen(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MiriaColors.Card)
-                                .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
+                                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x22000000)), RoundedCornerShape(12.dp))
                                 .clickable(enabled = !testing) {
                                     testing = true
                                     testResult = null
@@ -571,7 +571,7 @@ fun ModelsSettingsScreen(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MiriaColors.Card)
-                                .border(1.dp, Color(0x22000000), RoundedCornerShape(12.dp))
+                                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x22000000)), RoundedCornerShape(12.dp))
                                 .clickable(enabled = !fetching) { fetchModels() }
                                 .padding(vertical = 11.dp),
                             contentAlignment = Alignment.Center
@@ -593,7 +593,7 @@ fun ModelsSettingsScreen(
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
                             fontWeight = miriaWeight(FontWeight.Medium),
-                            color = if (r.success) Color(0xFF1F6E43) else Color(0xFFB3261E)
+                            color = if (r.success) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43)) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E))
                         )
                     }
                     fetchMessage?.let {
@@ -602,7 +602,7 @@ fun ModelsSettingsScreen(
                             fontFamily = fontFamily,
                             fontSize = 12.5.sp,
                             fontWeight = miriaWeight(FontWeight.Medium),
-                            color = if (fetchFailed) Color(0xFFB3261E) else Color(0xFF1F6E43)
+                            color = if (fetchFailed) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E)) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF1F6E43))
                         )
                     }
                     if (fetchedModels.isNotEmpty()) {
@@ -611,7 +611,7 @@ fun ModelsSettingsScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MiriaColors.Card)
-                                .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
+                                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x1A000000)), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             if (modelQuery.isEmpty()) {
@@ -640,8 +640,8 @@ fun ModelsSettingsScreen(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(if (selected) MiriaColors.ChipSelectedPurple else Color.White)
-                                        .border(1.dp, if (selected) MiriaColors.BodyDark.copy(alpha = 0.5f) else Color(0x18000000), RoundedCornerShape(999.dp))
+                                        .background(if (selected) MiriaColors.ChipSelectedPurple else if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1E2230) else Color.White)
+                                        .border(1.dp, if (selected) MiriaColors.BodyDark.copy(alpha = 0.5f) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x18000000)), RoundedCornerShape(999.dp))
                                         .clickable { modelName = m }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
@@ -678,7 +678,7 @@ fun ModelsSettingsScreen(
                             fontFamily = fontFamily,
                             fontSize = 13.sp,
                             fontWeight = miriaWeight(FontWeight.Medium),
-                            color = Color(0xFFB3261E),
+                            color = (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFFF9C9C) else Color(0xFFB3261E)),
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .clickable {
@@ -729,7 +729,7 @@ fun ModelsSettingsScreen(
                             .background(MiriaColors.Card)
                             .border(
                                 width = if (isDefault) 1.5.dp else 1.dp,
-                                color = if (isDefault) MiriaColors.BodyDark.copy(alpha = 0.7f) else Color(0x16000000),
+                                color = if (isDefault) MiriaColors.BodyDark.copy(alpha = 0.7f) else (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)),
                                 shape = RoundedCornerShape(18.dp)
                             )
                             .clickable { openEditor(p) }
@@ -811,7 +811,7 @@ fun ModelsSettingsScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Key,
                                         contentDescription = null,
-                                        tint = Color(0xFF2E6B47),
+                                        tint = (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF2E6B47)),
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
@@ -819,7 +819,7 @@ fun ModelsSettingsScreen(
                                         fontFamily = fontFamily,
                                         fontSize = 12.sp,
                                         fontWeight = miriaWeight(FontWeight.Medium),
-                                        color = Color(0xFF2E6B47)
+                                        color = (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFFA9E5BE) else Color(0xFF2E6B47))
                                     )
                                 }
                             } else {
@@ -848,7 +848,7 @@ fun ModelsSettingsScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(MiriaColors.Card)
-                        .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                        .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(16.dp))
                         .clickable { onToggleDemoMode(!demoModeEnabled) }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -891,7 +891,7 @@ fun ModelsSettingsScreen(
                         .tactilePress(onClick = onRerunOnboarding)
                         .clip(RoundedCornerShape(16.dp))
                         .background(MiriaColors.Card)
-                        .border(1.dp, Color(0x16000000), RoundedCornerShape(16.dp))
+                        .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(16.dp))
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -942,7 +942,7 @@ private fun SmallAction(text: String, onClick: () -> Unit, icon: Boolean = false
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
             .background(MiriaColors.Card)
-            .border(1.dp, Color(0x1A000000), RoundedCornerShape(10.dp))
+            .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x1A000000)), RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -987,7 +987,7 @@ internal fun LabeledField(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .background(MiriaColors.Card)
-                .border(1.dp, Color(0x1A000000), RoundedCornerShape(12.dp))
+                .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x1A000000)), RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp)
         ) {
             BasicTextField(

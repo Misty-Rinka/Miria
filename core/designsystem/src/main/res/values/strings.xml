@@ -235,4 +235,20 @@ related chats.</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="perm_all_ready">All permissions are ready</string>
+    <string name="history_title">History</string>
+    <string name="history_clear_all">Clear all</string>
+    <string name="history_empty">No conversations yet</string>
+    <string name="history_no_messages">No messages</string>
+    <string name="history_current">Current</string>
+    <string name="history_delete_title">Delete conversation?</string>
+    <string name="history_delete_body">“%1$s” and all of its messages will be permanently deleted.</string>
+    <string name="history_clear_title">Clear all conversation history?</string>
+    <string name="history_clear_body">All conversations and their messages will be permanently deleted. Saved memories will be kept.</string>
+    <string name="message_copy">Copy</string>
+    <string name="message_actions">Message actions</string>
+    <plurals name="history_message_count">
+        <item quantity="one">%1$d message</item>
+        <item quantity="other">%1$d messages</item>
+    </plurals>
+    <string name="miria_locale">en</string>
 </resources>

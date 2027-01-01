@@ -7,6 +7,7 @@ import io.github.mistyrinka.miria.core.model.MemoryKind
 import io.github.mistyrinka.miria.core.model.MessageRole
 import io.github.mistyrinka.miria.core.model.StoredMessage
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -133,15 +134,37 @@ class ConversationRepository(private val dao: ConversationDao) {
         return id
     }
 
+    suspend fun exists(conversationId: String): Boolean = dao.getConversation(conversationId) != null
+
+    fun observeHistory(): Flow<List<ConversationHistoryItem>> =
+        combine(dao.observeConversations(), dao.observeAllMessages()) { conversations, messages ->
+            val grouped = messages.groupBy { it.conversationId }
+            conversations.map { c ->
+                val msgs = grouped[c.id].orEmpty()
+                val firstUser = msgs.firstOrNull { it.role == MessageRole.USER.name }?.text
+                val title = if ((c.title == "New chat" || c.title == "Miria chat" || c.title.isBlank()) &&
+                    !firstUser.isNullOrBlank()) firstUser.take(36) else c.title
+                ConversationHistoryItem(
+                    id = c.id,
+                    title = title,
+                    snippet = msgs.lastOrNull()?.text.orEmpty(),
+                    messageCount = msgs.size,
+                    updatedAtMs = c.updatedAtMs
+                )
+            }
+        }
+
     suspend fun appendMessage(
         conversationId: String,
         role: MessageRole,
         text: String,
-        toolSummary: String? = null
+        toolSummary: String? = null,
+        id: String = UUID.randomUUID().toString()
     ): StoredMessage {
+        val existing = checkNotNull(dao.getConversation(conversationId)) { "Conversation no longer exists" }
         val now = System.currentTimeMillis()
         val msg = MessageEntity(
-            id = UUID.randomUUID().toString(),
+            id = id,
             conversationId = conversationId,
             role = role.name,
             text = text,
@@ -149,12 +172,36 @@ class ConversationRepository(private val dao: ConversationDao) {
             createdAtMs = now
         )
         dao.insertMessage(msg)
-        val titleHint = if (role == MessageRole.USER) text.take(36) else "Miria chat"
-        dao.upsertConversation(ConversationEntity(conversationId, titleHint, now, now))
+        val title = if (role == MessageRole.USER && (existing.title == "New chat" || existing.title.isBlank())) {
+            text.take(36)
+        } else {
+            existing.title
+        }
+        dao.upsertConversation(existing.copy(title = title, updatedAtMs = now))
         return StoredMessage(msg.id, conversationId, role, text, now, toolSummary)
+    }
+
+    suspend fun deleteMessage(conversationId: String, messageId: String) {
+        dao.deleteMessage(conversationId, messageId)
+    }
+
+    suspend fun deleteConversation(conversationId: String) {
+        dao.deleteConversationAndMessages(conversationId)
+    }
+
+    suspend fun clearAllConversations() {
+        dao.clearAllConversations()
     }
 
     suspend fun clearConversation(conversationId: String) {
         dao.deleteMessagesForConversation(conversationId)
     }
 }
+
+data class ConversationHistoryItem(
+    val id: String,
+    val title: String,
+    val snippet: String,
+    val messageCount: Int,
+    val updatedAtMs: Long
+)

@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -223,7 +225,7 @@ fun MemorySettingsScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(14.dp))
-                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
+                        .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.buttonAccent)
                         .clickable {
                             val trimmed = draft.trim()
                             if (trimmed.isNotEmpty()) {
@@ -306,7 +308,7 @@ fun MemorySettingsScreen(
                 .padding(bottom = navBottom + 20.dp)
                 .tactilePress(onClick = onBack)
                 .clip(RoundedCornerShape(16.dp))
-                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.accentPill)
+                .background(io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current.buttonAccent)
                 .padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
         ) {

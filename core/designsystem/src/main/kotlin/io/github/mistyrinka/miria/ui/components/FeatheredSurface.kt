@@ -1,5 +1,9 @@
 package io.github.mistyrinka.miria.ui.components
 
+import io.github.mistyrinka.miria.ui.theme.LocalMiriaDark
+
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import androidx.compose.animation.core.animateFloatAsState
@@ -156,7 +160,9 @@ fun MiriaSoftButton(
     val palette = io.github.mistyrinka.miria.ui.theme.LocalMiriaPalette.current
     val fontFamily = io.github.mistyrinka.miria.ui.theme.LocalMiriaFontFamily.current
     MiriaFeatheredPill(
-        color = if (enabled) palette.accentPill else palette.accentPill.copy(alpha = 0.45f),
+        color = if (enabled) palette.buttonAccent
+            else if (LocalMiriaDark.current) Color(0xFF252936)
+            else palette.buttonAccent.copy(alpha = 0.45f),
         cornerRadius = 26.dp,
         featherRadius = 7.dp,
         inset = 2.dp,
@@ -175,7 +181,9 @@ fun MiriaSoftButton(
                 fontFamily = fontFamily,
                 fontSize = fontSize,
                 fontWeight = FontWeight.SemiBold,
-                color = if (enabled) MiriaColors.BodyDark else MiriaColors.BodyDark.copy(alpha = 0.45f),
+                color = if (LocalMiriaDark.current) {
+                        if (enabled) Color.White else Color(0xFFB8C0D0)
+                    } else if (enabled) MiriaColors.BodyDark else MiriaColors.BodyDark.copy(alpha = 0.45f),
                 maxLines = 1
             )
         }

@@ -1,5 +1,7 @@
 package io.github.mistyrinka.miria.ui.screens
 
+import io.github.mistyrinka.miria.ui.theme.buttonAccent
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -122,7 +124,7 @@ fun FontSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .featheredBackground(
-                        color = palette.bgMid.copy(alpha = 0.65f),
+                        color = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF1E2230) else palette.bgMid.copy(alpha = 0.65f),
                         cornerRadius = 32.pt,
                         featherRadius = 7.dp,
                         inset = 2.dp
@@ -152,7 +154,7 @@ fun FontSettingsScreen(
                             contentAlignment = Alignment.CenterEnd
                         ) {
                             MiriaFeatheredPill(
-                                color = Color.White.copy(alpha = 0.85f),
+                                color = if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF2A2E3C) else Color.White.copy(alpha = 0.85f),
                                 featherRadius = 5.dp,
                                 inset = 1.dp,
                                 contentPadding = PaddingValues(horizontal = 14.pt, vertical = 8.pt)
@@ -182,7 +184,7 @@ fun FontSettingsScreen(
             // Follow System row
             val isFollowSystem = selectedSetting == MiriaFontWeightSetting.FOLLOW_SYSTEM
             MiriaFeatheredPill(
-                color = if (isFollowSystem) palette.accentPill.copy(alpha = 0.78f) else MiriaColors.OptionRow,
+                color = if (isFollowSystem) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) palette.buttonAccent else palette.buttonAccent.copy(alpha = 0.78f)) else MiriaColors.OptionRow,
                 cornerRadius = 18.pt,
                 featherRadius = 6.dp,
                 inset = 1.5.dp,
@@ -240,7 +242,7 @@ fun FontSettingsScreen(
                 MiriaFontWeightSetting.ManualLevels.forEach { level ->
                     val selected = selectedSetting == level
                     MiriaFeatheredPill(
-                        color = if (selected) palette.accentPill.copy(alpha = 0.78f) else MiriaColors.OptionRow,
+                        color = if (selected) (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) palette.buttonAccent else palette.buttonAccent.copy(alpha = 0.78f)) else MiriaColors.OptionRow,
                         cornerRadius = 16.pt,
                         featherRadius = 5.5.dp,
                         inset = 1.5.dp,
@@ -283,7 +285,7 @@ fun FontSettingsScreen(
         }
 
         MiriaFeatheredPill(
-            color = palette.accentPill,
+            color = palette.buttonAccent,
             cornerRadius = 27.pt,
             featherRadius = 7.dp,
             inset = 2.dp,
