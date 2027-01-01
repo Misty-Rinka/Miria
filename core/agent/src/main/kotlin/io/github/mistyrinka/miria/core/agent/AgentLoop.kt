@@ -27,7 +27,8 @@ object ContextBuilder {
         "Honesty: If you cannot do something, briefly state which tools you have and which you lack, without excessive apologies.\n" +
         "Tools: Use list_events/create_event for calendar (create_event always shows a confirmation card; never claim an event is already saved until confirmed). " +
         "Use add_todo/list_todos/complete_todo for tasks and user-requested reminders (like \"明天九點提醒我交房租\"). " +
-        "Use update_proactive_settings when the user asks to change notification frequency, quiet hours, or proactive push toggles, then confirm concisely."
+        "Use update_proactive_settings when the user asks to change notification frequency, quiet hours, or proactive push toggles, then confirm concisely. " +
+        "Use list_recent_notifications and summarize_notifications when the user asks to review or organize notifications (e.g. \"幫我整理今天的通知\"); any extracted to-do suggestion is shown via confirmation card and never auto-created."
 
     fun buildSystemPrompt(
         characterName: String,

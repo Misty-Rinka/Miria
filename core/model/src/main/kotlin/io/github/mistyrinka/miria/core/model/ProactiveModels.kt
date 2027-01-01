@@ -10,6 +10,7 @@ enum class ProactiveType(val priority: Int, val channelId: String) {
     BIRTHDAY_ANNIVERSARY(priority = 48, channelId = "miria_proactive_followup"),
     WEATHER(priority = 40, channelId = "miria_weather"),
     MORNING_BRIEF(priority = 30, channelId = "miria_proactive_brief"),
+    NOTIFICATION_DIGEST(priority = 28, channelId = "miria_proactive_brief"),
     EVENING_RECAP(priority = 25, channelId = "miria_proactive_brief"),
     QOTD(priority = 20, channelId = "miria_proactive_brief"),
     INACTIVITY_CHECKIN(priority = 10, channelId = "miria_proactive_checkin")
@@ -49,6 +50,7 @@ data class ProactiveSettings(
     val calendarReminderEnabled: Boolean = false,
     val calendarLeadMinutes: Int = 30,
     val exactRemindersEnabled: Boolean = false,
+    val notificationDigestEnabled: Boolean = false,
     val qotdEnabled: Boolean = false,
     val qotdWeekday: ProactiveTime = ProactiveTime(19, 0),
     val qotdWeekend: ProactiveTime = ProactiveTime(19, 0),
@@ -75,6 +77,7 @@ data class ProactiveSettings(
         ProactiveType.USER_REMINDER -> true
         ProactiveType.CALENDAR_EVENT -> calendarReminderEnabled
         ProactiveType.MORNING_BRIEF -> morningBriefEnabled
+        ProactiveType.NOTIFICATION_DIGEST -> notificationDigestEnabled
         ProactiveType.WEATHER -> weatherEnabled
         ProactiveType.QOTD -> qotdEnabled
         ProactiveType.MEMORY_FOLLOWUP -> memoryFollowupEnabled

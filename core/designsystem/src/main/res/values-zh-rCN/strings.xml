@@ -452,4 +452,35 @@
     <string name="glance_todo_prefix">待办：</string>
     <string name="glance_next_prefix">接下来：</string>
 
+
+    <!-- v0.5.0 Notification Reading -->
+    <string name="settings_notifications_reader">通知读取</string>
+    <string name="perm_notif_listener_name">通知使用权</string>
+    <string name="perm_notif_listener_desc">可选。仅在本地读取你允许的应用通知以整理重点，绝不存储验证码和银行 OTP。</string>
+    <string name="notif_settings_title">通知读取</string>
+    <string name="notif_settings_subtitle">仅在开启后于本地整理你允许的应用通知。</string>
+    <string name="notif_privacy_note">所有过滤与记录均保留在你的设备上。验证码、卡号、Miria 自身通知以及持续播放的媒体通知一律忽略或自动脱敏。</string>
+    <string name="notif_open_access_settings">前往开启通知使用权</string>
+    <string name="notif_retention_title">本地保留时间</string>
+    <string name="notif_retention_1d">1 天</string>
+    <string name="notif_retention_3d">3 天</string>
+    <string name="notif_retention_7d">7 天</string>
+    <string name="notif_allowlist_title">允许读取的应用</string>
+    <string name="notif_allowlist_desc">默认全不勾选；银行与验证器类应用会自动排除。</string>
+    <string name="notif_cat_messaging">即时通讯</string>
+    <string name="notif_cat_email">电子邮件</string>
+    <string name="notif_cat_delivery">物流与外卖</string>
+    <string name="notif_cat_other">其他</string>
+    <string name="notif_recent_title">最近记录的通知</string>
+    <string name="notif_clear_all">全部清除</string>
+    <string name="notif_recent_empty">目前还没有记录的通知。</string>
+    <string name="notif_suggest_badge">从通知识别到的待办建议</string>
+    <string name="notif_suggest_badge_app">来自 %1$s 的待办建议</string>
+    <string name="notif_suggest_dismiss">跳过</string>
+    <string name="notif_suggest_accept">加入待办</string>
+    <string name="notif_suggest_added">已加入待办事项：%1$s。</string>
+    <string name="proactive_type_notif_digest">通知重点摘要</string>
+    <string name="proactive_type_notif_digest_desc">整理你可能错过的重要通知，并纳入简报与摘要。</string>
+    <string name="proactive_fallback_notif_digest">来自 %2$s 的 %1$d 条重要通知，需要我帮你整理吗？</string>
+
 </resources>

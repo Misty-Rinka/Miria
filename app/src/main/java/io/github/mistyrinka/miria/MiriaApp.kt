@@ -58,6 +58,8 @@ import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.core.llm.OpenRouterOAuth
 import io.github.mistyrinka.miria.core.model.UsageAggregator
 import io.github.mistyrinka.miria.data.CalendarRepository
+import io.github.mistyrinka.miria.data.NotificationPreferences
+import io.github.mistyrinka.miria.data.NotificationRepository
 import io.github.mistyrinka.miria.data.TodoRepository
 import io.github.mistyrinka.miria.data.UsageRepository
 import io.github.mistyrinka.miria.ui.screens.OpenRouterOAuthUiResult
@@ -121,6 +123,10 @@ fun MiriaApp(
     val memoryStore = remember(db) { RoomMemoryStore(db.memoryDao()) }
     val todoRepo = remember(db) { TodoRepository(db.todoDao()) }
     val calendarRepo = remember(baseContext) { CalendarRepository(baseContext) }
+    val notifRepo = remember(db) { NotificationRepository(db.notificationDao()) }
+    val notifPrefs = remember(baseContext) { NotificationPreferences(baseContext) }
+    var notifSettings by remember { mutableStateOf(io.github.mistyrinka.miria.core.model.NotificationSettings()) }
+    var recentNotifs by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CapturedNotification>>(emptyList()) }
     var allTodos by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.TodoItem>>(emptyList()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
     val conversationSession = remember(conversationRepo, appPrefs) {
@@ -231,6 +237,12 @@ fun MiriaApp(
     }
     LaunchedEffect(usageRepo) {
         usageRepo.observeAll().collect { usageRecords = it }
+    }
+    LaunchedEffect(notifPrefs) {
+        notifPrefs.settingsFlow.collect { notifSettings = it }
+    }
+    LaunchedEffect(notifRepo) {
+        notifRepo.observeRecent(50).collect { recentNotifs = it }
     }
     var state by remember { mutableStateOf(initialState) }
     LaunchedEffect(todoRepo) {
@@ -365,7 +377,25 @@ fun MiriaApp(
                     io.github.mistyrinka.miria.core.agent.AddTodoTool(todoGateway),
                     io.github.mistyrinka.miria.core.agent.ListTodosTool(todoGateway),
                     io.github.mistyrinka.miria.core.agent.CompleteTodoTool(todoGateway),
-                    io.github.mistyrinka.miria.core.agent.UpdateProactiveSettingsTool(proactiveGateway)
+                    io.github.mistyrinka.miria.core.agent.UpdateProactiveSettingsTool(proactiveGateway),
+                    io.github.mistyrinka.miria.core.agent.ListRecentNotificationsTool(
+                        object : io.github.mistyrinka.miria.core.agent.NotificationToolGateway {
+                            override fun isListenerEnabled() = io.github.mistyrinka.miria.notifications.MiriaNotificationListener.isEnabled(baseContext)
+                            override suspend fun listRecent(appQuery: String?, sinceMs: Long, limit: Int) = notifRepo.listRecent(appQuery, sinceMs, limit)
+                            override suspend fun suggestTodoFromNotification(suggestion: io.github.mistyrinka.miria.core.model.PendingTodoSuggestion) {
+                                state = state.copy(pendingTodoSuggestion = suggestion)
+                            }
+                        }
+                    ),
+                    io.github.mistyrinka.miria.core.agent.SummarizeNotificationsTool(
+                        object : io.github.mistyrinka.miria.core.agent.NotificationToolGateway {
+                            override fun isListenerEnabled() = io.github.mistyrinka.miria.notifications.MiriaNotificationListener.isEnabled(baseContext)
+                            override suspend fun listRecent(appQuery: String?, sinceMs: Long, limit: Int) = notifRepo.listRecent(appQuery, sinceMs, limit)
+                            override suspend fun suggestTodoFromNotification(suggestion: io.github.mistyrinka.miria.core.model.PendingTodoSuggestion) {
+                                state = state.copy(pendingTodoSuggestion = suggestion)
+                            }
+                        }
+                    )
                 )
             )
         )
@@ -1041,6 +1071,26 @@ fun MiriaApp(
                                             messages = state.messages + ChatMessage(id = java.util.UUID.randomUUID().toString(), isUser = false, text = reply)
                                         )
                                     },
+                                    onAcceptTodoSuggestion = {
+                                        val sug = state.pendingTodoSuggestion ?: return@ChatScreen
+                                        scope.launch {
+                                            val created = todoRepo.add(sug.title, sug.dueAtMs, sug.notes, state.conversationId, sug.dueAtMs != null)
+                                            if (created.dueAtMs != null) {
+                                                io.github.mistyrinka.miria.proactive.ProactiveScheduler.scheduleReminder(
+                                                    baseContext, created.id, created.dueAtMs!!, proactiveSettings.exactRemindersEnabled
+                                                )
+                                            }
+                                            val reply = localizedContext.getString(R.string.notif_suggest_added, created.title)
+                                            state.conversationId?.let { cid -> conversationRepo.appendMessage(cid, MessageRole.ASSISTANT, reply) }
+                                            state = state.copy(
+                                                pendingTodoSuggestion = null,
+                                                messages = state.messages + ChatMessage(id = java.util.UUID.randomUUID().toString(), isUser = false, text = reply)
+                                            )
+                                        }
+                                    },
+                                    onDismissTodoSuggestion = {
+                                        state = state.copy(pendingTodoSuggestion = null)
+                                    },
                                     onInputChange = { state = state.copy(inputText = it) },
                                     onSend = { scope.launch { proactivePrefs.recordEngaged(null) }; handleSendPrompt(state.inputText) },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
@@ -1326,7 +1376,7 @@ fun MiriaApp(
                         MiriaScreen.Permissions -> {
                             PermissionsSettingsScreen(
                                 status = permissionStatus,
-                                onGrant = { permission -> permissionLauncher.launch(arrayOf(permission)) },
+                                onGrant = { permission -> if (permission == "__MIRIA_NOTIFICATION_LISTENER__") io.github.mistyrinka.miria.notifications.MiriaNotificationListener.openSettings(baseContext) else permissionLauncher.launch(arrayOf(permission)) },
                                 onGrantAll = {
                                     val missing = MiriaPermissions.missing(baseContext)
                                     if (missing.isNotEmpty()) permissionLauncher.launch(missing)
@@ -1347,6 +1397,34 @@ fun MiriaApp(
                                     scope.launch { appPrefs.setCustomSystemPrompt("") }
                                 },
                                 onBack = { state = state.copy(screen = advancedReturnScreen) }
+                            )
+                        }
+
+                        MiriaScreen.NotificationSettings -> {
+                            io.github.mistyrinka.miria.ui.screens.NotificationSettingsScreen(
+                                listenerEnabled = io.github.mistyrinka.miria.notifications.MiriaNotificationListener.isEnabled(baseContext),
+                                settings = notifSettings,
+                                availableApps = io.github.mistyrinka.miria.ui.screens.DEFAULT_SUGGESTED_NOTIFICATION_APPS,
+                                recentNotifications = recentNotifs,
+                                onOpenListenerSettings = {
+                                    io.github.mistyrinka.miria.notifications.MiriaNotificationListener.openSettings(baseContext)
+                                },
+                                onTogglePackage = { pkg, enabled ->
+                                    scope.launch {
+                                        notifPrefs.update { cur ->
+                                            val next = if (enabled) cur.allowedPackages + pkg else cur.allowedPackages - pkg
+                                            cur.copy(allowedPackages = next)
+                                        }
+                                    }
+                                },
+                                onRetentionChange = { days ->
+                                    scope.launch {
+                                        notifPrefs.update { it.copy(retentionDays = days) }
+                                        notifRepo.pruneOlderThan(System.currentTimeMillis() - java.util.concurrent.TimeUnit.DAYS.toMillis(days.toLong()))
+                                    }
+                                },
+                                onClearAll = { scope.launch { notifRepo.clearAll() } },
+                                onBack = { state = state.copy(screen = MiriaScreen.Settings) }
                             )
                         }
 

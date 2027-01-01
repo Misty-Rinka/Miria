@@ -131,4 +131,39 @@ class MigrationPreservationTest {
             }
         }
     }
+
+    @Test
+    fun v4ToV5KeepsExistingDataAndCreatesCapturedNotifications() {
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { conn ->
+            conn.createStatement().use { st ->
+                st.execute("CREATE TABLE conversations (id TEXT NOT NULL, title TEXT NOT NULL, createdAtMs INTEGER NOT NULL, updatedAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE messages (id TEXT NOT NULL, conversationId TEXT NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, createdAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE memories (id TEXT NOT NULL, kind TEXT NOT NULL, content TEXT NOT NULL, createdAtMs INTEGER NOT NULL, updatedAtMs INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE usage_records (id TEXT NOT NULL, timestampMs INTEGER NOT NULL, providerId TEXT NOT NULL, providerName TEXT NOT NULL, model TEXT NOT NULL, promptTokens INTEGER NOT NULL, completionTokens INTEGER NOT NULL, totalTokens INTEGER NOT NULL, estimated INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE proactive_log (id TEXT NOT NULL, type TEXT NOT NULL, dedupeKey TEXT NOT NULL, preview TEXT NOT NULL, scheduledAtMs INTEGER NOT NULL, sentAtMs INTEGER NOT NULL, messageId TEXT, conversationId TEXT, generatedByLlm INTEGER NOT NULL, status TEXT NOT NULL, skipReason TEXT, PRIMARY KEY(id))")
+                st.execute("CREATE TABLE todos (id TEXT NOT NULL, title TEXT NOT NULL, dueAtMs INTEGER, notes TEXT NOT NULL, isDone INTEGER NOT NULL, completedAtMs INTEGER, createdAtMs INTEGER NOT NULL, sourceConversationId TEXT, explicitTime INTEGER NOT NULL, reminderSent INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("INSERT INTO conversations VALUES ('c1', 'Main', 100, 200)")
+                st.execute("INSERT INTO todos VALUES ('t1', '交房租', 300, '', 0, NULL, 100, 'c1', 1, 0)")
+
+                // Execute MIGRATION_4_5 SQL
+                st.execute("CREATE TABLE IF NOT EXISTS captured_notifications (id TEXT NOT NULL, packageName TEXT NOT NULL, appLabel TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, postedAtMs INTEGER NOT NULL, category TEXT NOT NULL, extractedHint TEXT, PRIMARY KEY(id))")
+                st.execute("CREATE INDEX IF NOT EXISTS index_captured_notifications_postedAtMs ON captured_notifications (postedAtMs)")
+                st.execute("CREATE INDEX IF NOT EXISTS index_captured_notifications_packageName_postedAtMs ON captured_notifications (packageName, postedAtMs)")
+
+                fun count(table: String): Int = st.executeQuery("SELECT COUNT(*) FROM " + table).use { rs -> rs.next(); rs.getInt(1) }
+                assertEquals(1, count("conversations"))
+                assertEquals(1, count("todos"))
+                assertEquals(0, count("captured_notifications"))
+
+                val cols = mutableListOf<String>()
+                st.executeQuery("PRAGMA table_info(captured_notifications)").use { rs ->
+                    while (rs.next()) cols += rs.getString("name") + ":" + rs.getString("type") + ":" + rs.getInt("notnull")
+                }
+                assertTrue(cols.contains("id:TEXT:1"))
+                assertTrue(cols.contains("packageName:TEXT:1"))
+                assertTrue(cols.contains("postedAtMs:INTEGER:1"))
+                assertTrue(cols.contains("extractedHint:TEXT:0"))
+            }
+        }
+    }
 }

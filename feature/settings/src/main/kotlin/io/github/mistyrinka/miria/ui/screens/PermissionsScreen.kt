@@ -52,7 +52,8 @@ data class MiriaPermissionStatus(
     val microphone: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
     val location: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
     val calendarRead: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
-    val calendarWrite: PermissionGrantState = PermissionGrantState.NOT_GRANTED
+    val calendarWrite: PermissionGrantState = PermissionGrantState.NOT_GRANTED,
+    val notificationAccess: PermissionGrantState = PermissionGrantState.NOT_GRANTED
 )
 
 object MiriaPermissions {
@@ -77,7 +78,8 @@ object MiriaPermissions {
             microphone = mic,
             location = if (granted(Manifest.permission.ACCESS_COARSE_LOCATION)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED,
             calendarRead = if (granted(Manifest.permission.READ_CALENDAR)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED,
-            calendarWrite = if (granted(Manifest.permission.WRITE_CALENDAR)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
+            calendarWrite = if (granted(Manifest.permission.WRITE_CALENDAR)) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED,
+            notificationAccess = if (android.provider.Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")?.contains(context.packageName) == true) PermissionGrantState.GRANTED else PermissionGrantState.NOT_GRANTED
         )
     }
 
@@ -134,6 +136,14 @@ fun PermissionsReviewContent(
             state = status.calendarWrite,
             onGrant = if (status.calendarWrite == PermissionGrantState.NOT_GRANTED) {
                 { onGrant(Manifest.permission.WRITE_CALENDAR) }
+            } else null
+        )
+        PermissionRow(
+            name = stringResource(R.string.perm_notif_listener_name),
+            description = stringResource(R.string.perm_notif_listener_desc),
+            state = status.notificationAccess,
+            onGrant = if (status.notificationAccess == PermissionGrantState.NOT_GRANTED) {
+                { onGrant("__MIRIA_NOTIFICATION_LISTENER__") }
             } else null
         )
         PermissionRow(

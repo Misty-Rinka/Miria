@@ -1558,4 +1558,195 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen65_notifications_settings_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleNotifs = listOf(
+                io.github.mistyrinka.miria.core.model.CapturedNotification(
+                    "n1", "com.shopee.tw", "Shopee", "包裹已送達門市",
+                    "您的包裹已送達 7-11 中山門市，請於 1月5日前取貨。", 1798862400000L,
+                    io.github.mistyrinka.miria.core.model.NotificationCategory.DELIVERY, "[Shopee] 包裹已送達門市"
+                ),
+                io.github.mistyrinka.miria.core.model.CapturedNotification(
+                    "n2", "com.google.android.gm", "Gmail", "產品評審會議紀錄",
+                    "已附上今日會議重點與下週排程。", 1798858800000L,
+                    io.github.mistyrinka.miria.core.model.NotificationCategory.EMAIL
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.NotificationSettingsScreen(
+                        listenerEnabled = true,
+                        settings = io.github.mistyrinka.miria.core.model.NotificationSettings(
+                            allowedPackages = setOf("jp.naver.line.android", "com.google.android.gm", "com.shopee.tw"),
+                            retentionDays = 3
+                        ),
+                        availableApps = io.github.mistyrinka.miria.ui.screens.DEFAULT_SUGGESTED_NOTIFICATION_APPS,
+                        recentNotifications = sampleNotifs,
+                        onOpenListenerSettings = {},
+                        onTogglePackage = { _, _ -> },
+                        onRetentionChange = {},
+                        onClearAll = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen66_notifications_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleNotifs = listOf(
+                io.github.mistyrinka.miria.core.model.CapturedNotification(
+                    "n1", "com.shopee.tw", "Shopee", "包裹已送達門市",
+                    "您的包裹已送達 7-11 中山門市，請於 1月5日前取貨。", 1798862400000L,
+                    io.github.mistyrinka.miria.core.model.NotificationCategory.DELIVERY, "[Shopee] 包裹已送達門市"
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.NotificationSettingsScreen(
+                        listenerEnabled = true,
+                        settings = io.github.mistyrinka.miria.core.model.NotificationSettings(
+                            allowedPackages = setOf("jp.naver.line.android", "com.google.android.gm", "com.shopee.tw"),
+                            retentionDays = 3
+                        ),
+                        availableApps = io.github.mistyrinka.miria.ui.screens.DEFAULT_SUGGESTED_NOTIFICATION_APPS,
+                        recentNotifications = sampleNotifs,
+                        onOpenListenerSettings = {},
+                        onTogglePackage = { _, _ -> },
+                        onRetentionChange = {},
+                        onClearAll = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen67_chat_notif_digest_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我整理今天的通知"),
+                    io.github.mistyrinka.miria.model.ChatMessage(
+                        "a1", isUser = false,
+                        text = "今天共有 3 則重點通知：Shopee 通知包裹已送達 7-11 中山門市（1月5日前取貨）；Gmail 收到產品評審會議紀錄；LINE 有兩則未讀訊息詢問週末聚餐時間。"
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen68_chat_notif_digest_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我整理今天的通知"),
+                    io.github.mistyrinka.miria.model.ChatMessage(
+                        "a1", isUser = false,
+                        text = "今天共有 3 則重點通知：Shopee 通知包裹已送達 7-11 中山門市（1月5日前取貨）；Gmail 收到產品評審會議紀錄；LINE 有兩則未讀訊息詢問週末聚餐時間。"
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen69_notif_todo_suggestion_light_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingTodoSuggestion = io.github.mistyrinka.miria.core.model.PendingTodoSuggestion(
+                    id = "s1",
+                    title = "[Shopee] 包裹已送達門市",
+                    notes = "您的包裹已送達 7-11 中山門市，請於 1月5日前取貨。",
+                    sourceApp = "Shopee",
+                    sourceNotificationId = "n1"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我整理今天的通知"),
+                    io.github.mistyrinka.miria.model.ChatMessage(
+                        "a1", isUser = false,
+                        text = "我看到 Shopee 通知你的包裹已經送達中山門市，需要幫你記進待辦清單嗎？"
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen70_notif_todo_suggestion_dark_zh_tw() {
+        zhTw()
+        try {
+            val sampleState = MiriaUiState(
+                demoModeEnabled = false,
+                glanceDateOverride = java.time.LocalDate.of(2027, 1, 2),
+                pendingTodoSuggestion = io.github.mistyrinka.miria.core.model.PendingTodoSuggestion(
+                    id = "s1",
+                    title = "[Shopee] 包裹已送達門市",
+                    notes = "您的包裹已送達 7-11 中山門市，請於 1月5日前取貨。",
+                    sourceApp = "Shopee",
+                    sourceNotificationId = "n1"
+                ),
+                messages = listOf(
+                    io.github.mistyrinka.miria.model.ChatMessage("u1", isUser = true, text = "幫我整理今天的通知"),
+                    io.github.mistyrinka.miria.model.ChatMessage(
+                        "a1", isUser = false,
+                        text = "我看到 Shopee 通知你的包裹已經送達中山門市，需要幫你記進待辦清單嗎？"
+                    )
+                )
+            )
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    ChatScreen(
+                        state = sampleState,
+                        onInputChange = {}, onSend = {}, onAttachClick = {}, onAvatarClick = {},
+                        onStatusClick = {}, onBrowserExpand = {}, onBrowserCollapse = {}, onBrowserClose = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

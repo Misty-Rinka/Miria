@@ -36,6 +36,7 @@ object ProactiveEngine {
         val memoryStore = RoomMemoryStore(db.memoryDao())
         val todoRepo = TodoRepository(db.todoDao())
         val calendarRepo = CalendarRepository(appContext)
+        val notifRepo = NotificationRepository(db.notificationDao())
         val weatherPrefs = WeatherPreferences(appContext)
         val now = ZonedDateTime.now()
         val nowMs = now.toInstant().toEpochMilli()
@@ -51,6 +52,7 @@ object ProactiveEngine {
             memoryStore = memoryStore,
             todoRepo = todoRepo,
             calendarRepo = calendarRepo,
+            notifRepo = notifRepo,
             convRepo = convRepo,
             session = session,
             now = now,
@@ -231,6 +233,7 @@ object ProactiveEngine {
         memoryStore: RoomMemoryStore,
         todoRepo: TodoRepository,
         calendarRepo: CalendarRepository,
+        notifRepo: NotificationRepository,
         convRepo: ConversationRepository,
         session: ConversationSession,
         now: ZonedDateTime,
@@ -250,6 +253,29 @@ object ProactiveEngine {
 
         val todayEvents = runCatching { calendarRepo.todayEvents(now.zone) }.getOrDefault(emptyList())
         val openTodos = runCatching { todoRepo.listOpen() }.getOrDefault(emptyList())
+        val recentNotifs = runCatching { notifRepo.listRecent(null, nowMs - TimeUnit.HOURS.toMillis(12), 20) }.getOrDefault(emptyList())
+        val notableNotifs = recentNotifs.filter { !it.extractedHint.isNullOrBlank() || it.category != NotificationCategory.OTHER }
+
+        // 0c. Notification digest (default OFF, respects daily cap & quiet hours)
+        if ((requestedType == null || requestedType == ProactiveType.NOTIFICATION_DIGEST) &&
+            settings.isTypeEnabled(ProactiveType.NOTIFICATION_DIGEST) &&
+            notableNotifs.isNotEmpty()
+        ) {
+            val apps = notableNotifs.map { it.appLabel }.distinct().take(3).joinToString("、")
+            val halfDay = if (now.hour < 12) "am" else "pm"
+            val fallback = localized.getString(DesignR.string.proactive_fallback_notif_digest, notableNotifs.size, apps)
+            candidates += ProactiveCandidate(
+                type = ProactiveType.NOTIFICATION_DIGEST,
+                dedupeKey = "notif_digest:" + today + ":" + halfDay,
+                facts = mapOf(
+                    "count" to notableNotifs.size.toString(),
+                    "apps" to apps,
+                    "highlights" to notableNotifs.take(3).joinToString("; ") { it.appLabel + ": " + it.title }
+                ),
+                fallbackText = fallback,
+                scheduledAtMs = nowMs
+            )
+        }
 
         // 0a. User-created reminders from to-dos (bypass daily cap; bypass quiet hours if explicitTime)
         val dueReminders = runCatching { todoRepo.listDueReminders(nowMs + 5 * 60_000L) }.getOrDefault(emptyList())
@@ -314,6 +340,7 @@ object ProactiveEngine {
                     if (todayMem != null) put("today_memory", todayMem)
                     if (todayEvents.isNotEmpty()) put("today_events", todayEvents.take(3).joinToString("; ") { it.title })
                     if (openTodos.isNotEmpty()) put("open_todos", openTodos.take(3).joinToString("; ") { it.title })
+                    if (notableNotifs.isNotEmpty()) put("missed_notifications", notableNotifs.take(3).joinToString("; ") { it.appLabel + ": " + it.title })
                     forecast?.airQuality?.usAqi?.let { put("us_aqi", it.toString()) }
                     forecast?.airQuality?.maxUvToday?.let { put("max_uv", it.roundToInt().toString()) }
                 },
@@ -445,6 +472,7 @@ object ProactiveEngine {
                         if (summary.isNotBlank()) put("highlights", summary)
                         if (todayEvents.isNotEmpty()) put("today_events", todayEvents.take(3).joinToString("; ") { it.title })
                         if (openTodos.isNotEmpty()) put("remaining_todos", openTodos.take(3).joinToString("; ") { it.title })
+                        if (notableNotifs.isNotEmpty()) put("missed_notifications", notableNotifs.take(3).joinToString("; ") { it.appLabel + ": " + it.title })
                     },
                     fallbackText = fallback,
                     scheduledAtMs = nowMs

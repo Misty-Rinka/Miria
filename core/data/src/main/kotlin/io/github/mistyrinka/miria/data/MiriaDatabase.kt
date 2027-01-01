@@ -18,6 +18,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.mistyrinka.miria.core.model.ProactiveLogEntry
 import io.github.mistyrinka.miria.core.model.ProactiveStatus
 import io.github.mistyrinka.miria.core.model.ProactiveType
+import io.github.mistyrinka.miria.core.model.CapturedNotification
+import io.github.mistyrinka.miria.core.model.NotificationCategory
 import io.github.mistyrinka.miria.core.model.TodoItem
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -411,6 +413,89 @@ class TodoRepository(private val dao: TodoDao) {
     )
 }
 
+
+@Entity(
+    tableName = "captured_notifications",
+    indices = [
+        Index(value = ["postedAtMs"]),
+        Index(value = ["packageName", "postedAtMs"])
+    ]
+)
+data class NotificationEntity(
+    @PrimaryKey val id: String,
+    val packageName: String,
+    val appLabel: String,
+    val title: String,
+    val body: String,
+    val postedAtMs: Long,
+    val category: String,
+    val extractedHint: String?
+)
+
+@Dao
+interface NotificationDao {
+    @Query("SELECT * FROM captured_notifications ORDER BY postedAtMs DESC LIMIT :limit")
+    fun observeRecent(limit: Int = 50): Flow<List<NotificationEntity>>
+
+    @Query("SELECT * FROM captured_notifications WHERE postedAtMs >= :sinceMs ORDER BY postedAtMs DESC LIMIT :limit")
+    suspend fun listSince(sinceMs: Long, limit: Int = 50): List<NotificationEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: NotificationEntity)
+
+    @Query("DELETE FROM captured_notifications WHERE postedAtMs < :cutoffMs")
+    suspend fun pruneOlderThan(cutoffMs: Long)
+
+    @Query("DELETE FROM captured_notifications")
+    suspend fun clearAll()
+}
+
+class NotificationRepository(private val dao: NotificationDao) {
+    fun observeRecent(limit: Int = 50): Flow<List<CapturedNotification>> =
+        dao.observeRecent(limit).map { list -> list.map { it.toModel() } }
+
+    suspend fun listRecent(appQuery: String?, sinceMs: Long, limit: Int = 40): List<CapturedNotification> {
+        val all = dao.listSince(sinceMs, limit * 2).map { it.toModel() }
+        val filtered = if (appQuery.isNullOrBlank()) all else {
+            val q = appQuery.trim().lowercase()
+            all.filter { it.appLabel.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
+        }
+        return filtered.take(limit)
+    }
+
+    suspend fun insert(item: CapturedNotification) {
+        dao.insert(item.toEntity())
+    }
+
+    suspend fun pruneOlderThan(cutoffMs: Long) {
+        dao.pruneOlderThan(cutoffMs)
+    }
+
+    suspend fun clearAll() = dao.clearAll()
+
+    private fun NotificationEntity.toModel() = CapturedNotification(
+        id = id,
+        packageName = packageName,
+        appLabel = appLabel,
+        title = title,
+        body = body,
+        postedAtMs = postedAtMs,
+        category = runCatching { NotificationCategory.valueOf(category) }.getOrDefault(NotificationCategory.OTHER),
+        extractedHint = extractedHint
+    )
+
+    private fun CapturedNotification.toEntity() = NotificationEntity(
+        id = id,
+        packageName = packageName,
+        appLabel = appLabel,
+        title = title,
+        body = body,
+        postedAtMs = postedAtMs,
+        category = category.name,
+        extractedHint = extractedHint
+    )
+}
+
 @Database(
     entities = [
         ConversationEntity::class,
@@ -419,9 +504,10 @@ class TodoRepository(private val dao: TodoDao) {
         MemoryFtsEntity::class,
         UsageRecordEntity::class,
         ProactiveLogEntity::class,
-        TodoEntity::class
+        TodoEntity::class,
+        NotificationEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
@@ -430,6 +516,7 @@ abstract class MiriaDatabase : RoomDatabase() {
     abstract fun usageDao(): UsageDao
     abstract fun proactiveLogDao(): ProactiveLogDao
     abstract fun todoDao(): TodoDao
+    abstract fun notificationDao(): NotificationDao
 
     companion object {
         @Volatile
@@ -505,13 +592,35 @@ abstract class MiriaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `captured_notifications` (
+                        `id` TEXT NOT NULL,
+                        `packageName` TEXT NOT NULL,
+                        `appLabel` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `body` TEXT NOT NULL,
+                        `postedAtMs` INTEGER NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `extractedHint` TEXT,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_captured_notifications_postedAtMs` ON `captured_notifications` (`postedAtMs`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_captured_notifications_packageName_postedAtMs` ON `captured_notifications` (`packageName`, `postedAtMs`)")
+            }
+        }
+
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { INSTANCE = it }
             }
     }
 }

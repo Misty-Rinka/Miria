@@ -226,4 +226,19 @@ class ProactivePolicyTest {
         assertNull(ProactivePolicy.evaluate(listOf(calCand), ProactiveSettings(), now, emptyList()).selected)
         assertEquals(calCand, ProactivePolicy.evaluate(listOf(calCand), ProactiveSettings(calendarReminderEnabled = true), now, emptyList()).selected)
     }
+
+    @Test
+    fun notificationDigestDisabledByDefaultAndRespectsCapAndQuietHours() {
+        val now = zdt(2027, 1, 4, 14, 0)
+        val nowMs = now.toInstant().toEpochMilli()
+        val digest = cand(ProactiveType.NOTIFICATION_DIGEST, "notif_digest:2027-01-04:pm", nowMs)
+        // Default OFF
+        assertNull(ProactivePolicy.evaluate(listOf(digest), ProactiveSettings(), now, emptyList()).selected)
+        // Enabled -> allowed outside quiet hours
+        val enabled = ProactiveSettings(notificationDigestEnabled = true)
+        assertEquals(digest, ProactivePolicy.evaluate(listOf(digest), enabled, now, emptyList()).selected)
+        // Respects quiet hours
+        val quiet = zdt(2027, 1, 4, 23, 30)
+        assertNull(ProactivePolicy.evaluate(listOf(digest), enabled, quiet, emptyList()).selected)
+    }
 }

@@ -301,6 +301,15 @@ fun ProactiveSettingsScreen(
                 }
             )
             HorizontalDivider(color = MiriaColors.Hairline)
+            ProactiveTypeRow(
+                title = stringResource(R.string.proactive_type_notif_digest),
+                subtitle = stringResource(R.string.proactive_type_notif_digest_desc),
+                checked = settings.notificationDigestEnabled,
+                throttled = ProactiveType.NOTIFICATION_DIGEST in settings.throttledTypes,
+                onRestore = { onRestoreTypeFrequency(ProactiveType.NOTIFICATION_DIGEST) },
+                onCheckedChange = { onSettingsChange(settings.copy(notificationDigestEnabled = it)) }
+            )
+            HorizontalDivider(color = MiriaColors.Hairline)
             val qotdTitle = stringResource(R.string.proactive_type_qotd)
             ProactiveTypeRow(
                 title = qotdTitle,
@@ -733,6 +742,7 @@ private fun proactiveTypeLabel(type: ProactiveType): String = stringResource(
         ProactiveType.USER_REMINDER -> R.string.proactive_type_user_reminder
         ProactiveType.CALENDAR_EVENT -> R.string.proactive_type_calendar
         ProactiveType.MORNING_BRIEF -> R.string.proactive_type_morning
+        ProactiveType.NOTIFICATION_DIGEST -> R.string.proactive_type_notif_digest
         ProactiveType.WEATHER -> R.string.proactive_type_weather
         ProactiveType.QOTD -> R.string.proactive_type_qotd
         ProactiveType.MEMORY_FOLLOWUP -> R.string.proactive_type_followup

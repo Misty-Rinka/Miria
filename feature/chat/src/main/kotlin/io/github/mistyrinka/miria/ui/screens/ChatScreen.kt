@@ -86,6 +86,7 @@ import io.github.mistyrinka.miria.model.MiriaUiState
 import io.github.mistyrinka.miria.ui.components.AtAGlanceWidget
 import io.github.mistyrinka.miria.ui.components.BrowserContextChip
 import io.github.mistyrinka.miria.ui.components.CalendarConfirmationCard
+import io.github.mistyrinka.miria.ui.components.TodoSuggestionCard
 import io.github.mistyrinka.miria.ui.components.MiriaInputRow
 import io.github.mistyrinka.miria.ui.components.MorphingBrowserCard
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
@@ -117,7 +118,9 @@ fun ChatScreen(
     scrollToMessageId: String? = null,
     onScrollToMessageHandled: () -> Unit = {},
     onConfirmCalendarEvent: () -> Unit = {},
-    onCancelCalendarEvent: () -> Unit = {}
+    onCancelCalendarEvent: () -> Unit = {},
+    onAcceptTodoSuggestion: () -> Unit = {},
+    onDismissTodoSuggestion: () -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -470,6 +473,15 @@ fun ChatScreen(
                     draft = draft,
                     onConfirm = onConfirmCalendarEvent,
                     onCancel = onCancelCalendarEvent,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+
+            state.pendingTodoSuggestion?.let { suggestion ->
+                TodoSuggestionCard(
+                    suggestion = suggestion,
+                    onAccept = onAcceptTodoSuggestion,
+                    onDismiss = onDismissTodoSuggestion,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }

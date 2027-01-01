@@ -461,4 +461,35 @@ What will you do with 30 minutes?</string>
     <string name="glance_todo_prefix">To-do:</string>
     <string name="glance_next_prefix">Next:</string>
 
+
+    <!-- v0.5.0 Notification Reading -->
+    <string name="settings_notifications_reader">Notification reading</string>
+    <string name="perm_notif_listener_name">Notification access</string>
+    <string name="perm_notif_listener_desc">Optional. Reads only allowlisted apps on-device to summarize missed notifications. OTPs and banking codes are never stored.</string>
+    <string name="notif_settings_title">Notification reading</string>
+    <string name="notif_settings_subtitle">Opt-in, on-device summary of notifications from apps you choose.</string>
+    <string name="notif_privacy_note">All filtering and storage stay on your device. OTP/verification codes, card numbers, Miria itself, and ongoing media notifications are ignored or redacted.</string>
+    <string name="notif_open_access_settings">Open Notification access</string>
+    <string name="notif_retention_title">Keep locally for</string>
+    <string name="notif_retention_1d">1 day</string>
+    <string name="notif_retention_3d">3 days</string>
+    <string name="notif_retention_7d">7 days</string>
+    <string name="notif_allowlist_title">Allowed apps</string>
+    <string name="notif_allowlist_desc">None selected by default. Banking and authenticator apps are excluded automatically.</string>
+    <string name="notif_cat_messaging">Messaging</string>
+    <string name="notif_cat_email">Email</string>
+    <string name="notif_cat_delivery">Delivery</string>
+    <string name="notif_cat_other">Other</string>
+    <string name="notif_recent_title">Recent captured notifications</string>
+    <string name="notif_clear_all">Clear all</string>
+    <string name="notif_recent_empty">No captured notifications yet.</string>
+    <string name="notif_suggest_badge">Suggested from notification</string>
+    <string name="notif_suggest_badge_app">Suggested from %1$s</string>
+    <string name="notif_suggest_dismiss">Skip</string>
+    <string name="notif_suggest_accept">Add to-do</string>
+    <string name="notif_suggest_added">Added to your to-dos: %1$s.</string>
+    <string name="proactive_type_notif_digest">Notification digest</string>
+    <string name="proactive_type_notif_digest_desc">Summarize important notifications you may have missed.</string>
+    <string name="proactive_fallback_notif_digest">You have %1$d notable notifications from %2$s.</string>
+
 </resources>
