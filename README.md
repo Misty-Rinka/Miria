@@ -29,4 +29,6 @@ An open-source native Android personal AI assistant UI built with Kotlin and Jet
 
 ## 授權 / License
 
-Apache License 2.0 — Copyright 2027 James Luo (Misty-Rinka).
+GNU General Public License v3.0 — Copyright 2027 James Luo (Misty-Rinka).
+
+部分模型列表解析與端點處理改編自 [Mangi-11/Eta](https://github.com/Mangi-11/Eta)（GPL-3.0，Copyright © 2026 蛮吉 (Mangi-11)）。

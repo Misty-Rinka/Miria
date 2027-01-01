@@ -155,14 +155,14 @@ fun AboutLicensesScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.pt)) {
                     Text(
-                        text = "Miria App · Apache License 2.0",
+                        text = "Miria App · GNU GPL v3.0",
                         fontFamily = fontFamily,
                         fontWeight = miriaWeight(FontWeight.Bold),
                         fontSize = 16.sp,
                         color = MiriaColors.BodyDark
                     )
                     Text(
-                        text = "Copyright 2027 James Luo (Misty-Rinka). Licensed under the Apache License, Version 2.0. Built with Kotlin, Jetpack Compose, and AndroidX DataStore.",
+                        text = "Copyright 2027 James Luo (Misty-Rinka). Licensed under the GNU General Public License v3.0. Includes model-list handling adapted from Mangi-11/Eta (GPL-3.0, Copyright © 2026 蛮吉). Built with Kotlin, Jetpack Compose, and AndroidX DataStore.",
                         fontFamily = fontFamily,
                         fontWeight = miriaWeight(FontWeight.Normal),
                         fontSize = 13.5.sp,
