@@ -79,3 +79,14 @@ Miria is an open-source, local-first personal AI assistant for Android.
 - **설정한 엔드포인트 및 모델 공급자로 전송**: 사용자가 입력하거나 말한 내용은 **각 API 키에 연결된 서버 도메인(사용자가 설정한 엔드포인트)과 해당 모델 공급자**로 직접 전송됩니다. 제3자 API 키나 엔드포인트를 사용하기 전에 **해당 플랫폼의 개인정보 처리방침 및 약관을 직접 확인**하시기 바랍니다.
 - **개발자 전송 없음 및 진단 로그 정책**: Miria는 광고·분석·개발자 서버가 없으며 **기본적으로 개발자에게 어떠한 데이터도 전송하지 않습니다**. 현재 버전에는 **진단 로그 업로드 기능이 없습니다**. 향후 진단 로그 분석이 도입되더라도 반드시 **사용자 선택(opt-in) 기반의 비식별화(탈민감화) 데이터만** 전송하며 활성화 전 앱 내에서 사전 안내합니다.
 - **권한·내보내기·삭제·아동**: 필요 시에만 Open-Meteo, GitHub/jsDelivr 캐릭터 스토어, OpenRouter OAuth 및 각 기기 권한을 사용합니다(`BIND_ACCESSIBILITY_SERVICE`는 `full` 빌드 전용, `play` 빌드 제외). 앱 내 삭제/동의 철회 또는 저장소 삭제로 모든 로컬 데이터를 지울 수 있으며, 만 13세 미만 아동을 대상으로 하지 않습니다. 문의: https://github.com/Misty-Rinka/Miria/issues
+
+
+---
+
+## Policy Version 2 Addendum — Optional FCM Cloud Wake-Up (Effective 2027-01-02)
+
+- **By default, no personal data is sent to the developer.** Miria does not operate any developer-hosted user database or analytics server.
+- **FCM Token & Topic Subscription with Google**: On devices with Google Play Services (and when **Cloud scheduled wake-up** is enabled in Proactive Settings), Miria registers an anonymous Firebase Cloud Messaging (FCM) device token with Google and subscribes only to coarse UTC hourly topics (`wake_h00`–`wake_h23`) corresponding to your configured brief/recap hours.
+- **Data-Only Wake-Up Pings**: A free hourly GitHub Actions workflow sends high-priority, data-only wake-up pings to those UTC topics via FCM HTTP v1. When your phone receives the ping, Miria runs its **on-device** proactive engine (respecting quiet hours and daily caps) and generates any message locally using your own configured model API key.
+- **What Never Leaves Your Device**: Your chat messages, memories, calendar events, to-dos, API keys, and exact notification schedules are never sent to Google FCM or to the developer.
+- **Opt-Out & GMS-Absent Fallback**: You can turn off Cloud scheduled wake-up anytime in **Settings → Proactive → Cloud Wake-Up (FCM)**. On devices without Google Play Services (or builds without `google-services.json`), Miria automatically falls back to local Android `WorkManager` and `AlarmManager` scheduling.

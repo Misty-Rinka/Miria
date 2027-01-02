@@ -733,7 +733,8 @@
     <string name="privacy_policy_summary_body">• 설정한 엔드포인트 및 모델 공급자로 전송: 입력하거나 말한 내용은 각 API 키에 연결된 서버 도메인(설정한 엔드포인트)과 해당 모델 공급자로 전송됩니다. 제3자 API 키/엔드포인트 사용 전 해당 플랫폼의 정책을 직접 확인하세요.
 • 기기 내 저장 및 암호화: 대화, 누적 요약, 장기 기억, 할 일, 수집 알림, 선제 로그, 사용량은 기기에 보관되며 API 키는 Android Keystore에 암호화됩니다.
 • 기본적으로 개발자에게 전송 없음: 현재 진단 로그 업로드 기능은 없습니다. 향후 진단 로그 분석이 추가되더라도 선택적(opt-in) 비식별화 데이터만 전송하며 사전에 앱 내에서 안내합니다.
-• 분석, 광고, 개발자 백엔드 서버 없음.</string>
+• 분석, 광고, 개발자 백엔드 서버 없음.
+• 선택적 FCM 웨이크업(Google): Google Play 서비스가 있는 기기에서는 익명 FCM 토큰을 Google에 등록하고 UTC 시간대 토픽(예: wake_h00)만 구독하여 데이터 전용 깨우기 신호를 받습니다. 대화·기억·API 키는 Google이나 개발자에게 전송되지 않으며 능동 푸시 설정에서 언제든 끌 수 있습니다.</string>
     <string name="privacy_policy_full_title">개인정보 처리방침 전문</string>
     <string name="privacy_policy_full_body">1. 설정한 엔드포인트 및 모델 공급자로 전송
 사용자가 입력하거나 말한 내용(대화 기록/요약, 회상된 기억, 페르소나, 도구 결과 포함)은 기기에서 사용자가 설정한 각 API 키의 서버 도메인(엔드포인트)과 해당 모델 공급자로 직접 전송됩니다. 제3자 API 키, 사용자 지정 엔드포인트, MCP 서버, 클라우드 음성/임베딩 서비스를 사용하기 전에 해당 플랫폼의 개인정보 처리방침 및 약관을 직접 확인하시기 바랍니다.
@@ -748,7 +749,10 @@ Miria는 개발자 백엔드 서버, 광고, 분석 도구가 없으며 기본�
 사용 시에만 Open-Meteo(날씨), GitHub Raw/jsDelivr(캐릭터 스토어), OpenRouter OAuth에 연결하며, 인터넷·알림·캘린더·마이크·대략적 위치·선택적 알림 접근 및 접근성 서비스(full 빌드 전용, play 빌드 제외, 금융/비밀번호 앱 영구 차단)를 목적에 맞게 사용합니다.
 
 5. 내보내기, 삭제, 아동 및 문의
-앱 내에서 데이터를 삭제하거나 동의를 철회할 수 있으며 Android 앱 저장소 삭제 또는 제거로 모든 로컬 데이터를 영구 삭제할 수 있습니다. 만 13세 미만 아동을 대상으로 하지 않습니다. 문의: github.com/Misty-Rinka/Miria/issues.</string>
+앱 내에서 데이터를 삭제하거나 동의를 철회할 수 있으며 Android 앱 저장소 삭제 또는 제거로 모든 로컬 데이터를 영구 삭제할 수 있습니다. 만 13세 미만 아동을 대상으로 하지 않습니다. 문의: github.com/Misty-Rinka/Miria/issues.
+
+8. 선택적 Firebase Cloud Messaging(FCM) 클라우드 웨이크업
+Google Play 서비스가 있고 클라우드 예약 웨이크업이 켜진 기기에서 Miria는 익명 FCM 토큰을 Google에 등록하고 예약된 브리핑/요약 시간에 해당하는 UTC 시간별 토픽(wake_h00~wake_h23)만 구독합니다. 무료 매시간 GitHub Actions 크론이 데이터 전용 깨우기 신호를 보내며, 실제 알림 내용은 사용자의 기기에서 사용자의 API 키로 로컬 생성됩니다. 대화 내용, 기억, 일정 또는 API 키는 개발자나 Google로 전송되지 않습니다. Google Play 서비스가 없거나 기능을 끄면 로컬 WorkManager 및 AlarmManager로 자동 전환됩니다.</string>
     <string name="privacy_policy_open_hosted">GitHub에서 PRIVACY.md 보기</string>
     <string name="privacy_policy_agree">동의하고 계속하기</string>
     <string name="privacy_policy_disagree">동의하지 않음</string>
@@ -839,4 +843,15 @@ Miria는 캐릭터 팩을 불러오는 도구이자 매개체 역할만 수행�
     <string name="character_store_installed_badge">설치됨</string>
     <string name="character_store_report_issue">문제 신고</string>
     <string name="character_store_creator_save">기기에 저장</string>
+
+    <!-- v0.15.0 FCM Cloud Wake-Up -->
+    <string name="proactive_fcm_section">클라우드 웨이크업(FCM)</string>
+    <string name="proactive_fcm_toggle">클라우드 예약 웨이크업</string>
+    <string name="proactive_fcm_desc">Google FCM의 UTC 시간대별 토픽만 구독하여 절전 모드에서도 브리핑이 제때 깨어나도록 합니다. 모든 메시지 내용은 기기에서 생성됩니다.</string>
+    <string name="proactive_fcm_status_ready">Google Play 서비스 사용 가능</string>
+    <string name="proactive_fcm_status_no_gms">Google Play 서비스 없음 · 로컬 WorkManager로 자동 전환</string>
+    <string name="proactive_fcm_status_not_configured">Firebase 미설정 빌드 · 로컬 WorkManager로 자동 전환</string>
+    <string name="proactive_fcm_status_disabled">클라우드 웨이크업 꺼짐 · 로컬 WorkManager 사용 중</string>
+    <string name="proactive_fcm_topics_label">구독 중인 UTC 토픽: %1$s</string>
+    <string name="proactive_fcm_topics_none">활성화된 웨이크업 토픽 없음</string>
 </resources>

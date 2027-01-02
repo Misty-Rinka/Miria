@@ -71,7 +71,8 @@ data class ProactiveSettings(
     val pausedUntilEpochDay: Long? = null,
     val throttledTypes: Set<ProactiveType> = emptySet(),
     val ignoredStreaks: Map<ProactiveType, Int> = emptyMap(),
-    val checkinSuppressedUntilInteraction: Boolean = false
+    val checkinSuppressedUntilInteraction: Boolean = false,
+    val fcmCloudWakeupEnabled: Boolean = true
 ) {
     fun isTypeEnabled(type: ProactiveType): Boolean = when (type) {
         ProactiveType.USER_REMINDER -> true

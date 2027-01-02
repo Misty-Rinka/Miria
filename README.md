@@ -90,6 +90,12 @@ GNU General Public License v3.0 — Copyright 2027 James Luo (Misty-Rinka).
 
 ## Changelog
 
+### v0.15.0 (2027-01-02)
+- **Free FCM Cloud Wake-Up (Both Flavors + GMS-Absent Fallback)**: Integrated Firebase Cloud Messaging in both `full` and `play` flavors with automatic Google Play Services detection and graceful fallback to local `WorkManager` / `AlarmManager` on de-Googled devices or builds without `app/google-services.json`.
+- **Hourly UTC Topic Wake-Up via GitHub Actions**: Subscribes only to coarse UTC hourly topics (`wake_h00`–`wake_h23`) computed from the user's local proactive schedule and timezone. A free GitHub Actions cron (`.github/workflows/fcm-wakeup.yml`) sends high-priority, data-only FCM HTTP v1 wake-up pings; all message content is still generated on-device respecting quiet hours and daily caps. See [docs/FCM_SETUP.md](docs/FCM_SETUP.md) for the free Spark-plan setup guide.
+- **Privacy Policy v2**: Updated `PRIVACY.md` and in-app policy across all 4 locales to document optional FCM token/topic subscription with Google and bumped policy version to `v2`.
+- **Roadmap Note**: Backend-generated cloud personalization (Firebase Cloud Functions / Blaze plan) is deferred to keep Miria 100% free to self-host and operate.
+
 ### v0.14.0 (2027-01-02)
 - **Character Store Bug Fixes & Unified Character Hub**: Fixed preview image loading (async OkHttp fetch + disk cache + `raw.githubusercontent.com` / jsDelivr fallback + `BitmapFactory` rendering) and pack downloads (added `CC-BY-NC-4.0` and `CC-BY-NC-SA-4.0` to `CharacterManifestValidator.ALLOWED_LICENSES`, added download progress and inline error reporting). Merged the Character Store into the unified **Characters** page (`目前角色` / `商店` / `自製與上傳`) while keeping the Character Store disclaimer gate.
 - **In-App GitHub Upload (OAuth Device Flow)**: Bind your own GitHub account via OAuth Device Flow (`public_repo` scope only, encrypted in Android Keystore via `SecureKeyVault`, no client secret in app), validate packs locally, fork `Misty-Rinka/miria-characters`, create a branch, commit `characters/<id>/` files, and open a Pull Request with confirmations.

@@ -3553,4 +3553,92 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    @Test
+    fun screen139_proactive_fcm_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.ProactiveSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.ProactiveSettings(
+                            enabled = true,
+                            fcmCloudWakeupEnabled = true,
+                            morningBriefEnabled = true,
+                            eveningRecapEnabled = true
+                        ),
+                        logs = emptyList(),
+                        notificationsGranted = true,
+                        onSettingsChange = {},
+                        onGrantNotificationPermission = {},
+                        onRestoreTypeFrequency = {},
+                        onSendTestPush = {},
+                        onBack = {},
+                        fcmStatusOverride = io.github.mistyrinka.miria.data.FcmPushStatus.READY
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen140_proactive_fcm_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.ProactiveSettingsScreen(
+                        settings = io.github.mistyrinka.miria.core.model.ProactiveSettings(
+                            enabled = true,
+                            fcmCloudWakeupEnabled = true,
+                            morningBriefEnabled = true,
+                            eveningRecapEnabled = true
+                        ),
+                        logs = emptyList(),
+                        notificationsGranted = true,
+                        onSettingsChange = {},
+                        onGrantNotificationPermission = {},
+                        onRestoreTypeFrequency = {},
+                        onSendTestPush = {},
+                        onBack = {},
+                        fcmStatusOverride = io.github.mistyrinka.miria.data.FcmPushStatus.GMS_UNAVAILABLE
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen141_privacy_consent_v2_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                        policyVersion = io.github.mistyrinka.miria.data.ConsentGate.CURRENT_PRIVACY_POLICY_VERSION,
+                        onAgree = {},
+                        onCloseApp = {},
+                        onOpenHostedPolicy = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen142_privacy_consent_v2_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                        policyVersion = io.github.mistyrinka.miria.data.ConsentGate.CURRENT_PRIVACY_POLICY_VERSION,
+                        onAgree = {},
+                        onCloseApp = {},
+                        onOpenHostedPolicy = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

@@ -7,7 +7,7 @@ enum class LaunchDestination {
 }
 
 object ConsentGate {
-    const val CURRENT_PRIVACY_POLICY_VERSION = 1
+    const val CURRENT_PRIVACY_POLICY_VERSION = 2
     const val CURRENT_STORE_DISCLAIMER_VERSION = 1
     const val HOSTED_PRIVACY_POLICY_URL = "https://github.com/Misty-Rinka/Miria/blob/main/PRIVACY.md"
     const val STORE_DISCLAIMER_URL = "https://github.com/Misty-Rinka/miria-characters/blob/main/DISCLAIMER.md"

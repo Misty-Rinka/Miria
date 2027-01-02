@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.mistyrinka.miria"
         minSdk = 29
         targetSdk = 35
-        versionCode = 23
-        versionName = "0.14.0"
+        versionCode = 24
+        versionName = "0.15.0"
 
         val localProps = Properties().apply {
             val f = rootProject.file("local.properties")
@@ -73,7 +73,15 @@ android {
     }
 }
 
+// Apply google-services only when app/google-services.json is present so open-source builds work out of the box
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.play.services.base)
     implementation(project(":core:model"))
     implementation(project(":core:llm"))
     implementation(project(":core:memory"))

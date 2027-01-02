@@ -28,6 +28,7 @@ object ProactiveScheduler {
         if (!settings.enabled) {
             wm.cancelUniqueWork(PERIODIC_WORK_NAME)
             cancelAllAlarms(appContext)
+            FcmPushManager.syncTopics(appContext, settings)
             return
         }
 
@@ -48,6 +49,7 @@ object ProactiveScheduler {
         listOf(ProactiveType.MORNING_BRIEF, ProactiveType.QOTD, ProactiveType.EVENING_RECAP).forEach { type ->
             scheduleInexactAlarm(appContext, type, ProactivePolicy.nextScheduledOccurrence(type, now, settings))
         }
+        FcmPushManager.syncTopics(appContext, settings)
     }
 
     fun enqueueOneTimeEvaluation(context: Context, type: ProactiveType? = null) {

@@ -742,7 +742,8 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="privacy_policy_summary_body">• Sent to your configured endpoint: what you type or say is sent to the server domain associated with each API key (your configured endpoint) and that model provider. Please check each third-party platform’s own policies before use.
 • Stored on your device: chats, rolling summaries, memories, to-dos, captured notifications, proactive logs, and usage stay on-device; API keys stay in Android Keystore.
 • No data sent to the developer by default: currently there is no diagnostic log upload. Any future diagnostic log upload would be opt-in, strictly de-identified, and announced in-app before enabling.
-• No analytics, no ads, and no developer backend server.</string>
+• No analytics, no ads, and no developer backend server.
+• Optional FCM wake-up (Google): on devices with Google Play Services, Miria registers an anonymous Firebase Cloud Messaging token with Google and subscribes only to coarse UTC hour topics (e.g. wake_h00) for data-only wake-up pings. No chats, memories, or API keys are sent to Google or the developer; you can disable this anytime in Proactive Settings.</string>
     <string name="privacy_policy_full_title">Full Privacy Policy</string>
     <string name="privacy_policy_full_body">1. Data Sent to Your Configured Endpoints &amp; Model Providers
 What you type or say (along with selected conversation history or rolling summaries, recalled memories, character persona, and tool outputs) is sent directly from your device to the server domain associated with each API key you configure and to that model provider. Before using any third-party API key, custom endpoint, MCP server, or cloud voice/embedding service, you should review that platform’s own privacy policy and terms yourself.
@@ -766,7 +767,10 @@ Open-Meteo (city or coarse location for weather/AQI), GitHub Raw / jsDelivr (Cha
 • Accessibility Service (optional, full build only; excluded from Play build): whitelisted app actions with confirmation; banking, wallet, authenticator, password apps and password/FLAG_SECURE fields are always blocked.
 
 6. Export, Deletion, Children &amp; Contact
-You can export or delete data in-app, withdraw consent here, or clear Android app storage / uninstall to erase all local data. Miria is not directed at children under 13 (or applicable age of digital consent). Contact: github.com/Misty-Rinka/Miria/issues.</string>
+You can export or delete data in-app, withdraw consent here, or clear Android app storage / uninstall to erase all local data. Miria is not directed at children under 13 (or applicable age of digital consent). Contact: github.com/Misty-Rinka/Miria/issues.
+
+8. Optional Cloud Wake-Up via Firebase Cloud Messaging (FCM)
+On devices with Google Play Services (and when FCM Cloud Wake-Up is enabled in Proactive Settings), Miria registers an anonymous FCM device token with Google and subscribes only to coarse UTC hour topics (wake_h00 through wake_h23) matching your scheduled brief/recap times. A free hourly GitHub Actions cron sends a data-only wake-up ping to those topics; Miria then generates all message content locally on your device using your own configured API key. No chat content, memories, schedules, or API keys are sent to the developer or to Google. On devices without Google Play Services, or when Cloud Wake-Up is turned off, Miria automatically falls back to local Android WorkManager and AlarmManager scheduling.</string>
     <string name="privacy_policy_open_hosted">View hosted PRIVACY.md on GitHub</string>
     <string name="privacy_policy_agree">Agree and continue</string>
     <string name="privacy_policy_disagree">Disagree</string>
@@ -857,4 +861,15 @@ You can report infringing or abusive characters via GitHub Issues. Miria maintai
     <string name="character_store_installed_badge">Installed</string>
     <string name="character_store_report_issue">Report issue</string>
     <string name="character_store_creator_save">Save locally</string>
+
+    <!-- v0.15.0 FCM Cloud Wake-Up -->
+    <string name="proactive_fcm_section">Cloud Wake-Up (FCM)</string>
+    <string name="proactive_fcm_toggle">Cloud scheduled wake-up</string>
+    <string name="proactive_fcm_desc">Subscribes only to coarse UTC hour topics via Google FCM so proactive briefs wake reliably even in Doze mode. All message content is still generated on-device.</string>
+    <string name="proactive_fcm_status_ready">Google Play Services active</string>
+    <string name="proactive_fcm_status_no_gms">Google Play Services unavailable · using local WorkManager fallback</string>
+    <string name="proactive_fcm_status_not_configured">Firebase not configured in this build · using local WorkManager fallback</string>
+    <string name="proactive_fcm_status_disabled">Cloud wake-up disabled · using local WorkManager</string>
+    <string name="proactive_fcm_topics_label">Subscribed UTC topics: %1$s</string>
+    <string name="proactive_fcm_topics_none">No wake-up topics active</string>
 </resources>

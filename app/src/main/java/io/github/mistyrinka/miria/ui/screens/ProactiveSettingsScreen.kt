@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mistyrinka.miria.core.designsystem.R
 import io.github.mistyrinka.miria.core.model.*
+import io.github.mistyrinka.miria.data.FcmPushStatus
+import io.github.mistyrinka.miria.proactive.FcmPushManager
 import io.github.mistyrinka.miria.ui.components.MiriaBackButton
 import io.github.mistyrinka.miria.ui.components.MiriaSoftButton
 import io.github.mistyrinka.miria.ui.components.PlaceholderAvatar
@@ -59,7 +61,8 @@ fun ProactiveSettingsScreen(
     onRestoreTypeFrequency: (ProactiveType) -> Unit,
     onSendTestPush: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fcmStatusOverride: FcmPushStatus? = null
 ) {
     val context = LocalContext.current
     val font = LocalMiriaFontFamily.current
@@ -160,6 +163,47 @@ fun ProactiveSettingsScreen(
                     )
                 }
             }
+        }
+
+        // Cloud Wake-Up (FCM) with GMS-absent local fallback
+        ProactiveSectionTitle(stringResource(R.string.proactive_fcm_section))
+        ProactiveCard {
+            val fcmStatus = fcmStatusOverride ?: remember(context, settings.enabled, settings.fcmCloudWakeupEnabled) {
+                FcmPushManager.currentStatus(context, settings)
+            }
+            val topics = remember(settings) { FcmPushManager.desiredTopicsForDisplay(settings) }
+            val statusText = when (fcmStatus) {
+                FcmPushStatus.READY -> stringResource(R.string.proactive_fcm_status_ready)
+                FcmPushStatus.GMS_UNAVAILABLE -> stringResource(R.string.proactive_fcm_status_no_gms)
+                FcmPushStatus.NOT_CONFIGURED -> stringResource(R.string.proactive_fcm_status_not_configured)
+                FcmPushStatus.DISABLED -> stringResource(R.string.proactive_fcm_status_disabled)
+            }
+            ProactiveSwitchRow(
+                title = stringResource(R.string.proactive_fcm_toggle),
+                subtitle = stringResource(R.string.proactive_fcm_desc),
+                checked = settings.fcmCloudWakeupEnabled && fcmStatus != FcmPushStatus.GMS_UNAVAILABLE,
+                onCheckedChange = { enabled ->
+                    onSettingsChange(settings.copy(fcmCloudWakeupEnabled = enabled))
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = statusText,
+                fontFamily = font,
+                fontSize = 12.5.sp,
+                color = MiriaColors.SecondaryText
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = if (topics.isNotEmpty() && fcmStatus == FcmPushStatus.READY) {
+                    stringResource(R.string.proactive_fcm_topics_label, topics.joinToString(", "))
+                } else {
+                    stringResource(R.string.proactive_fcm_topics_none)
+                },
+                fontFamily = font,
+                fontSize = 12.sp,
+                color = MiriaColors.SecondaryText
+            )
         }
 
         // Pause pushes

@@ -733,7 +733,8 @@
     <string name="privacy_policy_summary_body">• 发送至您配置的端点与模型商：您输入或说出的内容会发送至每个 API 密钥对应的服务器域名（您配置的端点）及该模型供应商。使用第三方 API 密钥或端点前，请自行查阅该平台的隐私与服务政策。
 • 本地存储与加密：对话、滚动摘要、长期记忆、待办、捕获通知、主动日志与用量均留于本地；API 密钥加密存于 Android Keystore。
 • 默认不向开发者发送任何数据：当前无任何诊断日志上传；未来若引入诊断日志分析，仅在您主动选择加入时发送去标识化（脱敏）数据，并会提前在应用内公告。
-• 无分析追踪、无广告、无开发者后端服务器。</string>
+• 无分析追踪、无广告、无开发者后端服务器。
+• 可选 FCM 云端唤醒（Google）：在具备 Google Play 服务的设备上，Miria 会向 Google 注册匿名 FCM Token 并仅订阅粗略的 UTC 小时主题（如 wake_h00）以接收纯数据唤醒信号。聊天、记忆与 API 密钥均不会发送给 Google 或开发者，可随时在「主动推送」设置中关闭。</string>
     <string name="privacy_policy_full_title">完整隐私政策</string>
     <string name="privacy_policy_full_body">1. 发送至您配置的端点与模型供应商
 您输入或说出的内容（连同对话历史或滚动摘要、召回记忆、角色人设与工具结果）将直接由设备发送至每个 API 密钥对应的服务器域名（您配置的 Endpoint）以及该模型供应商。使用任何第三方 API 密钥、自定义端点、MCP 服务器或云端语音／向量服务前，请务必自行查阅该平台自身的隐私政策与服务条款。
@@ -757,7 +758,10 @@ Open-Meteo（城市或粗略位置获取天气）、GitHub Raw／jsDelivr（角�
 • 无障碍服务（可选，仅 full 版本提供，play 版本排除）：白名单应用操作并在敏感步骤确认；永久屏蔽银行、钱包、验证器、密码管理器及密码／FLAG_SECURE 界面。
 
 6. 导出、删除、儿童隐私与联系方式
-您可在应用内导出或删除记忆与记录、在此撤回同意，或通过系统清除存储／卸载彻底删除本地数据。本应用不面向 13 岁以下儿童。联系方式：github.com/Misty-Rinka/Miria/issues。</string>
+您可在应用内导出或删除记忆与记录、在此撤回同意，或通过系统清除存储／卸载彻底删除本地数据。本应用不面向 13 岁以下儿童。联系方式：github.com/Misty-Rinka/Miria/issues。
+
+8. 可选 Firebase Cloud Messaging（FCM）云端定时唤醒
+在具备 Google Play 服务且开启「云端定时唤醒」的设备上，Miria 会向 Google 注册匿名 FCM 设备 Token，并仅订阅对应您简报／回顾时间的粗略 UTC 小时主题（wake_h00 至 wake_h23）。免费的每小时 GitHub Actions 定时任务会发送纯数据唤醒信号至对应主题，设备收到后仍完全在本机使用您自己的 API 密钥生成推送内容。不会向开发者或 Google 上传任何聊天内容、记忆、日程或 API 密钥。若设备无 Google Play 服务或您关闭此功能，Miria 会自动回退至本机 WorkManager 与 AlarmManager 调度。</string>
     <string name="privacy_policy_open_hosted">在 GitHub 查看在线版 PRIVACY.md</string>
     <string name="privacy_policy_agree">同意并继续</string>
     <string name="privacy_policy_disagree">不同意</string>
@@ -848,4 +852,15 @@ Miria 仅作为加载与呈现角色包的工具载体。商店中的角色包�
     <string name="character_store_installed_badge">已安装</string>
     <string name="character_store_report_issue">反馈问题</string>
     <string name="character_store_creator_save">保存到本机</string>
+
+    <!-- v0.15.0 FCM Cloud Wake-Up -->
+    <string name="proactive_fcm_section">云端唤醒推送（FCM）</string>
+    <string name="proactive_fcm_toggle">启用云端定时唤醒</string>
+    <string name="proactive_fcm_desc">仅向 Google FCM 订阅粗略的 UTC 小时主题，让主动简报在省电休眠下也能准时唤醒。所有推送内容仍完全在本机生成。</string>
+    <string name="proactive_fcm_status_ready">Google Play 服务已就绪</string>
+    <string name="proactive_fcm_status_no_gms">设备未安装 Google Play 服务·已自动回退至本机 WorkManager 调度</string>
+    <string name="proactive_fcm_status_not_configured">此构建尚未配置 Firebase·已自动回退至本机 WorkManager 调度</string>
+    <string name="proactive_fcm_status_disabled">已关闭云端唤醒·当前使用本机 WorkManager 调度</string>
+    <string name="proactive_fcm_topics_label">已订阅 UTC 主题：%1$s</string>
+    <string name="proactive_fcm_topics_none">当前无启用中的唤醒主题</string>
 </resources>
