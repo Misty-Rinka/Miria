@@ -824,8 +824,22 @@ fun MiriaApp(
             val first = previousSavedDemo == null
             val changedMode = !first && previousSavedDemo != saved.demoModeEnabled
             previousSavedDemo = saved.demoModeEnabled
-            val showOnboarding = !initializedOnboardingCheck && !saved.onboardingCompleted && saved.providers.isEmpty()
+            val needsPrivacyNow = io.github.mistyrinka.miria.data.ConsentGate.needsPrivacyConsent(
+                saved.acceptedPrivacyPolicyVersion
+            )
+            val launchDest = if (!initializedOnboardingCheck) {
+                io.github.mistyrinka.miria.data.ConsentGate.resolveLaunchDestination(
+                    acceptedPrivacyVersion = saved.acceptedPrivacyPolicyVersion,
+                    onboardingCompleted = saved.onboardingCompleted,
+                    hasProviders = saved.providers.isNotEmpty()
+                )
+            } else null
             initializedOnboardingCheck = true
+            val nextScreen = when {
+                needsPrivacyNow -> MiriaScreen.PrivacyConsent
+                launchDest == io.github.mistyrinka.miria.data.LaunchDestination.ONBOARDING -> MiriaScreen.Onboarding
+                else -> state.screen
+            }
             state = state.copy(
                 providers = saved.providers,
                 defaultProviderId = saved.defaultProviderId,
@@ -833,7 +847,7 @@ fun MiriaApp(
                 memoryStorageMode = saved.memoryStorageMode,
                 autoMemoryExtraction = saved.autoMemoryExtraction,
                 onboardingCompleted = saved.onboardingCompleted,
-                screen = if (showOnboarding) MiriaScreen.Onboarding else state.screen
+                screen = nextScreen
             )
             appSettingsSnapshot = saved
             themeMode = saved.themeMode
@@ -1329,6 +1343,9 @@ fun MiriaApp(
                     state.copy(screen = MiriaScreen.Display, showExitHintPill = false)
                 state.screen == MiriaScreen.Advanced ->
                     state.copy(screen = advancedReturnScreen, showExitHintPill = false)
+                state.screen == MiriaScreen.PrivacyConsent -> state
+                state.screen == MiriaScreen.PrivacyPolicy ->
+                    state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
                 state.screen == MiriaScreen.Permissions ->
                     state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
                 state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.ProactiveSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy) && fromSettingsHub ->
@@ -2057,6 +2074,61 @@ fun MiriaApp(
                             )
                         }
 
+                        MiriaScreen.PrivacyConsent -> {
+                            io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                                policyVersion = io.github.mistyrinka.miria.data.ConsentGate.CURRENT_PRIVACY_POLICY_VERSION,
+                                mode = io.github.mistyrinka.miria.ui.screens.PrivacyPolicyMode.FIRST_LAUNCH,
+                                onAgree = {
+                                    scope.launch {
+                                        appPrefs.acceptPrivacyPolicy()
+                                        val next = if (!appSettingsSnapshot.onboardingCompleted && appSettingsSnapshot.providers.isEmpty()) {
+                                            MiriaScreen.Onboarding
+                                        } else {
+                                            MiriaScreen.Chat
+                                        }
+                                        state = state.copy(screen = next)
+                                    }
+                                },
+                                onCloseApp = {
+                                    (baseContext as? android.app.Activity)?.finishAffinity() ?: onMoveTaskToBack()
+                                },
+                                onOpenHostedPolicy = {
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.ConsentGate.HOSTED_PRIVACY_POLICY_URL)
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                }
+                            )
+                        }
+
+                        MiriaScreen.PrivacyPolicy -> {
+                            io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                                policyVersion = io.github.mistyrinka.miria.data.ConsentGate.CURRENT_PRIVACY_POLICY_VERSION,
+                                mode = io.github.mistyrinka.miria.ui.screens.PrivacyPolicyMode.SETTINGS_VIEW,
+                                onOpenHostedPolicy = {
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.ConsentGate.HOSTED_PRIVACY_POLICY_URL)
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                onWithdrawConsent = {
+                                    scope.launch {
+                                        appPrefs.withdrawPrivacyConsent()
+                                        state = state.copy(screen = MiriaScreen.PrivacyConsent)
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Privacy) }
+                            )
+                        }
+
                         MiriaScreen.Privacy -> {
                             PrivacySettingsScreen(
                                 onDeviceVoice = state.onDeviceVoiceEnabled,
@@ -2064,6 +2136,7 @@ fun MiriaApp(
                                 onToggleVoice = { state = state.copy(onDeviceVoiceEnabled = it) },
                                 onToggleMemory = { state = state.copy(memoryEnabled = it) },
                                 onOpenPermissions = { state = state.copy(screen = MiriaScreen.Permissions) },
+                                onOpenPrivacyPolicy = { state = state.copy(screen = MiriaScreen.PrivacyPolicy) },
                                 onBack = { state = state.copy(screen = (if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat)) }
                             )
                         }
@@ -2229,6 +2302,22 @@ fun MiriaApp(
                                 statusMessage = storeStatusMsg,
                                 isLoading = storeLoading,
                                 errorMessage = storeErrorMsg,
+                                disclaimerAccepted = !io.github.mistyrinka.miria.data.ConsentGate.needsStoreDisclaimer(
+                                    appSettingsSnapshot.acceptedStoreDisclaimerVersion
+                                ),
+                                onAcceptDisclaimer = {
+                                    scope.launch { appPrefs.acceptStoreDisclaimer() }
+                                },
+                                onOpenReportIssue = {
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.ConsentGate.STORE_REPORT_ISSUE_URL)
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
                                 onRefreshCatalog = {
                                     scope.launch {
                                         storeLoading = true

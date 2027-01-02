@@ -3207,4 +3207,128 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    private fun sampleCatalogV013(): List<io.github.mistyrinka.miria.core.model.CharacterIndexEntry> = listOf(
+        io.github.mistyrinka.miria.core.model.CharacterIndexEntry(
+            id = "umi-jelly",
+            name = mapOf("en" to "Umi", "zh-TW" to "海月 Umi"),
+            author = "Misty-Rinka",
+            license = "CC-BY-NC-4.0",
+            version = "1.0.0",
+            description = mapOf("zh-TW" to "來自深海的原創水母夥伴，語氣如靜謐潮汐般沉穩柔和，陪你慢慢理清思緒。"),
+            tags = listOf("ocean", "calm", "original")
+        ),
+        io.github.mistyrinka.miria.core.model.CharacterIndexEntry(
+            id = "fuku-owl",
+            name = mapOf("en" to "Fuku", "zh-TW" to "書庫梟 Fuku"),
+            author = "Misty-Rinka",
+            license = "CC-BY-NC-4.0",
+            version = "1.0.0",
+            description = mapOf("zh-TW" to "戴著圓框眼鏡的靜謐書庫貓頭鷹，擅長整理筆記、歸納重點與陪你專心閱讀。"),
+            tags = listOf("study", "calm", "original")
+        ),
+        io.github.mistyrinka.miria.core.model.CharacterIndexEntry(
+            id = "ren-fox",
+            name = mapOf("en" to "Ren", "zh-TW" to "赤狐 Ren"),
+            author = "Misty-Rinka",
+            license = "CC-BY-NC-4.0",
+            version = "1.0.0",
+            description = mapOf("zh-TW" to "充滿活力的森林赤狐夥伴，擅長腦力激盪、拆解目標與陪你快速推進待辦事項。"),
+            tags = listOf("energetic", "brainstorm", "original")
+        )
+    )
+
+    @Test
+    fun screen123_privacy_consent_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                        policyVersion = 1,
+                        mode = io.github.mistyrinka.miria.ui.screens.PrivacyPolicyMode.FIRST_LAUNCH
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen124_privacy_consent_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.PrivacyConsentScreen(
+                        policyVersion = 1,
+                        mode = io.github.mistyrinka.miria.ui.screens.PrivacyPolicyMode.FIRST_LAUNCH
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen125_store_disclaimer_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreDisclaimerView(
+                        requiresAcceptance = true
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen126_store_disclaimer_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreDisclaimerView(
+                        requiresAcceptance = true
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen127_store_starter_characters_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen128_store_starter_characters_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

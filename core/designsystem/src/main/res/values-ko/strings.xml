@@ -723,4 +723,58 @@
     <string name="usage_token_saver_summary_detail">%1$s tokens · 요약 %2$d회</string>
     <string name="usage_token_saver_net_hint">전체 컨텍스트와 토큰 절약 모드로 전송된 요청의 예상 토큰 차이를 계산하며, 백그라운드 요약 비용은 별도로 집계합니다.</string>
 
+
+    <!-- Privacy Policy Consent & Character Store Disclaimer (v0.13.0) -->
+    <string name="privacy_policy_title">개인정보 처리방침</string>
+    <string name="privacy_policy_subtitle">시작하기 전에 Miria가 데이터를 처리하는 방식을 확인해 주세요.</string>
+    <string name="privacy_policy_row_desc">전체 개인정보 처리방침을 확인하거나 온라인 버전을 열고 동의를 철회합니다.</string>
+    <string name="privacy_policy_version_label">정책 버전 v%1$d</string>
+    <string name="privacy_policy_summary_title">핵심 요약</string>
+    <string name="privacy_policy_summary_body">• 설정한 엔드포인트 및 모델 공급자로 전송: 입력하거나 말한 내용은 각 API 키에 연결된 서버 도메인(설정한 엔드포인트)과 해당 모델 공급자로 전송됩니다. 제3자 API 키/엔드포인트 사용 전 해당 플랫폼의 정책을 직접 확인하세요.
+• 기기 내 저장 및 암호화: 대화, 누적 요약, 장기 기억, 할 일, 수집 알림, 선제 로그, 사용량은 기기에 보관되며 API 키는 Android Keystore에 암호화됩니다.
+• 기본적으로 개발자에게 전송 없음: 현재 진단 로그 업로드 기능은 없습니다. 향후 진단 로그 분석이 추가되더라도 선택적(opt-in) 비식별화 데이터만 전송하며 사전에 앱 내에서 안내합니다.
+• 분석, 광고, 개발자 백엔드 서버 없음.</string>
+    <string name="privacy_policy_full_title">개인정보 처리방침 전문</string>
+    <string name="privacy_policy_full_body">1. 설정한 엔드포인트 및 모델 공급자로 전송
+사용자가 입력하거나 말한 내용(대화 기록/요약, 회상된 기억, 페르소나, 도구 결과 포함)은 기기에서 사용자가 설정한 각 API 키의 서버 도메인(엔드포인트)과 해당 모델 공급자로 직접 전송됩니다. 제3자 API 키, 사용자 지정 엔드포인트, MCP 서버, 클라우드 음성/임베딩 서비스를 사용하기 전에 해당 플랫폼의 개인정보 처리방침 및 약관을 직접 확인하시기 바랍니다.
+
+2. 기기 내 저장 및 자격 증명 암호화
+대화, 누적 요약, 장기 기억(로컬 임베딩 포함), 할 일, 허용 시 로컬 수집 알림(OTP/카드 번호 자동 마스킹), 선제 알림 로그 및 토큰 사용량은 기기 내 Room SQLite와 DataStore에 저장되며, API 키와 MCP/OAuth 자격 증명은 Android Keystore(SecureKeyVault)로 암호화됩니다.
+
+3. 기본적으로 개발자에게 데이터 전송 없음 및 진단 로그 정책
+Miria는 개발자 백엔드 서버, 광고, 분석 도구가 없으며 기본적으로 개발자에게 어떠한 데이터도 전송하지 않습니다. 현재 앱에는 진단 로그 업로드 기능이 없습니다. 향후 진단 로그 업로드가 도입되더라도 사용자 선택(opt-in) 기반의 비식별화(탈민감화) 데이터만 전송하며 활성화 전 앱 내에서 사전 안내합니다.
+
+4. 기타 직접 연결 및 권한
+사용 시에만 Open-Meteo(날씨), GitHub Raw/jsDelivr(캐릭터 스토어), OpenRouter OAuth에 연결하며, 인터넷·알림·캘린더·마이크·대략적 위치·선택적 알림 접근 및 접근성 서비스(full 빌드 전용, play 빌드 제외, 금융/비밀번호 앱 영구 차단)를 목적에 맞게 사용합니다.
+
+5. 내보내기, 삭제, 아동 및 문의
+앱 내에서 데이터를 삭제하거나 동의를 철회할 수 있으며 Android 앱 저장소 삭제 또는 제거로 모든 로컬 데이터를 영구 삭제할 수 있습니다. 만 13세 미만 아동을 대상으로 하지 않습니다. 문의: github.com/Misty-Rinka/Miria/issues.</string>
+    <string name="privacy_policy_open_hosted">GitHub에서 PRIVACY.md 보기</string>
+    <string name="privacy_policy_agree">동의하고 계속하기</string>
+    <string name="privacy_policy_disagree">동의하지 않음</string>
+    <string name="privacy_policy_disagree_notice">개인정보 처리방침에 동의하지 않으면 Miria를 사용할 수 없습니다. 어떤 데이터도 전송되지 않았으며, 앱을 종료하거나 위 내용을 검토 후 동의할 수 있습니다.</string>
+    <string name="privacy_policy_close_app">앱 종료</string>
+    <string name="privacy_policy_withdraw">동의 철회</string>
+    <string name="privacy_policy_withdraw_desc">동의를 철회하면 즉시 동의 화면으로 돌아갑니다. 기기에 저장된 대화, 기억, API 키 및 로그를 완전히 삭제하려면 Android 앱 정보에서 저장소 데이터를 삭제하거나 Miria를 제거하세요.</string>
+    <string name="privacy_policy_withdraw_confirm">동의 철회 확인</string>
+    <string name="store_disclaimer_title">캐릭터 스토어 면책 조항</string>
+    <string name="store_disclaimer_subtitle">커뮤니티 캐릭터를 둘러보기 전에 아래 내용을 확인하고 동의해 주세요.</string>
+    <string name="store_disclaimer_body">1. 개인 학습 용도 한정 및 상업적 배포 금지
+캐릭터 스토어의 모든 콘텐츠는 개인 학습 용도로만 제공되며 상업적 이용 및 상업적 배포는 금지됩니다. 스토어의 기본 권장 라이선스는 CC-BY-NC-4.0입니다.
+
+2. 업로더의 저작권 전적 책임
+캐릭터 팩을 업로드하는 사용자는 본인이 직접 창작한 작품만 제출해야 하며 업로드한 작품의 저작권에 대해 전적인 책임을 집니다. 무단 저작권·상표 캐릭터(TV, 영화, 애니메이션, 게임 등)는 금지됩니다.
+
+3. Miria는 단순 도구 및 매개체 (커뮤니티 제출)
+Miria는 캐릭터 팩을 불러오는 도구이자 매개체 역할만 수행합니다. 기본 Miria 외 모든 캐릭터는 커뮤니티 작성자가 제출한 것으로 Miria가 제작하거나 보증하지 않습니다.
+
+4. 가상의 페르소나 및 적용 시 영향
+페르소나와 인사말은 허구이며 AI 응답은 부정확할 수 있습니다. 캐릭터 적용 시 페르소나 문구가 시스템 프롬프트에 추가되어 어조와 스타일에 반영되지만 안전 및 프롬프트 인젝션 방어는 절대 우회하지 않습니다.
+
+5. 신고 및 삭제
+저작권 침해나 부적절한 캐릭터는 GitHub Issue로 신고할 수 있으며 Miria 관리자는 사전 통지 없이 삭제할 수 있습니다.</string>
+    <string name="store_disclaimer_checkbox">위 캐릭터 스토어 면책 조항을 읽고 동의합니다.</string>
+    <string name="store_disclaimer_agree">동의하고 스토어 열기</string>
+    <string name="store_disclaimer_menu_button">면책 조항</string>
+    <string name="store_disclaimer_report_issue">침해 또는 부적절한 캐릭터 신고 (GitHub)</string>
 </resources>

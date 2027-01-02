@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
@@ -63,7 +64,11 @@ data class MiriaAppSettings(
     val tokenSaverRecentTurns: Int = 6,
     val tokenSaverSummaryProviderId: String? = null,
     val tokenSaverSummaryModel: String? = null,
-    val tokenSaverConversationOverrides: Map<String, Boolean> = emptyMap()
+    val tokenSaverConversationOverrides: Map<String, Boolean> = emptyMap(),
+    val acceptedPrivacyPolicyVersion: Int = 0,
+    val acceptedPrivacyPolicyAtMs: Long = 0L,
+    val acceptedStoreDisclaimerVersion: Int = 0,
+    val acceptedStoreDisclaimerAtMs: Long = 0L
 ) {
     val activeProvider: ProviderConfig?
         get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()
@@ -97,6 +102,10 @@ class MiriaAppPreferences(private val context: Context) {
     private val keyTokenSaverSummaryProviderId = stringPreferencesKey("token_saver_summary_provider_id")
     private val keyTokenSaverSummaryModel = stringPreferencesKey("token_saver_summary_model")
     private val keyTokenSaverConvOverrides = stringPreferencesKey("token_saver_conv_overrides_json")
+    private val keyPrivacyPolicyVersion = intPreferencesKey("accepted_privacy_policy_version")
+    private val keyPrivacyPolicyAtMs = longPreferencesKey("accepted_privacy_policy_at_ms")
+    private val keyStoreDisclaimerVersion = intPreferencesKey("accepted_store_disclaimer_version")
+    private val keyStoreDisclaimerAtMs = longPreferencesKey("accepted_store_disclaimer_at_ms")
 
     val settingsFlow: Flow<MiriaAppSettings> = context.miriaAppDataStore.data.map { prefs ->
         val providers = prefs[keyProviders]?.let { raw ->
@@ -128,7 +137,11 @@ class MiriaAppPreferences(private val context: Context) {
             tokenSaverRecentTurns = (prefs[keyTokenSaverRecentTurns] ?: 6).coerceIn(2, 12),
             tokenSaverSummaryProviderId = prefs[keyTokenSaverSummaryProviderId]?.takeIf { it.isNotBlank() },
             tokenSaverSummaryModel = prefs[keyTokenSaverSummaryModel]?.takeIf { it.isNotBlank() },
-            tokenSaverConversationOverrides = convOverrides
+            tokenSaverConversationOverrides = convOverrides,
+            acceptedPrivacyPolicyVersion = prefs[keyPrivacyPolicyVersion] ?: 0,
+            acceptedPrivacyPolicyAtMs = prefs[keyPrivacyPolicyAtMs] ?: 0L,
+            acceptedStoreDisclaimerVersion = prefs[keyStoreDisclaimerVersion] ?: 0,
+            acceptedStoreDisclaimerAtMs = prefs[keyStoreDisclaimerAtMs] ?: 0L
         )
     }
 
@@ -262,6 +275,33 @@ class MiriaAppPreferences(private val context: Context) {
             }?.toMutableMap() ?: mutableMapOf()
             if (enabled == null) current.remove(conversationId) else current[conversationId] = enabled
             prefs[keyTokenSaverConvOverrides] = json.encodeToString(current)
+        }
+    }
+
+    suspend fun acceptPrivacyPolicy(
+        version: Int = ConsentGate.CURRENT_PRIVACY_POLICY_VERSION,
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyPrivacyPolicyVersion] = version
+            prefs[keyPrivacyPolicyAtMs] = timestampMs
+        }
+    }
+
+    suspend fun withdrawPrivacyConsent() {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyPrivacyPolicyVersion] = 0
+            prefs.remove(keyPrivacyPolicyAtMs)
+        }
+    }
+
+    suspend fun acceptStoreDisclaimer(
+        version: Int = ConsentGate.CURRENT_STORE_DISCLAIMER_VERSION,
+        timestampMs: Long = System.currentTimeMillis()
+    ) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyStoreDisclaimerVersion] = version
+            prefs[keyStoreDisclaimerAtMs] = timestampMs
         }
     }
 }

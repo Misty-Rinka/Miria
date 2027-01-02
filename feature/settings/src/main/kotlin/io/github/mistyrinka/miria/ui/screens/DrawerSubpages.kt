@@ -293,6 +293,7 @@ fun PrivacySettingsScreen(
     onToggleVoice: (Boolean) -> Unit,
     onToggleMemory: (Boolean) -> Unit,
     onOpenPermissions: () -> Unit = {},
+    onOpenPrivacyPolicy: () -> Unit = {},
     onBack: () -> Unit
 ) {
     SubpageScaffold(
@@ -336,6 +337,33 @@ fun PrivacySettingsScreen(
                     )
                     Text(
                         text = stringResource(R.string.perm_manage_desc),
+                        fontFamily = LocalMiriaFontFamily.current,
+                        fontSize = 12.5.sp,
+                        color = MiriaColors.SecondaryText
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MiriaColors.Card)
+                    .border(1.dp, (if (io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current) Color(0xFF474D5E) else Color(0x16000000)), RoundedCornerShape(16.dp))
+                    .clickable(onClick = onOpenPrivacyPolicy)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.privacy_policy_title),
+                        fontFamily = LocalMiriaFontFamily.current,
+                        fontSize = 15.sp,
+                        fontWeight = miriaWeight(FontWeight.SemiBold),
+                        color = MiriaColors.BodyDark
+                    )
+                    Text(
+                        text = stringResource(R.string.privacy_policy_row_desc),
                         fontFamily = LocalMiriaFontFamily.current,
                         fontSize = 12.5.sp,
                         color = MiriaColors.SecondaryText

@@ -81,7 +81,10 @@ fun CharacterStoreScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initialSubView: CharacterStoreSubView = CharacterStoreSubView.LIST,
-    initialDetailId: String? = null
+    initialDetailId: String? = null,
+    disclaimerAccepted: Boolean = true,
+    onAcceptDisclaimer: () -> Unit = {},
+    onOpenReportIssue: () -> Unit = {}
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -89,6 +92,23 @@ fun CharacterStoreScreen(
     val langTag = remember { Locale.getDefault().toLanguageTag() }
 
     var subView by remember(initialSubView) { mutableStateOf(initialSubView) }
+    var viewingDisclaimerFromMenu by remember { mutableStateOf(false) }
+
+    if (!disclaimerAccepted || viewingDisclaimerFromMenu) {
+        CharacterStoreDisclaimerView(
+            requiresAcceptance = !disclaimerAccepted,
+            onAccept = {
+                onAcceptDisclaimer()
+                viewingDisclaimerFromMenu = false
+            },
+            onOpenReportIssue = onOpenReportIssue,
+            onBack = {
+                if (viewingDisclaimerFromMenu) viewingDisclaimerFromMenu = false else onBack()
+            },
+            modifier = modifier
+        )
+        return
+    }
     var detailId by remember(initialDetailId) { mutableStateOf(initialDetailId) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
@@ -202,14 +222,34 @@ fun CharacterStoreScreen(
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.Outlined.Refresh,
-                contentDescription = null,
-                tint = MiriaColors.BodyDark,
-                modifier = Modifier
-                    .size(22.dp)
-                    .clickable(onClick = onRefreshCatalog)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MiriaColors.ChipUnselected)
+                        .clickable { viewingDisclaimerFromMenu = true }
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.store_disclaimer_menu_button),
+                        fontFamily = fontFamily,
+                        fontSize = 11.5.sp,
+                        fontWeight = miriaWeight(FontWeight.Medium),
+                        color = MiriaColors.BodyDark
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Outlined.Refresh,
+                    contentDescription = null,
+                    tint = MiriaColors.BodyDark,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clickable(onClick = onRefreshCatalog)
+                )
+            }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -978,5 +1018,140 @@ private fun CreatorField(
                 .border(1.dp, MiriaColors.BodyDark.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         )
+    }
+}
+
+
+@Composable
+fun CharacterStoreDisclaimerView(
+    requiresAcceptance: Boolean = true,
+    onAccept: () -> Unit = {},
+    onOpenReportIssue: () -> Unit = {},
+    onBack: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val fontFamily = LocalMiriaFontFamily.current
+    val dark = io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current
+    val borderCol = if (dark) Color(0xFF3E4455) else Color(0x16000000)
+    var checked by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MiriaColors.Card)
+            .padding(horizontal = 24.dp)
+    ) {
+        Spacer(Modifier.height(statusTop + 16.dp))
+        MiriaBackButton(onClick = onBack)
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.store_disclaimer_title),
+            fontFamily = fontFamily,
+            fontSize = 24.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            letterSpacing = (-0.5f).sp,
+            color = MiriaColors.BodyDark
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.store_disclaimer_subtitle),
+            fontFamily = fontFamily,
+            fontSize = 13.5.sp,
+            lineHeight = 19.sp,
+            color = MiriaColors.SecondaryText
+        )
+        Spacer(Modifier.height(16.dp))
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MiriaColors.CardMuted)
+                    .border(1.dp, borderCol, RoundedCornerShape(18.dp))
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.store_disclaimer_body),
+                    fontFamily = fontFamily,
+                    fontSize = 13.sp,
+                    lineHeight = 19.5.sp,
+                    color = MiriaColors.BodyDark
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MiriaColors.CardMuted)
+                    .border(1.dp, borderCol, RoundedCornerShape(14.dp))
+                    .clickable(onClick = onOpenReportIssue)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.store_disclaimer_report_issue),
+                    fontFamily = fontFamily,
+                    fontSize = 13.sp,
+                    fontWeight = miriaWeight(FontWeight.Medium),
+                    color = MiriaColors.BodyDark,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Outlined.OpenInNew,
+                    contentDescription = null,
+                    tint = MiriaColors.SecondaryText,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        if (requiresAcceptance) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = navBottom + 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { checked = !checked }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.Checkbox(
+                        checked = checked,
+                        onCheckedChange = { checked = it }
+                    )
+                    Text(
+                        text = stringResource(R.string.store_disclaimer_checkbox),
+                        fontFamily = fontFamily,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        color = MiriaColors.BodyDark
+                    )
+                }
+                io.github.mistyrinka.miria.ui.components.MiriaSoftButton(
+                    text = stringResource(R.string.store_disclaimer_agree),
+                    onClick = onAccept,
+                    enabled = checked,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        } else {
+            Spacer(Modifier.height(navBottom + 20.dp))
+        }
     }
 }

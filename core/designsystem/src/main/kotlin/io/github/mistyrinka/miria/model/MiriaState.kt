@@ -50,7 +50,9 @@ enum class MiriaScreen {
     VoiceSettings,
     VoiceMode,
     CharacterStore,
-    ConversationSummary
+    ConversationSummary,
+    PrivacyConsent,
+    PrivacyPolicy
 }
 
 enum class BrowserMode {

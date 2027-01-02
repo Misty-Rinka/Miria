@@ -7,6 +7,9 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **首次啟動隱私權同意流程與角色商店免責聲明（v0.13.0）**：
+  - **首次啟動／版本更新隱私權同意**：啟動後於引導頁之前顯示節制的全螢幕隱私權同意頁（重點摘要、可捲動完整條文、GitHub 線上版 [`PRIVACY.md`](./PRIVACY.md) 連結、「同意並繼續」／「不同意」），於 DataStore 紀錄同意版本與時間戳記；既有使用者升級後也會看到一次，未來政策版本號調升時會再次詢問。並可隨時於「設定 → 隱私與權限 → 隱私權政策」檢視或撤回同意（附本機資料刪除步驟說明）。*（註：`PRIVACY.md` 為依原始碼實際行為撰寫之開源隱私聲明，尚未經執業律師審閱 / Note: `PRIVACY.md` reflects the actual code behavior and has not been formally reviewed by a lawyer.）*
+  - **角色商店免責聲明閘道與原創初始角色**：首次進入角色商店須勾選並同意免責聲明（明載僅供個人學習使用、禁止商業散佈、上傳者對原創著作權負完全責任、Miria 僅為工具載體、社群投稿不代表官方背書、檢舉下架流程）；商店儲存庫 [`Misty-Rinka/miria-characters`](https://github.com/Misty-Rinka/miria-characters) 同步新增 `DISCLAIMER.md`、GitHub 檢舉表單、預設推薦 `CC-BY-NC-4.0` 授權，並上架 3 款原創初始角色：**海月 Umi**、**書庫梟 Fuku** 與 **赤狐 Ren**。
 - **省 Token 模式（v0.12.0）**：
   - **設定與首頁快速切換**：於「設定 → AI 能力來源」與首頁「+」抽屜均提供「省 Token 模式」開關（預設關閉），並支援逐對話獨立覆寫。
   - **最近 N 輪原文 + 增量浮水印滾動摘要**：開啟後僅原文傳送最近 N 輪對話（預設 6 輪，可調 2–12 輪），較早對話以逐對話快取的滾動摘要取代；摘要帶有訊息 ID 浮水印（`lastSummarizedMessageId`），僅增量併入新溢出的回合，並於回覆後在背景非阻塞更新，不拖慢下一次傳送；結構化保留事實、決定、名稱、數字、待確認問題與使用者偏好。

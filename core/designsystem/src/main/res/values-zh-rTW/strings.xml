@@ -723,4 +723,67 @@
     <string name="usage_token_saver_summary_detail">%1$s tokens · %2$d 次摘要</string>
     <string name="usage_token_saver_net_hint">節省量係以完整對話上下文與精簡後送出內容的估計差額計算，並分開統計背景摘要成本。</string>
 
+
+    <!-- Privacy Policy Consent & Character Store Disclaimer (v0.13.0) -->
+    <string name="privacy_policy_title">隱私權政策</string>
+    <string name="privacy_policy_subtitle">開始使用前，請先詳閱 Miria 如何處理您的資料。</string>
+    <string name="privacy_policy_row_desc">檢視完整隱私權政策、開啟線上版本或撤回同意。</string>
+    <string name="privacy_policy_version_label">政策版本 v%1$d</string>
+    <string name="privacy_policy_summary_title">重點摘要</string>
+    <string name="privacy_policy_summary_body">• 傳送至您設定的端點與模型商：您輸入或說出的內容會傳送至每組 API 金鑰對應的伺服器網域（您設定的端點）及該模型供應商。使用任何第三方 API 金鑰或端點前，請先自行查閱該平台的隱私與服務政策。
+• 本機儲存與加密：對話、滾動摘要、長期記憶、待辦、擷取通知、主動紀錄與用量皆留於本機；API 金鑰加密存於 Android Keystore。
+• 預設不向開發者傳送任何資料：目前沒有任何診斷日誌上傳；未來若引入診斷日誌分析，僅在您主動選擇加入時傳送去識別化（脫敏）資料，並會事先於 App 內公告。
+• 無分析追蹤、無廣告、無開發者後端伺服器。</string>
+    <string name="privacy_policy_full_title">完整隱私權政策</string>
+    <string name="privacy_policy_full_body">1. 傳送至您所設定之端點與模型供應商
+您輸入或說出的內容（連同對話歷史或滾動摘要、召回的記憶、角色人設與工具結果）會直接由裝置傳送至每組 API 金鑰所對應的伺服器網域（即您設定的 Endpoint）以及該模型供應商。使用任何第三方 API 金鑰、自訂端點、MCP 伺服器或雲端語音／向量服務之前，請務必自行查閱該平台各自的隱私權政策與條款。
+
+2. 本機儲存的資料與金鑰保護
+Miria 將對話紀錄、滾動摘要、長期記憶（與本機語意向量）、待辦事項、授權後本機擷取的通知（自動遮蔽 OTP 與卡號）、主動推送紀錄及 Token 用量儲存在您的裝置本機 Room SQLite 與 DataStore。API 金鑰與 MCP／OAuth 憑證均以 Android Keystore（SecureKeyVault）加密保存。
+
+3. 預設不向開發者傳送資料與診斷日誌政策
+Miria 沒有開發者後端伺服器，不包含廣告 SDK 或分析追蹤，預設不會向開發者傳送任何資料。本版本目前沒有任何診斷日誌上傳功能；未來若因分析需要引入診斷日誌上傳，必將採選擇加入（opt-in）、僅傳送去識別化（脫敏）資料，並於啟用前在 App 內明確公告。
+
+4. 其他由您啟用的直接連線
+Open-Meteo（城市或粗略位置用於天氣與空氣品質）、GitHub Raw／jsDelivr（角色商店目錄與角色包），以及您主動發起的 OpenRouter OAuth。
+
+5. 權限用途
+• 網際網路：連線至您設定的 AI 端點、MCP、Open-Meteo 與角色商店。
+• 通知、精準鬧鐘與開機完成：主動簡報與待辦提醒。
+• 行事曆：讀取行程；建立行程前必經確認。
+• 麥克風：語音輸入與語音對話模式。
+• 粗略位置：可選透過 Open-Meteo 取得當地天氣。
+• 通知存取權（選用）：本機白名單擷取與敏感碼遮蔽。
+• 無障礙服務（選用，僅 full 版本提供，play 版本排除）：白名單 App 操作並於敏感步驟確認；永遠封鎖銀行、錢包、驗證器、密碼管理器與密碼／FLAG_SECURE 欄位。
+
+6. 匯出、刪除、兒童隱私與聯絡方式
+您可在 App 內匯出或刪除記憶與紀錄、於此頁撤回同意，或透過系統清除儲存空間／解除安裝徹底刪除所有本機資料。本應用程式非針對未滿 13 歲（或法定數位同意年齡）之兒童設計。聯絡方式：github.com/Misty-Rinka/Miria/issues。</string>
+    <string name="privacy_policy_open_hosted">於 GitHub 檢視線上版 PRIVACY.md</string>
+    <string name="privacy_policy_agree">同意並繼續</string>
+    <string name="privacy_policy_disagree">不同意</string>
+    <string name="privacy_policy_disagree_notice">若不同意隱私權政策，將無法使用 Miria。應用程式尚未傳送任何資料；您可以關閉應用程式，或於上方檢視後選擇同意。</string>
+    <string name="privacy_policy_close_app">關閉應用程式</string>
+    <string name="privacy_policy_withdraw">撤回同意</string>
+    <string name="privacy_policy_withdraw_desc">撤回同意後，將立即回到隱私權同意畫面並停止使用。若要徹底刪除本機儲存的對話、記憶、API 金鑰與紀錄，請另至 Android 系統「應用程式資訊 → 儲存空間 → 清除資料」或解除安裝 Miria。</string>
+    <string name="privacy_policy_withdraw_confirm">確認撤回同意</string>
+    <string name="store_disclaimer_title">角色商店免責聲明</string>
+    <string name="store_disclaimer_subtitle">進入瀏覽社群角色前，請先閱讀並同意以下條款。</string>
+    <string name="store_disclaimer_body">1. 僅供個人學習使用，禁止商業散佈
+角色商店內的所有內容僅供個人學習與研究交流使用，嚴禁任何形式之商業用途或商業散佈。商店預設推薦採用 CC-BY-NC-4.0 授權。
+
+2. 上傳者對著作權負完全責任
+凡上傳或投稿角色包之使用者，須保證所上傳作品為其本人原創創作，並對作品之著作權與相關權利負完全法律責任。嚴禁未經授權之電視、電影、動漫、遊戲或受版權／商標保護角色。
+
+3. Miria 僅為工具與載體（社群投稿）
+Miria 僅作為載入與呈現角色包之工具載體。商店內的角色包（除預設 Miria 外）皆由社群創作者投稿提供，並非由 Miria 製作、審核保證或官方背書。
+
+4. 虛構人設與套用影響
+角色人設與問候語純屬虛構，AI 回覆可能不準確。套用角色會將人設片段附加於系統提示詞中調整回覆語氣與風格（絕不會覆蓋 Miria 的安全與防 Prompt Injection 防護）。
+
+5. 檢舉與下架權利
+如發現侵權或不當內容，可透過 GitHub Issue 回報。Miria 維護者保留隨時下架或移除任何角色包之權利。</string>
+    <string name="store_disclaimer_checkbox">我已詳細閱讀並同意上述角色商店免責聲明。</string>
+    <string name="store_disclaimer_agree">同意並進入角色商店</string>
+    <string name="store_disclaimer_menu_button">免責聲明</string>
+    <string name="store_disclaimer_report_issue">檢舉侵權或不當角色（GitHub Issue）</string>
 </resources>

@@ -732,4 +732,67 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="usage_token_saver_summary_detail">%1$s tokens · %2$d summary runs</string>
     <string name="usage_token_saver_net_hint">Savings compare full untruncated context against the windowed request sent in Token-Saving Mode.</string>
 
+
+    <!-- Privacy Policy Consent & Character Store Disclaimer (v0.13.0) -->
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_subtitle">Please review how Miria handles your data before getting started.</string>
+    <string name="privacy_policy_row_desc">Read the full privacy policy, open the hosted version, or withdraw consent.</string>
+    <string name="privacy_policy_version_label">Policy version v%1$d</string>
+    <string name="privacy_policy_summary_title">Key points</string>
+    <string name="privacy_policy_summary_body">• Sent to your configured endpoint: what you type or say is sent to the server domain associated with each API key (your configured endpoint) and that model provider. Please check each third-party platform’s own policies before use.
+• Stored on your device: chats, rolling summaries, memories, to-dos, captured notifications, proactive logs, and usage stay on-device; API keys stay in Android Keystore.
+• No data sent to the developer by default: currently there is no diagnostic log upload. Any future diagnostic log upload would be opt-in, strictly de-identified, and announced in-app before enabling.
+• No analytics, no ads, and no developer backend server.</string>
+    <string name="privacy_policy_full_title">Full Privacy Policy</string>
+    <string name="privacy_policy_full_body">1. Data Sent to Your Configured Endpoints &amp; Model Providers
+What you type or say (along with selected conversation history or rolling summaries, recalled memories, character persona, and tool outputs) is sent directly from your device to the server domain associated with each API key you configure and to that model provider. Before using any third-party API key, custom endpoint, MCP server, or cloud voice/embedding service, you should review that platform’s own privacy policy and terms yourself.
+
+2. On-Device Data &amp; Encrypted Credentials
+Conversations, rolling summaries, long-term memories (and local embeddings), to-dos, locally captured notifications (with automatic OTP and card redaction), proactive logs, and token usage are stored locally on your device in Room SQLite and DataStore. API keys and MCP/OAuth credentials are encrypted via Android Keystore (SecureKeyVault).
+
+3. No Data Sent to the Developer by Default
+Miria has no developer backend server, no ads, and no analytics. By default, the app sends no data to the developer. Currently there is no diagnostic log upload in the app; if any diagnostic log upload is ever added in the future, it will be opt-in only, strictly de-identified (desensitized), and announced in-app before enabling.
+
+4. Other Direct Connections You Enable
+Open-Meteo (city or coarse location for weather/AQI), GitHub Raw / jsDelivr (Character Store catalog and packs), and OpenRouter OAuth (PKCE) when initiated by you.
+
+5. Permissions
+• Internet: your configured AI endpoints, MCP servers, Open-Meteo, Character Store.
+• Notifications, Exact Alarms &amp; Boot: proactive briefings and reminders.
+• Calendar: read schedule; creating events always asks confirmation.
+• Microphone: voice input and Voice Mode.
+• Coarse Location: optional local weather via Open-Meteo.
+• Notification Access (optional): local whitelisted capture with OTP redaction.
+• Accessibility Service (optional, full build only; excluded from Play build): whitelisted app actions with confirmation; banking, wallet, authenticator, password apps and password/FLAG_SECURE fields are always blocked.
+
+6. Export, Deletion, Children &amp; Contact
+You can export or delete data in-app, withdraw consent here, or clear Android app storage / uninstall to erase all local data. Miria is not directed at children under 13 (or applicable age of digital consent). Contact: github.com/Misty-Rinka/Miria/issues.</string>
+    <string name="privacy_policy_open_hosted">View hosted PRIVACY.md on GitHub</string>
+    <string name="privacy_policy_agree">Agree and continue</string>
+    <string name="privacy_policy_disagree">Disagree</string>
+    <string name="privacy_policy_disagree_notice">Miria cannot be used unless you accept the Privacy Policy. No data has been sent. You can close the app or review and agree above.</string>
+    <string name="privacy_policy_close_app">Close app</string>
+    <string name="privacy_policy_withdraw">Withdraw consent</string>
+    <string name="privacy_policy_withdraw_desc">Withdrawing consent returns Miria to the consent screen on next use. To permanently delete all on-device data (chats, memories, API keys, and logs), also clear Miria’s storage in Android App Info or uninstall the app.</string>
+    <string name="privacy_policy_withdraw_confirm">Confirm withdrawal</string>
+    <string name="store_disclaimer_title">Character Store Disclaimer</string>
+    <string name="store_disclaimer_subtitle">Please read and accept before browsing community characters.</string>
+    <string name="store_disclaimer_body">1. Personal Learning Use Only; No Commercial Distribution
+All content in the Character Store is provided for personal learning use only. Commercial use or commercial distribution is strictly prohibited. The store’s default recommended license is CC-BY-NC-4.0.
+
+2. Uploaders Are Fully Responsible for Copyright
+Users who upload or submit character packs are fully responsible for the copyright and rights of works they upload, and must upload only their own original creations. Unauthorized copyrighted or trademarked characters (such as TV, movie, anime, comic, or game characters) are prohibited.
+
+3. Miria Is Only a Tool / Carrier (Community-Submitted)
+Miria serves solely as a technical tool and carrier for loading character packs. Characters in this store (other than default Miria) are submitted by community authors and are not made, verified, or endorsed by Miria.
+
+4. Fictional Personas &amp; Applying a Character
+Personas and greetings are fictional and AI replies may be inaccurate. Applying a character appends its persona snippet to the system prompt to adjust reply tone and style, without ever overriding Miria’s safety or prompt-injection guards.
+
+5. Reporting &amp; Takedown
+You can report infringing or abusive characters via GitHub Issues. Miria maintainers may remove any character pack at any time without notice.</string>
+    <string name="store_disclaimer_checkbox">I have read and agree to the Character Store Disclaimer.</string>
+    <string name="store_disclaimer_agree">Agree and enter store</string>
+    <string name="store_disclaimer_menu_button">Disclaimer</string>
+    <string name="store_disclaimer_report_issue">Report infringing or abusive character (GitHub)</string>
 </resources>
