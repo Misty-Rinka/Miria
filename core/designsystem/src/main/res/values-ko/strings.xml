@@ -692,4 +692,35 @@
     <string name="character_creator_submit_pr">GitHub PR 제출 가이드 열기</string>
     <string name="character_store_loading">캐릭터 목록을 불러오는 중…</string>
     <string name="character_store_retry">다시 시도</string>
+
+    <!-- Token-Saving Mode (v0.12.0) -->
+    <string name="token_saver_title">토큰 절약 모드</string>
+    <string name="token_saver_desc">최근 대화 몇 턴만 원문으로 보내고 이전 대화는 캐시된 누적 요약으로 대체하며, 긴 도구 출력과 시스템 프롬프트를 간소화합니다.</string>
+    <string name="token_saver_short_badge">토큰 절약</string>
+    <string name="token_saver_sheet_subtitle_on">최근 %1$d턴 원문 + 누적 요약</string>
+    <string name="token_saver_sheet_subtitle_off">전체 대화 기록 전송</string>
+    <string name="token_saver_recent_turns_label">원문 유지 최근 턴 수</string>
+    <string name="token_saver_recent_turns_value">%1$d턴</string>
+    <string name="token_saver_summary_model_label">요약에 사용할 모델</string>
+    <string name="token_saver_summary_model_default">현재 대화 모델 사용 (기본값)</string>
+    <string name="token_saver_view_summary">현재 요약 보기</string>
+    <string name="token_saver_summary_sheet_title">현재 대화 요약</string>
+    <string name="token_saver_summary_meta">이전 메시지 %1$d개 요약됨</string>
+    <string name="token_saver_summary_empty">아직 누적 요약이 없습니다. 토큰 절약 모드에서 대화가 %1$d턴을 넘으면 응답 후 백그라운드에서 자동으로 요약됩니다.</string>
+    <string name="token_saver_summary_edit_hint">이전 대화 컨텍스트로 사용되는 요약을 편집하세요…</string>
+    <string name="token_saver_summary_save">요약 저장</string>
+    <string name="token_saver_summary_clear">요약 지우기</string>
+    <string name="token_saver_conv_override_label">이 대화의 토큰 절약 설정</string>
+    <string name="token_saver_conv_override_follow">전체 설정 따름 (%1$s)</string>
+    <string name="token_saver_conv_override_on">항상 켜기</string>
+    <string name="token_saver_conv_override_off">항상 끄기</string>
+    <string name="token_saver_state_on">켜짐</string>
+    <string name="token_saver_state_off">꺼짐</string>
+    <string name="usage_token_saver_title">토큰 절약 모드 효과</string>
+    <string name="usage_token_saver_saved_total">예상 절약 토큰</string>
+    <string name="usage_token_saver_saved_today">오늘 절약: %1$s</string>
+    <string name="usage_token_saver_summary_cost">요약 처리 비용</string>
+    <string name="usage_token_saver_summary_detail">%1$s tokens · 요약 %2$d회</string>
+    <string name="usage_token_saver_net_hint">전체 컨텍스트와 토큰 절약 모드로 전송된 요청의 예상 토큰 차이를 계산하며, 백그라운드 요약 비용은 별도로 집계합니다.</string>
+
 </resources>

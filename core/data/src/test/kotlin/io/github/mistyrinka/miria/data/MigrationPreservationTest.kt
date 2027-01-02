@@ -167,4 +167,25 @@ class MigrationPreservationTest {
             }
         }
     }
+
+    @Test
+    fun v6ToV7KeepsUsageRecordsAndAddsTokenSaverColumns() {
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { conn ->
+            conn.createStatement().use { st ->
+                st.execute("CREATE TABLE usage_records (id TEXT NOT NULL, timestampMs INTEGER NOT NULL, providerId TEXT NOT NULL, providerName TEXT NOT NULL, model TEXT NOT NULL, promptTokens INTEGER NOT NULL, completionTokens INTEGER NOT NULL, totalTokens INTEGER NOT NULL, estimated INTEGER NOT NULL, PRIMARY KEY(id))")
+                st.execute("INSERT INTO usage_records VALUES ('u1', 1000, 'p1', 'OpenAI', 'gpt-4o', 120, 40, 160, 0)")
+
+                st.execute("ALTER TABLE usage_records ADD COLUMN savedTokens INTEGER NOT NULL DEFAULT 0")
+                st.execute("ALTER TABLE usage_records ADD COLUMN requestKind TEXT NOT NULL DEFAULT 'CHAT'")
+
+                st.executeQuery("SELECT id, totalTokens, savedTokens, requestKind FROM usage_records WHERE id = 'u1'").use { rs ->
+                    assertTrue(rs.next())
+                    assertEquals("u1", rs.getString("id"))
+                    assertEquals(160, rs.getInt("totalTokens"))
+                    assertEquals(0, rs.getInt("savedTokens"))
+                    assertEquals("CHAT", rs.getString("requestKind"))
+                }
+            }
+        }
+    }
 }

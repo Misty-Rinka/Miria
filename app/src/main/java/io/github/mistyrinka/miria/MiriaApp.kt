@@ -198,6 +198,8 @@ fun MiriaApp(
     var allTodos by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.TodoItem>>(emptyList()) }
     val conversationRepo = remember(db) { ConversationRepository(db.conversationDao()) }
     val conversationSummaryStore = remember(baseContext) { io.github.mistyrinka.miria.data.ConversationSummaryStore(baseContext) }
+    var appSettingsSnapshot by remember { mutableStateOf(io.github.mistyrinka.miria.data.MiriaAppSettings()) }
+    var currentRollingSummary by remember { mutableStateOf(io.github.mistyrinka.miria.data.ConversationRollingSummary()) }
     val conversationSession = remember(conversationRepo, appPrefs) {
         ConversationSession(conversationRepo, appPrefs.activeConversationStore)
     }
@@ -793,6 +795,29 @@ fun MiriaApp(
         }
     }
 
+    LaunchedEffect(state.conversationId, appSettingsSnapshot) {
+        val cid = state.conversationId
+        val activeForConv = appSettingsSnapshot.isTokenSaverActiveFor(cid)
+        if (state.tokenSaverEnabled != appSettingsSnapshot.tokenSaverEnabled ||
+            state.tokenSaverActiveForConversation != activeForConv ||
+            state.tokenSaverRecentTurns != appSettingsSnapshot.tokenSaverRecentTurns
+        ) {
+            state = state.copy(
+                tokenSaverEnabled = appSettingsSnapshot.tokenSaverEnabled,
+                tokenSaverActiveForConversation = activeForConv,
+                tokenSaverRecentTurns = appSettingsSnapshot.tokenSaverRecentTurns
+            )
+        }
+    }
+    LaunchedEffect(state.conversationId, conversationSummaryStore) {
+        val cid = state.conversationId
+        if (cid.isNullOrBlank()) {
+            currentRollingSummary = io.github.mistyrinka.miria.data.ConversationRollingSummary()
+        } else {
+            conversationSummaryStore.observe(cid).collect { currentRollingSummary = it }
+        }
+    }
+
     LaunchedEffect(appPrefs) {
         var previousSavedDemo: Boolean? = null
         appPrefs.settingsFlow.collect { saved ->
@@ -810,6 +835,7 @@ fun MiriaApp(
                 onboardingCompleted = saved.onboardingCompleted,
                 screen = if (showOnboarding) MiriaScreen.Onboarding else state.screen
             )
+            appSettingsSnapshot = saved
             themeMode = saved.themeMode
             customSystemPrompt = saved.customSystemPrompt
             appPrefs.startupTheme.write(saved.themeMode)
@@ -932,28 +958,74 @@ fun MiriaApp(
                 conversationSession.markActive(convId)
                 conversationRepo.appendMessage(convId, MessageRole.USER, prompt, id = userMsgId)
 
+                val tokenSaverActive = appSettingsSnapshot.isTokenSaverActiveFor(convId)
+                val tokenSaverConfig = io.github.mistyrinka.miria.core.agent.TokenSaverConfig(
+                    enabled = tokenSaverActive,
+                    recentTurns = appSettingsSnapshot.tokenSaverRecentTurns
+                )
+                val recallLimit = if (tokenSaverActive) {
+                    io.github.mistyrinka.miria.core.agent.TokenSaverConfig.TOKEN_SAVER_RECALL_TOP_K
+                } else {
+                    io.github.mistyrinka.miria.core.agent.TokenSaverConfig.DEFAULT_RECALL_TOP_K
+                }
+
                 if (immediateMemory != null) saveQuestionPreference(memoryStore, immediateMemory)
                 val recalled = if (state.memoryEnabled) {
-                    memoryRetriever.recall(prompt, mode = state.memoryStorageMode, limit = 6)
+                    memoryRetriever.recall(prompt, mode = state.memoryStorageMode, limit = recallLimit)
                 } else {
                     emptyList()
                 }
+                val mergedMemories = if (immediateMemory != null) {
+                    listOf(immediateMemory) + recalled.filterNot { it.id == immediateMemory.id }
+                } else recalled
+                val appLocaleTag = localizedContext.getString(R.string.miria_locale)
+                val activePersona = installedCharacters.firstOrNull { it.manifest.id == activeCharacterId }?.manifest?.personaSnippet
+
                 // Load authoritative persisted conversation history from Room (includes earlier turns, tool summaries, and proactive messages written to Main chat)
                 val persistedStored = conversationRepo.getMessages(convId)
                 val savedRolling = conversationSummaryStore.get(convId)
+                val rawSysPromptTokens = io.github.mistyrinka.miria.core.model.TokenEstimator.estimate(
+                    ContextBuilder.buildSystemPrompt(
+                        characterName = state.palette.name,
+                        recalledMemories = mergedMemories,
+                        appLocale = appLocaleTag,
+                        customSystemPrompt = customSystemPrompt,
+                        conversationSummary = null,
+                        characterPersona = activePersona,
+                        compactMode = false
+                    )
+                )
+                val sentSysBaseTokens = io.github.mistyrinka.miria.core.model.TokenEstimator.estimate(
+                    ContextBuilder.buildSystemPrompt(
+                        characterName = state.palette.name,
+                        recalledMemories = mergedMemories,
+                        appLocale = appLocaleTag,
+                        customSystemPrompt = customSystemPrompt,
+                        conversationSummary = null,
+                        characterPersona = activePersona,
+                        compactMode = tokenSaverActive
+                    )
+                )
                 val windowed = io.github.mistyrinka.miria.core.agent.ConversationWindowManager.buildWindow(
                     storedMessages = persistedStored,
                     modelName = providerCfg.modelName,
                     existingSummary = savedRolling.summary,
                     alreadySummarizedCount = savedRolling.summarizedCount,
-                    summarizerProvider = provider
+                    lastSummarizedMessageId = savedRolling.lastSummarizedMessageId,
+                    summarizerProvider = if (tokenSaverActive) null else provider,
+                    tokenSaver = tokenSaverConfig,
+                    nonBlocking = tokenSaverActive,
+                    rawSystemPromptTokens = rawSysPromptTokens,
+                    sentSystemPromptTokens = sentSysBaseTokens
                 )
-                if (windowed.summarizedCount != savedRolling.summarizedCount || windowed.rollingSummary != savedRolling.summary) {
+                if (!tokenSaverActive && (windowed.summarizedCount != savedRolling.summarizedCount || windowed.rollingSummary != savedRolling.summary)) {
                     conversationSummaryStore.save(
                         convId,
                         io.github.mistyrinka.miria.data.ConversationRollingSummary(
                             summary = windowed.rollingSummary,
-                            summarizedCount = windowed.summarizedCount
+                            summarizedCount = windowed.summarizedCount,
+                            lastSummarizedMessageId = windowed.lastSummarizedMessageId,
+                            updatedAtMs = System.currentTimeMillis()
                         )
                     )
                 }
@@ -963,13 +1035,12 @@ fun MiriaApp(
 
                 val systemPrompt = ContextBuilder.buildSystemPrompt(
                     characterName = state.palette.name,
-                    recalledMemories = if (immediateMemory != null)
-                        (listOf(immediateMemory) + recalled.filterNot { it.id == immediateMemory.id })
-                    else recalled,
-                    appLocale = localizedContext.getString(R.string.miria_locale),
+                    recalledMemories = mergedMemories,
+                    appLocale = appLocaleTag,
                     customSystemPrompt = customSystemPrompt,
                     conversationSummary = windowed.rollingSummary.ifBlank { null },
-                    characterPersona = installedCharacters.firstOrNull { it.manifest.id == activeCharacterId }?.manifest?.personaSnippet
+                    characterPersona = activePersona,
+                    compactMode = tokenSaverActive
                 )
 
                 val streamed = StringBuilder()
@@ -978,7 +1049,10 @@ fun MiriaApp(
                     modelName = providerCfg.modelName,
                     systemPrompt = systemPrompt,
                     history = history,
-                    toolContext = ToolContext(memoryStorageMode = state.memoryStorageMode),
+                    toolContext = ToolContext(
+                        memoryStorageMode = state.memoryStorageMode,
+                        recallLimit = recallLimit
+                    ),
                     temperature = providerCfg.temperature
                 ).collect { event ->
                     when (event) {
@@ -1012,7 +1086,9 @@ fun MiriaApp(
                                         promptTokens = u.promptTokens,
                                         completionTokens = u.completionTokens,
                                         totalTokens = u.totalTokens,
-                                        estimated = u.estimated
+                                        estimated = u.estimated,
+                                        savedTokens = if (tokenSaverActive) windowed.estimatedSavedTokens else 0,
+                                        requestKind = io.github.mistyrinka.miria.core.model.USAGE_KIND_CHAT
                                     )
                                 }
                             }
@@ -1027,6 +1103,55 @@ fun MiriaApp(
                                 }
                             )
                             conversationRepo.appendMessage(convId, MessageRole.ASSISTANT, finalText, toolCap, id = assistantMsgId)
+
+                            if (tokenSaverActive) {
+                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    runCatching {
+                                        val latestStored = conversationRepo.getMessages(convId)
+                                        val latestSaved = conversationSummaryStore.get(convId)
+                                        val chosenProvCfg = appSettingsSnapshot.tokenSaverSummaryProviderId?.let { pid ->
+                                            appSettingsSnapshot.providers.firstOrNull { it.id == pid }
+                                        } ?: providerCfg
+                                        val chosenModel = appSettingsSnapshot.tokenSaverSummaryModel?.takeIf { it.isNotBlank() }
+                                            ?: chosenProvCfg.modelName
+                                        val sumKey = keyVault.getApiKey(chosenProvCfg.id)
+                                        val sumProvider = LlmProviderFactory.create(chosenProvCfg, sumKey)
+                                        val updated = io.github.mistyrinka.miria.core.agent.ConversationWindowManager.updateRollingSummaryIncremental(
+                                            storedMessages = latestStored,
+                                            existingSummary = latestSaved.summary,
+                                            alreadySummarizedCount = latestSaved.summarizedCount,
+                                            lastSummarizedMessageId = latestSaved.lastSummarizedMessageId,
+                                            tokenSaver = tokenSaverConfig,
+                                            summarizerModel = chosenModel,
+                                            summarizerProvider = sumProvider
+                                        )
+                                        if (updated != null) {
+                                            conversationSummaryStore.save(
+                                                convId,
+                                                io.github.mistyrinka.miria.data.ConversationRollingSummary(
+                                                    summary = updated.summary,
+                                                    summarizedCount = updated.summarizedCount,
+                                                    lastSummarizedMessageId = updated.lastSummarizedMessageId,
+                                                    updatedAtMs = System.currentTimeMillis()
+                                                )
+                                            )
+                                            updated.usage?.let { su ->
+                                                usageRepo.record(
+                                                    providerId = chosenProvCfg.id,
+                                                    providerName = chosenProvCfg.displayName,
+                                                    model = chosenModel,
+                                                    promptTokens = su.promptTokens,
+                                                    completionTokens = su.completionTokens,
+                                                    totalTokens = su.totalTokens,
+                                                    estimated = su.estimated,
+                                                    savedTokens = 0,
+                                                    requestKind = io.github.mistyrinka.miria.core.model.USAGE_KIND_SUMMARIZATION
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
 
                             if (state.memoryEnabled && state.autoMemoryExtraction && finalText.isNotBlank()) {
                                 launch {
@@ -1594,6 +1719,9 @@ fun MiriaApp(
                                         scope.launch { memoryStore.delete(memId) }
                                         state = state.copy(recentRememberedFact = null)
                                     },
+                                    onOpenConversationSummary = {
+                                        state = state.copy(screen = MiriaScreen.ConversationSummary)
+                                    },
                                     onAttachClick = { state = state.copy(isAttachmentSheetOpen = true) },
                                     onAvatarClick = { state = state.copy(screen = MiriaScreen.Focused) },
                                     onStatusClick = { fromSettingsHub = false; state = state.copy(screen = MiriaScreen.SummarySettings) },
@@ -1652,6 +1780,19 @@ fun MiriaApp(
                                 },
                                 onToggleDemoMode = { enabled ->
                                     scope.launch { appPrefs.setDemoModeEnabled(enabled) }
+                                },
+                                tokenSaverEnabled = appSettingsSnapshot.tokenSaverEnabled,
+                                tokenSaverRecentTurns = appSettingsSnapshot.tokenSaverRecentTurns,
+                                tokenSaverSummaryProviderId = appSettingsSnapshot.tokenSaverSummaryProviderId,
+                                tokenSaverSummaryModel = appSettingsSnapshot.tokenSaverSummaryModel,
+                                onToggleTokenSaver = { enabled ->
+                                    scope.launch { appPrefs.setTokenSaverEnabled(enabled) }
+                                },
+                                onChangeTokenSaverTurns = { turns ->
+                                    scope.launch { appPrefs.setTokenSaverRecentTurns(turns) }
+                                },
+                                onSelectTokenSaverSummaryModel = { pid, model ->
+                                    scope.launch { appPrefs.setTokenSaverSummaryModel(pid, model) }
                                 },
                                 onTestConnection = { cfg, key ->
                                     val effectiveKey = key.ifBlank { keyVault.getApiKey(cfg.id) }
@@ -1816,6 +1957,48 @@ fun MiriaApp(
                                         onFollowedCityMode = { scope.launch { weatherPrefs.useFollowedCity() } }
                                     )
                                 }
+                            )
+                        }
+
+                        MiriaScreen.ConversationSummary -> {
+                            val cid = state.conversationId
+                            io.github.mistyrinka.miria.ui.screens.ConversationSummaryScreen(
+                                summaryText = currentRollingSummary.summary,
+                                summarizedCount = currentRollingSummary.summarizedCount,
+                                recentTurns = appSettingsSnapshot.tokenSaverRecentTurns,
+                                globalTokenSaverEnabled = appSettingsSnapshot.tokenSaverEnabled,
+                                conversationOverride = cid?.let { appSettingsSnapshot.tokenSaverConversationOverrides[it] },
+                                onSetConversationOverride = { override ->
+                                    if (cid != null) {
+                                        scope.launch { appPrefs.setTokenSaverConversationOverride(cid, override) }
+                                    }
+                                },
+                                onSaveSummary = { edited ->
+                                    if (cid != null) {
+                                        scope.launch {
+                                            if (edited.isBlank()) {
+                                                conversationSummaryStore.clear(cid)
+                                            } else {
+                                                conversationSummaryStore.save(
+                                                    cid,
+                                                    currentRollingSummary.copy(
+                                                        summary = edited,
+                                                        updatedAtMs = System.currentTimeMillis()
+                                                    )
+                                                )
+                                            }
+                                            state = state.copy(screen = MiriaScreen.Chat)
+                                        }
+                                    } else {
+                                        state = state.copy(screen = MiriaScreen.Chat)
+                                    }
+                                },
+                                onClearSummary = {
+                                    if (cid != null) {
+                                        scope.launch { conversationSummaryStore.clear(cid) }
+                                    }
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Chat) }
                             )
                         }
 
@@ -2339,6 +2522,21 @@ fun MiriaApp(
                         onManageModels = {
                             fromSettingsHub = false
                             state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.ModelsSettings)
+                        },
+                        tokenSaverEnabled = state.tokenSaverActiveForConversation,
+                        tokenSaverRecentTurns = state.tokenSaverRecentTurns,
+                        onToggleTokenSaver = { enabled ->
+                            scope.launch {
+                                val cid = state.conversationId
+                                if (cid != null && appSettingsSnapshot.tokenSaverConversationOverrides.containsKey(cid)) {
+                                    appPrefs.setTokenSaverConversationOverride(cid, enabled)
+                                } else {
+                                    appPrefs.setTokenSaverEnabled(enabled)
+                                }
+                            }
+                        },
+                        onViewSummary = {
+                            state = state.copy(isAttachmentSheetOpen = false, screen = MiriaScreen.ConversationSummary)
                         },
                         onDismiss = { state = state.copy(isAttachmentSheetOpen = false) },
                         onSelectAttachment = { label ->

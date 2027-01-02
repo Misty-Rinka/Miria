@@ -102,6 +102,10 @@ fun UsageSettingsScreen(
                 SummaryCard(stringResource(R.string.usage_all), summary.allTime, Modifier.weight(1f))
             }
 
+            if (summary.estimatedTokensSaved > 0 || summary.summarizationTotals.requests > 0) {
+                TokenSaverUsageCard(summary = summary)
+            }
+
             Text(
                 text = stringResource(R.string.usage_breakdown),
                 fontFamily = fontFamily,
@@ -311,3 +315,103 @@ private fun SummaryCard(title: String, totals: UsageTotals, modifier: Modifier =
 }
 
 private fun fmt(n: Long): String = NumberFormat.getIntegerInstance().format(n)
+
+
+@Composable
+private fun TokenSaverUsageCard(
+    summary: UsageSummary,
+    modifier: Modifier = Modifier
+) {
+    val fontFamily = LocalMiriaFontFamily.current
+    val dark = io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current
+    val accentColor = if (dark) Color(0xFF9BE3B5) else Color(0xFF216A3F)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(MiriaColors.CardMuted)
+            .border(1.dp, MiriaColors.Hairline, RoundedCornerShape(18.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.usage_token_saver_title),
+            fontFamily = fontFamily,
+            fontSize = 15.sp,
+            fontWeight = miriaWeight(FontWeight.SemiBold),
+            color = MiriaColors.BodyDark
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MiriaColors.Card)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.usage_token_saver_saved_total),
+                    fontFamily = fontFamily,
+                    fontSize = 11.5.sp,
+                    color = MiriaColors.SecondaryText
+                )
+                Text(
+                    text = fmt(summary.estimatedTokensSaved),
+                    fontFamily = fontFamily,
+                    fontSize = 19.sp,
+                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                    color = accentColor
+                )
+                Text(
+                    text = stringResource(R.string.usage_token_saver_saved_today, fmt(summary.todayTokensSaved)),
+                    fontFamily = fontFamily,
+                    fontSize = 11.sp,
+                    color = MiriaColors.SecondaryText
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MiriaColors.Card)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.usage_token_saver_summary_cost),
+                    fontFamily = fontFamily,
+                    fontSize = 11.5.sp,
+                    color = MiriaColors.SecondaryText
+                )
+                Text(
+                    text = fmt(summary.summarizationTotals.totalTokens),
+                    fontFamily = fontFamily,
+                    fontSize = 19.sp,
+                    fontWeight = miriaWeight(FontWeight.SemiBold),
+                    color = MiriaColors.BodyDark
+                )
+                Text(
+                    text = stringResource(
+                        R.string.usage_token_saver_summary_detail,
+                        fmt(summary.summarizationTotals.totalTokens),
+                        summary.summarizationTotals.requests
+                    ),
+                    fontFamily = fontFamily,
+                    fontSize = 11.sp,
+                    color = MiriaColors.SecondaryText
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.usage_token_saver_net_hint),
+            fontFamily = fontFamily,
+            fontSize = 11.5.sp,
+            lineHeight = 16.sp,
+            color = MiriaColors.SecondaryText
+        )
+    }
+}

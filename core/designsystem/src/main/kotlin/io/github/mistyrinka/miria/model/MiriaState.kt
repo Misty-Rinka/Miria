@@ -49,7 +49,8 @@ enum class MiriaScreen {
     McpSettings,
     VoiceSettings,
     VoiceMode,
-    CharacterStore
+    CharacterStore,
+    ConversationSummary
 }
 
 enum class BrowserMode {
@@ -154,7 +155,10 @@ data class MiriaUiState(
     val messages: List<ChatMessage> = defaultIdleMessages(),
     val inputText: String = "",
     val focusedPreviousLine: String = "Ten minutes before, please.",
-    val focusedReplyLine: String = "I’ll remind you at 5:32."
+    val focusedReplyLine: String = "I’ll remind you at 5:32.",
+    val tokenSaverEnabled: Boolean = false,
+    val tokenSaverActiveForConversation: Boolean = false,
+    val tokenSaverRecentTurns: Int = 6
 ) {
     val activeProvider: ProviderConfig?
         get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()

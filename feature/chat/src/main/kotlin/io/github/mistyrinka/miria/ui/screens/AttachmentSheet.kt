@@ -71,7 +71,11 @@ fun AttachmentSheet(
     activeProviderId: String? = null,
     onSwitchModel: ((String, String) -> Unit)? = null,
     onManageModels: () -> Unit = {},
-    canSwitchModel: Boolean = true
+    canSwitchModel: Boolean = true,
+    tokenSaverEnabled: Boolean = false,
+    tokenSaverRecentTurns: Int = 6,
+    onToggleTokenSaver: ((Boolean) -> Unit)? = null,
+    onViewSummary: (() -> Unit)? = null
 ) {
     val palette = LocalMiriaPalette.current
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -159,7 +163,76 @@ fun AttachmentSheet(
                     onManageModels = onManageModels,
                     enabled = canSwitchModel
                 )
-                Spacer(modifier = Modifier.height(20.pt))
+                Spacer(modifier = Modifier.height(if (onToggleTokenSaver != null) 14.pt else 20.pt))
+            }
+
+            if (onToggleTokenSaver != null) {
+                val dark = io.github.mistyrinka.miria.ui.theme.LocalMiriaDark.current
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.pt))
+                        .background(MiriaColors.CardMuted)
+                        .border(1.dp, if (dark) Color(0xFF3E4455) else Color(0x14000000), RoundedCornerShape(18.pt))
+                        .padding(horizontal = 14.pt, vertical = 10.pt),
+                    verticalArrangement = Arrangement.spacedBy(6.pt)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 10.pt)) {
+                            Text(
+                                text = stringResource(R.string.token_saver_title),
+                                fontFamily = FontFamily.SansSerif,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                color = MiriaColors.BodyDark
+                            )
+                            Text(
+                                text = if (tokenSaverEnabled) {
+                                    stringResource(R.string.token_saver_sheet_subtitle_on, tokenSaverRecentTurns)
+                                } else {
+                                    stringResource(R.string.token_saver_sheet_subtitle_off)
+                                },
+                                fontFamily = FontFamily.SansSerif,
+                                fontSize = 12.sp,
+                                color = MiriaColors.SecondaryText
+                            )
+                        }
+                        androidx.compose.material3.Switch(
+                            checked = tokenSaverEnabled,
+                            onCheckedChange = onToggleTokenSaver
+                        )
+                    }
+                    if (onViewSummary != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.pt))
+                                .clickable(onClick = onViewSummary)
+                                .padding(vertical = 4.pt),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(R.string.token_saver_view_summary),
+                                fontFamily = FontFamily.SansSerif,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                color = MiriaColors.BodyDark
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MiriaColors.SecondaryText,
+                                modifier = Modifier.size(18.pt)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.pt))
             }
 
             // 2x2 feathered quick tiles: Photos, Camera, Files, Location

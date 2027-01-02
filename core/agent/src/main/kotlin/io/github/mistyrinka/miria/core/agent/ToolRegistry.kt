@@ -17,7 +17,8 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 data class ToolContext(
-    val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE
+    val memoryStorageMode: MemoryStorageMode = MemoryStorageMode.ON_DEVICE,
+    val recallLimit: Int = TokenSaverConfig.DEFAULT_RECALL_TOP_K
 )
 
 interface MiriaTool {
@@ -136,7 +137,7 @@ class RecallMemoryTool(
             null
         }
         val query = obj?.get("query")?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-        val results = retriever.recall(query, mode = context.memoryStorageMode, limit = 6)
+        val results = retriever.recall(query, mode = context.memoryStorageMode, limit = context.recallLimit.coerceIn(1, 10))
         if (results.isEmpty()) return "No matching memories found."
         return results.joinToString("\n") { "- [${it.kind.name}] ${it.content}" }
     }

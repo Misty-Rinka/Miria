@@ -701,4 +701,35 @@ Miria prefers standard Android Intents (Maps, Clock alarms/timers, Share) whenev
     <string name="character_creator_submit_pr">Open GitHub PR submission guide</string>
     <string name="character_store_loading">Loading character catalog…</string>
     <string name="character_store_retry">Retry</string>
+
+    <!-- Token-Saving Mode (v0.12.0) -->
+    <string name="token_saver_title">Token-Saving Mode</string>
+    <string name="token_saver_desc">Send only recent turns verbatim plus a cached rolling summary of older turns, shorten long tool outputs, and use a compact prompt.</string>
+    <string name="token_saver_short_badge">Token Saver</string>
+    <string name="token_saver_sheet_subtitle_on">Last %1$d turns verbatim + rolling summary</string>
+    <string name="token_saver_sheet_subtitle_off">Send full conversation history</string>
+    <string name="token_saver_recent_turns_label">Recent turns kept verbatim</string>
+    <string name="token_saver_recent_turns_value">%1$d turns</string>
+    <string name="token_saver_summary_model_label">Model used for summarization</string>
+    <string name="token_saver_summary_model_default">Use current chat model (default)</string>
+    <string name="token_saver_view_summary">View current summary</string>
+    <string name="token_saver_summary_sheet_title">Conversation summary</string>
+    <string name="token_saver_summary_meta">Covers %1$d earlier messages</string>
+    <string name="token_saver_summary_empty">No rolling summary yet. Once this conversation grows beyond %1$d turns in Token-Saving Mode, older turns will be summarized automatically.</string>
+    <string name="token_saver_summary_edit_hint">Edit the rolling summary used as context for earlier turns…</string>
+    <string name="token_saver_summary_save">Save summary</string>
+    <string name="token_saver_summary_clear">Clear summary</string>
+    <string name="token_saver_conv_override_label">This conversation</string>
+    <string name="token_saver_conv_override_follow">Follow global (%1$s)</string>
+    <string name="token_saver_conv_override_on">Always on</string>
+    <string name="token_saver_conv_override_off">Always off</string>
+    <string name="token_saver_state_on">On</string>
+    <string name="token_saver_state_off">Off</string>
+    <string name="usage_token_saver_title">Token-Saving Mode impact</string>
+    <string name="usage_token_saver_saved_total">Estimated tokens saved</string>
+    <string name="usage_token_saver_saved_today">Saved today: %1$s</string>
+    <string name="usage_token_saver_summary_cost">Summarization cost</string>
+    <string name="usage_token_saver_summary_detail">%1$s tokens · %2$d summary runs</string>
+    <string name="usage_token_saver_net_hint">Savings compare full untruncated context against the windowed request sent in Token-Saving Mode.</string>
+
 </resources>

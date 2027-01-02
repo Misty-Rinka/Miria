@@ -3,6 +3,7 @@ package io.github.mistyrinka.miria.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.mistyrinka.miria.core.model.MemoryStorageMode
@@ -57,10 +58,22 @@ data class MiriaAppSettings(
     val autoMemoryExtraction: Boolean = true,
     val onboardingCompleted: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
-    val customSystemPrompt: String = ""
+    val customSystemPrompt: String = "",
+    val tokenSaverEnabled: Boolean = false,
+    val tokenSaverRecentTurns: Int = 6,
+    val tokenSaverSummaryProviderId: String? = null,
+    val tokenSaverSummaryModel: String? = null,
+    val tokenSaverConversationOverrides: Map<String, Boolean> = emptyMap()
 ) {
     val activeProvider: ProviderConfig?
         get() = providers.firstOrNull { it.id == defaultProviderId } ?: providers.firstOrNull()
+
+    fun isTokenSaverActiveFor(conversationId: String?): Boolean {
+        if (conversationId != null && tokenSaverConversationOverrides.containsKey(conversationId)) {
+            return tokenSaverConversationOverrides[conversationId] == true
+        }
+        return tokenSaverEnabled
+    }
 }
 
 class MiriaAppPreferences(private val context: Context) {
@@ -79,6 +92,11 @@ class MiriaAppPreferences(private val context: Context) {
     private val keyOnboardingDone = booleanPreferencesKey("onboarding_completed")
     private val keyThemeMode = stringPreferencesKey("theme_mode")
     private val keyCustomSystemPrompt = stringPreferencesKey("custom_system_prompt")
+    private val keyTokenSaverEnabled = booleanPreferencesKey("token_saver_enabled")
+    private val keyTokenSaverRecentTurns = intPreferencesKey("token_saver_recent_turns")
+    private val keyTokenSaverSummaryProviderId = stringPreferencesKey("token_saver_summary_provider_id")
+    private val keyTokenSaverSummaryModel = stringPreferencesKey("token_saver_summary_model")
+    private val keyTokenSaverConvOverrides = stringPreferencesKey("token_saver_conv_overrides_json")
 
     val settingsFlow: Flow<MiriaAppSettings> = context.miriaAppDataStore.data.map { prefs ->
         val providers = prefs[keyProviders]?.let { raw ->
@@ -93,6 +111,10 @@ class MiriaAppPreferences(private val context: Context) {
             MemoryStorageMode.entries.firstOrNull { it.name == m }
         } ?: MemoryStorageMode.ON_DEVICE
 
+        val convOverrides = prefs[keyTokenSaverConvOverrides]?.let { raw ->
+            runCatching { json.decodeFromString<Map<String, Boolean>>(raw) }.getOrDefault(emptyMap())
+        } ?: emptyMap()
+
         MiriaAppSettings(
             providers = providers,
             defaultProviderId = prefs[keyDefaultProviderId],
@@ -101,7 +123,12 @@ class MiriaAppPreferences(private val context: Context) {
             autoMemoryExtraction = prefs[keyAutoMemory] ?: true,
             onboardingCompleted = prefs[keyOnboardingDone] ?: false,
             themeMode = ThemeMode.parse(prefs[keyThemeMode]),
-            customSystemPrompt = prefs[keyCustomSystemPrompt].orEmpty()
+            customSystemPrompt = prefs[keyCustomSystemPrompt].orEmpty(),
+            tokenSaverEnabled = prefs[keyTokenSaverEnabled] ?: false,
+            tokenSaverRecentTurns = (prefs[keyTokenSaverRecentTurns] ?: 6).coerceIn(2, 12),
+            tokenSaverSummaryProviderId = prefs[keyTokenSaverSummaryProviderId]?.takeIf { it.isNotBlank() },
+            tokenSaverSummaryModel = prefs[keyTokenSaverSummaryModel]?.takeIf { it.isNotBlank() },
+            tokenSaverConversationOverrides = convOverrides
         )
     }
 
@@ -132,6 +159,10 @@ class MiriaAppPreferences(private val context: Context) {
             prefs[keyProviders] = json.encodeToString(updated)
             if (prefs[keyDefaultProviderId] == id) {
                 prefs[keyDefaultProviderId] = updated.firstOrNull()?.id ?: ""
+            }
+            if (prefs[keyTokenSaverSummaryProviderId] == id) {
+                prefs.remove(keyTokenSaverSummaryProviderId)
+                prefs.remove(keyTokenSaverSummaryModel)
             }
         }
     }
@@ -197,6 +228,40 @@ class MiriaAppPreferences(private val context: Context) {
         context.miriaAppDataStore.edit { prefs ->
             if (prompt.isBlank()) prefs.remove(keyCustomSystemPrompt)
             else prefs[keyCustomSystemPrompt] = prompt.trim()
+        }
+    }
+
+    suspend fun setTokenSaverEnabled(enabled: Boolean) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyTokenSaverEnabled] = enabled
+        }
+    }
+
+    suspend fun setTokenSaverRecentTurns(turns: Int) {
+        context.miriaAppDataStore.edit { prefs ->
+            prefs[keyTokenSaverRecentTurns] = turns.coerceIn(2, 12)
+        }
+    }
+
+    suspend fun setTokenSaverSummaryModel(providerId: String?, model: String?) {
+        context.miriaAppDataStore.edit { prefs ->
+            if (providerId.isNullOrBlank() || model.isNullOrBlank()) {
+                prefs.remove(keyTokenSaverSummaryProviderId)
+                prefs.remove(keyTokenSaverSummaryModel)
+            } else {
+                prefs[keyTokenSaverSummaryProviderId] = providerId
+                prefs[keyTokenSaverSummaryModel] = model
+            }
+        }
+    }
+
+    suspend fun setTokenSaverConversationOverride(conversationId: String, enabled: Boolean?) {
+        context.miriaAppDataStore.edit { prefs ->
+            val current = prefs[keyTokenSaverConvOverrides]?.let { raw ->
+                runCatching { json.decodeFromString<Map<String, Boolean>>(raw) }.getOrDefault(emptyMap())
+            }?.toMutableMap() ?: mutableMapOf()
+            if (enabled == null) current.remove(conversationId) else current[conversationId] = enabled
+            prefs[keyTokenSaverConvOverrides] = json.encodeToString(current)
         }
     }
 }

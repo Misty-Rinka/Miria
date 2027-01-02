@@ -7,6 +7,11 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 ## 特色 / Highlights
 
 - **Android 原生介面（支援 Android 10+ / `minSdk 29`）**：Kotlin + Jetpack Compose，支援全螢幕沉浸狀態欄、渲染模糊（Android 12+ 使用 `RenderEffect`，Android 10–11 自動降級為半透明羽化漸層遮罩）、柔和羽化質感與軟鍵盤 `WindowInsets.ime` 聯動。
+- **省 Token 模式（v0.12.0）**：
+  - **設定與首頁快速切換**：於「設定 → AI 能力來源」與首頁「+」抽屜均提供「省 Token 模式」開關（預設關閉），並支援逐對話獨立覆寫。
+  - **最近 N 輪原文 + 增量浮水印滾動摘要**：開啟後僅原文傳送最近 N 輪對話（預設 6 輪，可調 2–12 輪），較早對話以逐對話快取的滾動摘要取代；摘要帶有訊息 ID 浮水印（`lastSummarizedMessageId`），僅增量併入新溢出的回合，並於回覆後在背景非阻塞更新，不拖慢下一次傳送；結構化保留事實、決定、名稱、數字、待確認問題與使用者偏好。
+  - **可選「摘要使用的模型」與精簡上下文**：可自既有 AI 能力來源指定較低成本模型執行背景摘要（預設跟隨目前對話模型，離線自動退回規則抽取式摘要）；開啟時同步截斷歷史中過長的工具輸出與網頁／螢幕快照、降低 `recall_memory` 召回數量（top-k），並切換精簡版系統提示詞（完整保留 Prompt Injection 防護與角色人設）。
+  - **「查看目前摘要」與「用量」節省統計**：對話頁右上角顯示低調的「省 Token」指示膠囊，點擊（或從「+」抽屜進入）可檢視、手動編修或清除目前對話摘要；「用量」頁分開顯示「累計／今日估計節省 Token」與「摘要整理消耗」，並由 Room v6 → v7 遷移完整保留既有紀錄。
 - **社群角色商店與自製角色包（v0.11.0）**：
   - **免伺服器 GitHub PR 角色商店（[`Misty-Rinka/miria-characters`](https://github.com/Misty-Rinka/miria-characters)）**：所有角色包為純資料包（`manifest.json` + 圖層 PNG／WebP 與可選 Rive `.riv`，禁止任何程式碼），由 GitHub Actions 自動驗證授權、尺寸上限與 SHA-256 校驗碼並產生 `index.json`。
   - **App 內商店（側邊欄 + 設定）**：支援瀏覽、搜尋、標籤篩選、檢視作者與授權、從 `raw.githubusercontent.com`（自動備援 jsDelivr）快取下載並驗證 SHA-256 與 5 MB 上限、套用／移除與一鍵重設為預設 Miria。

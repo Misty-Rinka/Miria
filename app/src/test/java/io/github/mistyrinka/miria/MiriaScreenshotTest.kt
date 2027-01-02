@@ -2979,4 +2979,232 @@ class MiriaScreenshotTest {
             }
         } finally { resetLocale() }
     }
+
+    private fun sampleTokenSaverProviders(): List<io.github.mistyrinka.miria.core.model.ProviderConfig> = listOf(
+        io.github.mistyrinka.miria.core.model.ProviderConfig(
+            id = "p-openai",
+            displayName = "OpenAI",
+            type = io.github.mistyrinka.miria.core.model.ProviderType.OPENAI_COMPATIBLE,
+            baseUrl = "https://api.openai.com/v1",
+            modelName = "gpt-4o",
+            enabledModels = listOf("gpt-4o", "gpt-4o-mini")
+        ),
+        io.github.mistyrinka.miria.core.model.ProviderConfig(
+            id = "p-gemini",
+            displayName = "Gemini",
+            type = io.github.mistyrinka.miria.core.model.ProviderType.GEMINI,
+            baseUrl = "https://generativelanguage.googleapis.com/v1beta",
+            modelName = "gemini-2.5-flash",
+            enabledModels = listOf("gemini-2.5-flash")
+        )
+    )
+
+    private fun sampleTokenSaverUsageSummary(): io.github.mistyrinka.miria.core.model.UsageSummary {
+        val now = 1_760_000_000_000L
+        return io.github.mistyrinka.miria.core.model.UsageAggregator.summarize(
+            records = listOf(
+                io.github.mistyrinka.miria.core.model.UsageRecord(
+                    id = "r1", timestampMs = now + 1000L, providerId = "p-openai", providerName = "OpenAI",
+                    model = "gpt-4o", promptTokens = 1240, completionTokens = 380, totalTokens = 1620,
+                    estimated = false, savedTokens = 6840, requestKind = io.github.mistyrinka.miria.core.model.USAGE_KIND_CHAT
+                ),
+                io.github.mistyrinka.miria.core.model.UsageRecord(
+                    id = "r2", timestampMs = now + 2000L, providerId = "p-openai", providerName = "OpenAI",
+                    model = "gpt-4o-mini", promptTokens = 310, completionTokens = 110, totalTokens = 420,
+                    estimated = false, savedTokens = 0, requestKind = io.github.mistyrinka.miria.core.model.USAGE_KIND_SUMMARIZATION
+                ),
+                io.github.mistyrinka.miria.core.model.UsageRecord(
+                    id = "r3", timestampMs = now - io.github.mistyrinka.miria.core.model.UsageAggregator.DAY_MS,
+                    providerId = "p-gemini", providerName = "Gemini", model = "gemini-2.5-flash",
+                    promptTokens = 980, completionTokens = 290, totalTokens = 1270,
+                    estimated = false, savedTokens = 5420, requestKind = io.github.mistyrinka.miria.core.model.USAGE_KIND_CHAT
+                )
+            ),
+            startOfTodayMs = now
+        )
+    }
+
+    @Test
+    fun screen115_token_saver_settings_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen(
+                        providers = sampleTokenSaverProviders(),
+                        defaultProviderId = "p-openai",
+                        demoModeEnabled = false,
+                        hasSavedKey = { true },
+                        onSaveProvider = { _, _, _ -> },
+                        onDeleteProvider = {},
+                        onSelectDefault = {},
+                        onToggleDemoMode = {},
+                        onTestConnection = { _, _ -> io.github.mistyrinka.miria.core.model.ConnectionTestResult(true, "OK") },
+                        onRerunOnboarding = {},
+                        onBack = {},
+                        tokenSaverEnabled = true,
+                        tokenSaverRecentTurns = 6,
+                        tokenSaverSummaryProviderId = "p-openai",
+                        tokenSaverSummaryModel = "gpt-4o-mini",
+                        onToggleTokenSaver = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen116_token_saver_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen(
+                        providers = sampleTokenSaverProviders(),
+                        defaultProviderId = "p-openai",
+                        demoModeEnabled = false,
+                        hasSavedKey = { true },
+                        onSaveProvider = { _, _, _ -> },
+                        onDeleteProvider = {},
+                        onSelectDefault = {},
+                        onToggleDemoMode = {},
+                        onTestConnection = { _, _ -> io.github.mistyrinka.miria.core.model.ConnectionTestResult(true, "OK") },
+                        onRerunOnboarding = {},
+                        onBack = {},
+                        tokenSaverEnabled = true,
+                        tokenSaverRecentTurns = 6,
+                        tokenSaverSummaryProviderId = "p-openai",
+                        tokenSaverSummaryModel = "gpt-4o-mini",
+                        onToggleTokenSaver = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen117_token_saver_plus_sheet_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    AttachmentSheet(
+                        providers = sampleTokenSaverProviders(),
+                        activeProviderId = "p-openai",
+                        onSwitchModel = { _, _ -> },
+                        onManageModels = {},
+                        onDismiss = {},
+                        onSelectAttachment = {},
+                        onStartCallDemo = {},
+                        tokenSaverEnabled = true,
+                        tokenSaverRecentTurns = 6,
+                        onToggleTokenSaver = {},
+                        onViewSummary = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen118_token_saver_plus_sheet_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    AttachmentSheet(
+                        providers = sampleTokenSaverProviders(),
+                        activeProviderId = "p-openai",
+                        onSwitchModel = { _, _ -> },
+                        onManageModels = {},
+                        onDismiss = {},
+                        onSelectAttachment = {},
+                        onStartCallDemo = {},
+                        tokenSaverEnabled = true,
+                        tokenSaverRecentTurns = 6,
+                        onToggleTokenSaver = {},
+                        onViewSummary = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen119_conversation_summary_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.ConversationSummaryScreen(
+                        summaryText = "事實：正在規劃 1 月東京五天四夜自由行，預算上限新台幣 45,000 元。\n決定：優先選擇新宿或渋谷交通便利的飯店，不使用紅眼班機。\n名稱與數字：旅伴 Ken、出發日 1/18、回程 1/22。\n待確認問題：是否安排河口湖一日遊。\n使用者偏好：喜歡清靜的咖啡店與手沖咖啡，回覆請使用繁體中文且不要加表情符號。",
+                        summarizedCount = 14,
+                        recentTurns = 6,
+                        globalTokenSaverEnabled = true,
+                        conversationOverride = null,
+                        onSetConversationOverride = {},
+                        onSaveSummary = {},
+                        onClearSummary = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen120_conversation_summary_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.ConversationSummaryScreen(
+                        summaryText = "事實：正在規劃 1 月東京五天四夜自由行，預算上限新台幣 45,000 元。\n決定：優先選擇新宿或渋谷交通便利的飯店，不使用紅眼班機。\n名稱與數字：旅伴 Ken、出發日 1/18、回程 1/22。\n待確認問題：是否安排河口湖一日遊。\n使用者偏好：喜歡清靜的咖啡店與手沖咖啡，回覆請使用繁體中文且不要加表情符號。",
+                        summarizedCount = 14,
+                        recentTurns = 6,
+                        globalTokenSaverEnabled = true,
+                        conversationOverride = null,
+                        onSetConversationOverride = {},
+                        onSaveSummary = {},
+                        onClearSummary = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen121_usage_token_saver_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.UsageSettingsScreen(
+                        summary = sampleTokenSaverUsageSummary(),
+                        providers = sampleTokenSaverProviders(),
+                        onClearHistory = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen122_usage_token_saver_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.UsageSettingsScreen(
+                        summary = sampleTokenSaverUsageSummary(),
+                        providers = sampleTokenSaverProviders(),
+                        onClearHistory = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
 }

@@ -692,4 +692,35 @@
     <string name="character_creator_submit_pr">前往 GitHub PR 投稿指南</string>
     <string name="character_store_loading">正在加载角色目录…</string>
     <string name="character_store_retry">重试</string>
+
+    <!-- Token-Saving Mode (v0.12.0) -->
+    <string name="token_saver_title">省 Token 模式</string>
+    <string name="token_saver_desc">仅原文发送最近几轮对话与缓存的滚动摘要，精简工具输出与系统提示词，大幅降低每次对话的 Token 用量。</string>
+    <string name="token_saver_short_badge">省 Token</string>
+    <string name="token_saver_sheet_subtitle_on">保留最近 %1$d 轮原文 + 滚动摘要</string>
+    <string name="token_saver_sheet_subtitle_off">发送完整对话记录</string>
+    <string name="token_saver_recent_turns_label">保留原文的最近轮数</string>
+    <string name="token_saver_recent_turns_value">%1$d 轮</string>
+    <string name="token_saver_summary_model_label">摘要使用的模型</string>
+    <string name="token_saver_summary_model_default">跟随当前对话模型（默认）</string>
+    <string name="token_saver_view_summary">查看当前摘要</string>
+    <string name="token_saver_summary_sheet_title">当前对话摘要</string>
+    <string name="token_saver_summary_meta">已涵盖较早的 %1$d 条消息</string>
+    <string name="token_saver_summary_empty">当前暂无滚动摘要。开启省 Token 模式且对话超过 %1$d 轮后，系统会在回复后于后台自动整理较早的对话。</string>
+    <string name="token_saver_summary_edit_hint">可手动编辑此对话的滚动摘要内容…</string>
+    <string name="token_saver_summary_save">保存摘要</string>
+    <string name="token_saver_summary_clear">清除摘要</string>
+    <string name="token_saver_conv_override_label">此对话的省 Token 设置</string>
+    <string name="token_saver_conv_override_follow">跟随全局（%1$s）</string>
+    <string name="token_saver_conv_override_on">始终开启</string>
+    <string name="token_saver_conv_override_off">始终关闭</string>
+    <string name="token_saver_state_on">开启</string>
+    <string name="token_saver_state_off">关闭</string>
+    <string name="usage_token_saver_title">省 Token 模式节省估算</string>
+    <string name="usage_token_saver_saved_total">累计估计节省</string>
+    <string name="usage_token_saver_saved_today">今日节省：%1$s</string>
+    <string name="usage_token_saver_summary_cost">摘要整理消耗</string>
+    <string name="usage_token_saver_summary_detail">%1$s tokens · %2$d 次摘要</string>
+    <string name="usage_token_saver_net_hint">节省量按完整对话上下文与精简后发送内容的估计差额计算，并单独统计后台摘要成本。</string>
+
 </resources>

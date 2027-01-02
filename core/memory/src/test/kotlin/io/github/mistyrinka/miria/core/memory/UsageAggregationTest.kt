@@ -28,4 +28,20 @@ class UsageAggregationTest {
         assertEquals("公司 OpenAI", summary.breakdown.first().providerName)
         assertEquals(200, summary.breakdown.first().totals.totalTokens)
     }
+
+    @Test
+    fun separatesSummarizationCostAndAggregatesEstimatedTokenSavings() {
+        val day = UsageAggregator.DAY_MS
+        val startOfToday = 1_000_000_000_000L
+        val records = listOf(
+            UsageRecord("c1", startOfToday + 100, "p1", "OpenAI", "gpt-4o", 400, 120, 520, false, savedTokens = 1800, requestKind = "CHAT"),
+            UsageRecord("s1", startOfToday + 200, "p1", "OpenAI", "gpt-4o-mini", 150, 50, 200, false, savedTokens = 0, requestKind = "SUMMARIZATION"),
+            UsageRecord("c2", startOfToday - day, "p1", "OpenAI", "gpt-4o", 500, 100, 600, false, savedTokens = 2200, requestKind = "CHAT")
+        )
+        val summary = UsageAggregator.summarize(records, startOfToday)
+        assertEquals(4000L, summary.estimatedTokensSaved)
+        assertEquals(1800L, summary.todayTokensSaved)
+        assertEquals(200L, summary.summarizationTotals.totalTokens)
+        assertEquals(1, summary.summarizationTotals.requests)
+    }
 }

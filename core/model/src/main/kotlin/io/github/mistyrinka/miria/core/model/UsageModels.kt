@@ -1,5 +1,8 @@
 package io.github.mistyrinka.miria.core.model
 
+const val USAGE_KIND_CHAT = "CHAT"
+const val USAGE_KIND_SUMMARIZATION = "SUMMARIZATION"
+
 data class UsageRecord(
     val id: String,
     val timestampMs: Long,
@@ -9,7 +12,9 @@ data class UsageRecord(
     val promptTokens: Int,
     val completionTokens: Int,
     val totalTokens: Int,
-    val estimated: Boolean
+    val estimated: Boolean,
+    val savedTokens: Int = 0,
+    val requestKind: String = USAGE_KIND_CHAT
 )
 
 data class UsageTotals(
@@ -30,7 +35,10 @@ data class UsageSummary(
     val today: UsageTotals = UsageTotals(),
     val last7Days: UsageTotals = UsageTotals(),
     val allTime: UsageTotals = UsageTotals(),
-    val breakdown: List<UsageBreakdownRow> = emptyList()
+    val breakdown: List<UsageBreakdownRow> = emptyList(),
+    val estimatedTokensSaved: Long = 0,
+    val todayTokensSaved: Long = 0,
+    val summarizationTotals: UsageTotals = UsageTotals()
 )
 
 object UsageAggregator {
@@ -53,11 +61,16 @@ object UsageAggregator {
             .groupBy { it.providerName to it.model }
             .map { (key, list) -> UsageBreakdownRow(key.first, key.second, totals(list)) }
             .sortedByDescending { it.totals.totalTokens }
+        val summarizationRecords = records.filter { it.requestKind == USAGE_KIND_SUMMARIZATION }
         return UsageSummary(
             today = totals(records.filter { it.timestampMs >= startOfTodayMs }),
             last7Days = totals(records.filter { it.timestampMs >= weekStart }),
             allTime = totals(records),
-            breakdown = breakdown
+            breakdown = breakdown,
+            estimatedTokensSaved = records.sumOf { it.savedTokens.coerceAtLeast(0).toLong() },
+            todayTokensSaved = records.filter { it.timestampMs >= startOfTodayMs }
+                .sumOf { it.savedTokens.coerceAtLeast(0).toLong() },
+            summarizationTotals = totals(summarizationRecords)
         )
     }
 }

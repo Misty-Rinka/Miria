@@ -142,7 +142,8 @@ fun ChatScreen(
     onFinishVoiceRecording: () -> Unit = {},
     onPlayMessageVoice: (String) -> Unit = {},
     onEditRememberedFact: (String) -> Unit = {},
-    onUndoRememberedFact: (String) -> Unit = {}
+    onUndoRememberedFact: (String) -> Unit = {},
+    onOpenConversationSummary: () -> Unit = {}
 ) {
     var selectedMessage by remember(state.conversationId) { mutableStateOf<ChatMessage?>(null) }
     val isBrowserExpanded = state.browserMode == BrowserMode.Expanded
@@ -303,6 +304,36 @@ fun ChatScreen(
                     items = rememberGlanceItems(state),
                     settings = state.summarySettings,
                     onClick = { if (!hideHeader) onStatusClick() }
+                )
+            }
+        }
+
+        // Subtle top-right Token-Saving Mode indicator pill (tapping opens "View current summary")
+        if (state.tokenSaverActiveForConversation) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = statusTop + 10.dp, end = 18.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(MiriaColors.Card.copy(alpha = 0.86f))
+                    .border(1.dp, MiriaColors.Hairline, RoundedCornerShape(999.dp))
+                    .clickable(onClick = onOpenConversationSummary)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (dark) Color(0xFF9BE3B5) else Color(0xFF216A3F))
+                )
+                Text(
+                    text = stringResource(R.string.token_saver_short_badge),
+                    fontFamily = fontFamily,
+                    fontSize = 11.5.sp,
+                    fontWeight = miriaWeight(FontWeight.Medium),
+                    color = MiriaColors.BodyDark
                 )
             }
         }

@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.mistyrinka.miria"
         minSdk = 29
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.11.1"
+        versionCode = 21
+        versionName = "0.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

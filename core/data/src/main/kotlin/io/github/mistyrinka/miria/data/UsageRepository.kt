@@ -1,5 +1,6 @@
 package io.github.mistyrinka.miria.data
 
+import io.github.mistyrinka.miria.core.model.USAGE_KIND_CHAT
 import io.github.mistyrinka.miria.core.model.UsageRecord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -17,7 +18,9 @@ class UsageRepository(private val dao: UsageDao) {
                 promptTokens = it.promptTokens,
                 completionTokens = it.completionTokens,
                 totalTokens = it.totalTokens,
-                estimated = it.estimated
+                estimated = it.estimated,
+                savedTokens = it.savedTokens,
+                requestKind = it.requestKind
             )
         }
     }
@@ -30,7 +33,9 @@ class UsageRepository(private val dao: UsageDao) {
         completionTokens: Int,
         totalTokens: Int,
         estimated: Boolean,
-        timestampMs: Long = System.currentTimeMillis()
+        timestampMs: Long = System.currentTimeMillis(),
+        savedTokens: Int = 0,
+        requestKind: String = USAGE_KIND_CHAT
     ) {
         dao.insert(
             UsageRecordEntity(
@@ -42,7 +47,9 @@ class UsageRepository(private val dao: UsageDao) {
                 promptTokens = promptTokens,
                 completionTokens = completionTokens,
                 totalTokens = totalTokens,
-                estimated = estimated
+                estimated = estimated,
+                savedTokens = savedTokens.coerceAtLeast(0),
+                requestKind = requestKind
             )
         )
     }

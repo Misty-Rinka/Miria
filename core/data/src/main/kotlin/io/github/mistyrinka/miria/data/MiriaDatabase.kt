@@ -187,7 +187,9 @@ data class UsageRecordEntity(
     val promptTokens: Int,
     val completionTokens: Int,
     val totalTokens: Int,
-    val estimated: Boolean
+    val estimated: Boolean,
+    val savedTokens: Int = 0,
+    val requestKind: String = "CHAT"
 )
 
 @Dao
@@ -517,7 +519,7 @@ class NotificationRepository(private val dao: NotificationDao) {
         TodoEntity::class,
         NotificationEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class MiriaDatabase : RoomDatabase() {
@@ -633,13 +635,20 @@ abstract class MiriaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usage_records ADD COLUMN savedTokens INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE usage_records ADD COLUMN requestKind TEXT NOT NULL DEFAULT 'CHAT'")
+            }
+        }
+
         fun getInstance(context: Context): MiriaDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     MiriaDatabase::class.java,
                     "miria_app.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { INSTANCE = it }
             }
     }
 }

@@ -105,6 +105,13 @@ fun ModelsSettingsScreen(
     initialShowEditor: Boolean = false,
     initialEditingId: String? = null,
     initialFetchedModels: List<String> = emptyList(),
+    tokenSaverEnabled: Boolean = false,
+    tokenSaverRecentTurns: Int = 6,
+    tokenSaverSummaryProviderId: String? = null,
+    tokenSaverSummaryModel: String? = null,
+    onToggleTokenSaver: ((Boolean) -> Unit)? = null,
+    onChangeTokenSaverTurns: (Int) -> Unit = {},
+    onSelectTokenSaverSummaryModel: (String?, String?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -743,6 +750,18 @@ fun ModelsSettingsScreen(
             }
 
             if (!showEditor) {
+                if (onToggleTokenSaver != null) {
+                    TokenSaverSettingsCard(
+                        enabled = tokenSaverEnabled,
+                        recentTurns = tokenSaverRecentTurns,
+                        providers = providers,
+                        summaryProviderId = tokenSaverSummaryProviderId,
+                        summaryModel = tokenSaverSummaryModel,
+                        onToggleEnabled = onToggleTokenSaver,
+                        onChangeRecentTurns = onChangeTokenSaverTurns,
+                        onSelectSummaryModel = onSelectTokenSaverSummaryModel
+                    )
+                }
                 if (providers.isEmpty()) {
                     Box(
                         modifier = Modifier
