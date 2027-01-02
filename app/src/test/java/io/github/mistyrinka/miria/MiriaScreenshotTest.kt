@@ -152,7 +152,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = true, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
+                    dragProgressOverride = 1f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -221,7 +221,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = false, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.30f
+                    dragProgressOverride = 0.30f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -240,7 +240,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist) {
                 DrawerHost(
                     isOpen = false, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 0.50f
+                    dragProgressOverride = 0.50f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -725,7 +725,7 @@ class MiriaScreenshotTest {
             MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
                 DrawerHost(
                     isOpen = true, onOpenChange = {}, onQuestionCardClick = {}, onCharacterClick = {},
-                    onUsageClick = {}, onSignOutClick = {}, dragProgressOverride = 1f
+                    dragProgressOverride = 1f
                 ) {
                     ChatScreen(
                         state = MiriaUiState(demoModeEnabled = true, glanceItems = demoGlanceItems(), browserMode = BrowserMode.None, messages = defaultIdleMessages()),
@@ -3325,6 +3325,228 @@ class MiriaScreenshotTest {
                         installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
                         activeCharacterId = "miria",
                         disclaimerAccepted = true,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen129_character_hub_store_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubScreen(
+                        selectedPalette = MiriaPalettes.DawnMist,
+                        onSelectPalette = {},
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        initialTab = io.github.mistyrinka.miria.ui.screens.CharacterHubTab.STORE,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen130_character_hub_store_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubScreen(
+                        selectedPalette = MiriaPalettes.DawnMist,
+                        onSelectPalette = {},
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        initialTab = io.github.mistyrinka.miria.ui.screens.CharacterHubTab.STORE,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen131_character_detail_preview_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubDetailView(
+                        entry = sampleCatalogV013().first(),
+                        langTag = "zh-TW",
+                        previewBitmap = null,
+                        previewLoadFailed = true,
+                        isInstalled = false,
+                        isActive = false,
+                        isInstalling = false,
+                        installError = null,
+                        onInstall = {},
+                        onApply = {},
+                        onUninstall = {},
+                        onReportIssue = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen132_character_detail_preview_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubDetailView(
+                        entry = sampleCatalogV013().first(),
+                        langTag = "zh-TW",
+                        previewBitmap = null,
+                        previewLoadFailed = true,
+                        isInstalled = false,
+                        isActive = false,
+                        isInstalling = false,
+                        installError = null,
+                        onInstall = {},
+                        onApply = {},
+                        onUninstall = {},
+                        onReportIssue = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen133_character_github_upload_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubScreen(
+                        selectedPalette = MiriaPalettes.DawnMist,
+                        onSelectPalette = {},
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        githubState = io.github.mistyrinka.miria.ui.screens.GitHubUploadUiState(
+                            clientIdConfigured = true,
+                            boundAccount = io.github.mistyrinka.miria.data.GitHubAccount(login = "Misty-Rinka")
+                        ),
+                        initialTab = io.github.mistyrinka.miria.ui.screens.CharacterHubTab.UPLOAD,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen134_character_github_upload_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.CharacterHubScreen(
+                        selectedPalette = MiriaPalettes.DawnMist,
+                        onSelectPalette = {},
+                        catalog = sampleCatalogV013(),
+                        installed = listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled()),
+                        activeCharacterId = "miria",
+                        disclaimerAccepted = true,
+                        githubState = io.github.mistyrinka.miria.ui.screens.GitHubUploadUiState(
+                            clientIdConfigured = true,
+                            boundAccount = io.github.mistyrinka.miria.data.GitHubAccount(login = "Misty-Rinka")
+                        ),
+                        initialTab = io.github.mistyrinka.miria.ui.screens.CharacterHubTab.UPLOAD,
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen135_eta_settings_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.SettingsScreen(
+                        onSelect = {},
+                        onBack = {},
+                        crashLogCount = 1
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen136_eta_settings_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.SettingsScreen(
+                        onSelect = {},
+                        onBack = {},
+                        crashLogCount = 1
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen137_diagnostics_light_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = false) {
+                    io.github.mistyrinka.miria.ui.screens.DiagnosticsScreen(
+                        logs = listOf(
+                            io.github.mistyrinka.miria.data.CrashLogEntry(
+                                fileName = "crash_20270102_210000.txt",
+                                timestampMs = 1_798_900_000_000L,
+                                summary = "java.lang.IllegalStateException: Sample local trace",
+                                content = "Miria Local Crash Report\nAndroid API: 37\nThread: main\nException: Sample local trace"
+                            )
+                        ),
+                        onClearAll = {},
+                        onBack = {}
+                    )
+                }
+            }
+        } finally { resetLocale() }
+    }
+
+    @Test
+    fun screen138_diagnostics_dark_zh_tw() {
+        zhTw()
+        try {
+            paparazzi.snapshot {
+                MiriaTheme(palette = MiriaPalettes.DawnMist, darkTheme = true) {
+                    io.github.mistyrinka.miria.ui.screens.DiagnosticsScreen(
+                        logs = listOf(
+                            io.github.mistyrinka.miria.data.CrashLogEntry(
+                                fileName = "crash_20270102_210000.txt",
+                                timestampMs = 1_798_900_000_000L,
+                                summary = "java.lang.IllegalStateException: Sample local trace",
+                                content = "Miria Local Crash Report\nAndroid API: 37\nThread: main\nException: Sample local trace"
+                            )
+                        ),
+                        onClearAll = {},
                         onBack = {}
                     )
                 }

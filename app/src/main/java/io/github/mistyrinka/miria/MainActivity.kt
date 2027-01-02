@@ -17,11 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
-import io.github.mistyrinka.miria.data.MiriaAppPreferences
+import io.github.mistyrinka.miria.data.MiriaCrashHandler
 import io.github.mistyrinka.miria.data.StartupThemePreferences
 import io.github.mistyrinka.miria.data.ThemeMode
 import io.github.mistyrinka.miria.proactive.MiriaForegroundTracker
-import kotlinx.coroutines.runBlocking
 
 internal fun actualSystemIsDark(): Boolean =
     (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -37,13 +36,9 @@ class MainActivity : AppCompatActivity() {
     private var splashMode: ThemeMode? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        MiriaCrashHandler.install(applicationContext, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
         val startup = StartupThemePreferences(this)
-        val initialThemeMode = if (startup.hasValue()) {
-            startup.read()
-        } else {
-            runBlocking { MiriaAppPreferences(applicationContext).currentSettings().themeMode }
-                .also { startup.write(it, synchronous = true) }
-        }
+        val initialThemeMode = if (startup.hasValue()) startup.read() else ThemeMode.FOLLOW_SYSTEM
         AppCompatDelegate.setDefaultNightMode(
             when (initialThemeMode) {
                 ThemeMode.FOLLOW_SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
@@ -53,18 +48,22 @@ class MainActivity : AppCompatActivity() {
         )
         darkTheme = initialThemeMode.isDark(actualSystemIsDark())
         window.setBackgroundDrawable(ColorDrawable(startupColor(darkTheme)))
-        applySystemBars(dark = darkTheme)
 
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        applySystemBars(dark = darkTheme)
         window.setBackgroundDrawable(ColorDrawable(startupColor(darkTheme)))
         applySplashTheme(initialThemeMode)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isStatusBarContrastEnforced = false
-            window.isNavigationBarContrastEnforced = false
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.Q until 35) {
+            runCatching {
+                @Suppress("DEPRECATION")
+                window.isStatusBarContrastEnforced = false
+                @Suppress("DEPRECATION")
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         handleIncomingUri(intent?.data)
         setContent {

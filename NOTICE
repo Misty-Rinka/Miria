@@ -1,0 +1,11 @@
+Miria — Third-Party Notices & Attributions
+==========================================
+
+1. Eta (https://github.com/Mangi-11/Eta)
+   License: GNU General Public License v3.0 (GPL-3.0)
+   Used in:
+   - app/src/main/java/io/github/mistyrinka/miria/ui/screens/SettingsScreen.kt
+   - app/src/main/java/io/github/mistyrinka/miria/ui/components/EtaSettingsComponents.kt
+   Notes: Settings grouping order, grouped card container (SettingsGroupCard),
+   section headers (SmallTitle), and preference row layouts (ArrowPreference,
+   BasicComponent) are adapted from Mangi-11/Eta under GPL-3.0.

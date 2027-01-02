@@ -86,3 +86,13 @@ An open-source native Android personal AI assistant built with Kotlin and Jetpac
 GNU General Public License v3.0 — Copyright 2027 James Luo (Misty-Rinka).
 
 部分模型列表解析與端點處理改編自 [Mangi-11/Eta](https://github.com/Mangi-11/Eta)（GPL-3.0，Copyright © 2026 蛮吉 (Mangi-11)）。
+
+
+## Changelog
+
+### v0.14.0 (2027-01-02)
+- **Character Store Bug Fixes & Unified Character Hub**: Fixed preview image loading (async OkHttp fetch + disk cache + `raw.githubusercontent.com` / jsDelivr fallback + `BitmapFactory` rendering) and pack downloads (added `CC-BY-NC-4.0` and `CC-BY-NC-SA-4.0` to `CharacterManifestValidator.ALLOWED_LICENSES`, added download progress and inline error reporting). Merged the Character Store into the unified **Characters** page (`目前角色` / `商店` / `自製與上傳`) while keeping the Character Store disclaimer gate.
+- **In-App GitHub Upload (OAuth Device Flow)**: Bind your own GitHub account via OAuth Device Flow (`public_repo` scope only, encrypted in Android Keystore via `SecureKeyVault`, no client secret in app), validate packs locally, fork `Misty-Rinka/miria-characters`, create a branch, commit `characters/<id>/` files, and open a Pull Request with confirmations.
+- **Eta-Style Settings & Drawer Cleanup**: Reorganized and restyled Settings directly following [Mangi-11/Eta](https://github.com/Mangi-11/Eta) (GPL-3.0, attributed in `NOTICE` and modified files), moved **Usage** into Settings, and removed the Drawer's bottom **Logout** item and dead sign-out code.
+- **Android 17 Crash Hardening & Local Diagnostics**: Removed main-thread `runBlocking` DataStore reads on startup, moved `enableEdgeToEdge` after `super.onCreate`, guarded deprecated API 35+ status/navigation contrast flags, enabled `android:enableOnBackInvokedCallback="true"`, verified 16 KB ELF alignment (`0x4000`) on all bundled `.so` libraries, and added a local-only uncaught exception recorder viewable/shareable from **Settings → About & Diagnostics** (never auto-uploaded).
+

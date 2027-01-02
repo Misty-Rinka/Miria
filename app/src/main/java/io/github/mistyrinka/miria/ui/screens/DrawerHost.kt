@@ -29,16 +29,13 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.rounded.Tune
@@ -94,11 +91,8 @@ fun DrawerHost(
     onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
-    onCharacterStoreClick: () -> Unit = {},
     onTodosClick: () -> Unit = {},
     onCharacterClick: () -> Unit,
-    onUsageClick: () -> Unit,
-    onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     blurMaterialEnabled: Boolean = true,
     dragProgressOverride: Float? = null,
@@ -214,9 +208,7 @@ fun DrawerHost(
                 DrawerMenuContent(
                     onQuestionCardClick = {},
                     onCharacterClick = {},
-                    onUsageClick = {},
-                    onSignOutClick = {}
-                )
+                                            )
             }
         }
 
@@ -257,11 +249,8 @@ fun DrawerHost(
                 onHistoryClick = onHistoryClick,
                 onSettingsClick = onSettingsClick,
                 onMemoryClick = onMemoryClick,
-                onCharacterStoreClick = onCharacterStoreClick,
-                onTodosClick = onTodosClick,
-                onCharacterClick = onCharacterClick,
-                onUsageClick = onUsageClick,
-                onSignOutClick = onSignOutClick
+                            onTodosClick = onTodosClick,
+                onCharacterClick = onCharacterClick
             )
         }
 
@@ -333,11 +322,8 @@ private fun DrawerMenuContent(
     onHistoryClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
-    onCharacterStoreClick: () -> Unit = {},
     onTodosClick: () -> Unit = {},
-    onCharacterClick: () -> Unit,
-    onUsageClick: () -> Unit,
-    onSignOutClick: () -> Unit
+    onCharacterClick: () -> Unit
 ) {
     val fontFamily = LocalMiriaFontFamily.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -397,34 +383,9 @@ private fun DrawerMenuContent(
             DrawerRowItem(icon = Icons.Outlined.AutoAwesome, label = stringResource(R.string.drawer_memory), onClick = onMemoryClick)
             DrawerRowItem(icon = Icons.Outlined.CheckCircle, label = stringResource(R.string.drawer_todos), onClick = onTodosClick)
             DrawerRowItem(icon = Icons.Rounded.Person, label = stringResource(R.string.drawer_character), onClick = onCharacterClick)
-            DrawerRowItem(icon = Icons.Outlined.Storefront, label = stringResource(R.string.drawer_character_store), onClick = onCharacterStoreClick)
-            DrawerRowItem(icon = Icons.Outlined.BarChart, label = stringResource(R.string.drawer_usage), onClick = onUsageClick)
-            DrawerRowItem(icon = Icons.Outlined.Settings, label = stringResource(R.string.settings_title), onClick = onSettingsClick)
+                                    DrawerRowItem(icon = Icons.Outlined.Settings, label = stringResource(R.string.settings_title), onClick = onSettingsClick)
         }
 
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 28.pt, bottom = maxOf(navBottom + 20.dp, 44.pt))
-                .tactilePress(onClick = onSignOutClick),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Logout,
-                contentDescription = "Sign out",
-                tint = MiriaColors.SignOut,
-                modifier = Modifier.size(19.pt)
-            )
-            Spacer(modifier = Modifier.width(16.pt))
-            Text(
-                text = stringResource(R.string.drawer_sign_out),
-                fontFamily = fontFamily,
-                fontWeight = miriaWeight(FontWeight.Medium),
-                fontSize = 16.5.sp,
-                letterSpacing = (-0.01).em,
-                color = MiriaColors.SignOut
-            )
-        }
     }
 }
 

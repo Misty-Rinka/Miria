@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,7 +82,6 @@ import io.github.mistyrinka.miria.model.shouldTriggerBrowserDemo
 import io.github.mistyrinka.miria.ui.screens.AboutLicensesScreen
 import io.github.mistyrinka.miria.ui.screens.AttachmentSheet
 import io.github.mistyrinka.miria.ui.screens.CallScreen
-import io.github.mistyrinka.miria.ui.screens.CharacterPickerScreen
 import io.github.mistyrinka.miria.ui.screens.ChatScreen
 import io.github.mistyrinka.miria.ui.screens.DisplaySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.DrawerHost
@@ -93,7 +93,6 @@ import io.github.mistyrinka.miria.ui.screens.ModelsSettingsScreen
 import io.github.mistyrinka.miria.ui.screens.OnboardingScreen
 import io.github.mistyrinka.miria.ui.screens.PrivacySettingsScreen
 import io.github.mistyrinka.miria.ui.screens.QuestionOfDaySheet
-import io.github.mistyrinka.miria.ui.screens.SignOutConfirmDialog
 import io.github.mistyrinka.miria.ui.screens.SummarySettingsScreen
 import io.github.mistyrinka.miria.ui.theme.MiriaMotion
 import io.github.mistyrinka.miria.ui.theme.MiriaTheme
@@ -170,6 +169,19 @@ fun MiriaApp(
     }
     val charStorePrefs = remember(baseContext) { io.github.mistyrinka.miria.data.CharacterStorePreferences(baseContext) }
     val charStoreClient = remember(baseContext) { io.github.mistyrinka.miria.data.CharacterStoreClient(java.io.File(baseContext.cacheDir, "character_store")) }
+    val githubAccountPrefs = remember(baseContext) { io.github.mistyrinka.miria.data.GitHubAccountPreferences(baseContext) }
+    val githubUploader = remember { io.github.mistyrinka.miria.data.GitHubCharacterUploader() }
+    val boundGitHubAccount by githubAccountPrefs.boundAccountFlow.collectAsState(initial = null)
+    var installingCharacterId by remember { mutableStateOf<String?>(null) }
+    var installErrorMsg by remember { mutableStateOf<String?>(null) }
+    var githubDeviceCode by remember { mutableStateOf<io.github.mistyrinka.miria.data.GitHubDeviceCodeResponse?>(null) }
+    var githubAuthorizing by remember { mutableStateOf(false) }
+    var githubAuthError by remember { mutableStateOf<String?>(null) }
+    var githubAuthJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var githubUploading by remember { mutableStateOf(false) }
+    var githubUploadError by remember { mutableStateOf<String?>(null) }
+    var githubPrResult by remember { mutableStateOf<io.github.mistyrinka.miria.data.CharacterUploadPrResult?>(null) }
+    var crashLogs by remember { mutableStateOf(io.github.mistyrinka.miria.data.MiriaCrashHandler.listLogs(io.github.mistyrinka.miria.data.MiriaCrashHandler.crashDir(baseContext))) }
     var installedCharacters by remember { mutableStateOf(listOf(io.github.mistyrinka.miria.core.model.defaultMiriaInstalled())) }
     var activeCharacterId by remember { mutableStateOf("miria") }
     var storeCatalog by remember { mutableStateOf<List<io.github.mistyrinka.miria.core.model.CharacterIndexEntry>>(emptyList()) }
@@ -1322,7 +1334,7 @@ fun MiriaApp(
         }
     }
 
-    val hasOverlayOrSubpage = state.isSignOutDialogOpen ||
+    val hasOverlayOrSubpage =
         state.isAttachmentSheetOpen ||
         state.isQuestionSheetOpen ||
         state.isDrawerOpen ||
@@ -1334,13 +1346,14 @@ fun MiriaApp(
         if (hasOverlayOrSubpage) {
             exitHintJob?.cancel()
             state = when {
-                state.isSignOutDialogOpen -> state.copy(isSignOutDialogOpen = false, showExitHintPill = false)
                 state.isAttachmentSheetOpen -> state.copy(isAttachmentSheetOpen = false, showExitHintPill = false)
                 state.isQuestionSheetOpen -> state.copy(isQuestionSheetOpen = false, showExitHintPill = false)
                 state.isDrawerOpen -> state.copy(isDrawerOpen = false, showExitHintPill = false)
                 state.browserMode == BrowserMode.Expanded -> state.copy(browserMode = BrowserMode.Collapsed, showExitHintPill = false)
-                state.screen == MiriaScreen.FontSettings || state.screen == MiriaScreen.AboutLicenses ->
+                state.screen == MiriaScreen.FontSettings ->
                     state.copy(screen = MiriaScreen.Display, showExitHintPill = false)
+                state.screen == MiriaScreen.AboutLicenses || state.screen == MiriaScreen.Diagnostics ->
+                    state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Display, showExitHintPill = false)
                 state.screen == MiriaScreen.Advanced ->
                     state.copy(screen = advancedReturnScreen, showExitHintPill = false)
                 state.screen == MiriaScreen.PrivacyConsent -> state
@@ -1348,7 +1361,7 @@ fun MiriaApp(
                     state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
                 state.screen == MiriaScreen.Permissions ->
                     state.copy(screen = MiriaScreen.Privacy, showExitHintPill = false)
-                state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.ProactiveSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy) && fromSettingsHub ->
+                state.screen in listOf(MiriaScreen.ModelsSettings, MiriaScreen.Usage, MiriaScreen.CharacterPicker, MiriaScreen.ProactiveSettings, MiriaScreen.SummarySettings, MiriaScreen.Display, MiriaScreen.Language, MiriaScreen.Privacy, MiriaScreen.Todos, MiriaScreen.MemorySettings, MiriaScreen.McpSettings, MiriaScreen.BrowserSettings, MiriaScreen.AppControlSettings, MiriaScreen.NotificationSettings, MiriaScreen.VoiceSettings) && fromSettingsHub ->
                     state.copy(screen = MiriaScreen.Settings, showExitHintPill = false)
                 state.screen != MiriaScreen.Chat -> state.copy(screen = MiriaScreen.Chat, showExitHintPill = false)
                 else -> state
@@ -1522,26 +1535,18 @@ fun MiriaApp(
                                     fromSettingsHub = false
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.MemorySettings)
                                 },
-                                onCharacterStoreClick = {
-                                    fromSettingsHub = false
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.CharacterStore)
-                                },
                                 onTodosClick = {
                                     fromSettingsHub = false
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Todos)
                                 },
                                 onCharacterClick = {
+                                    fromSettingsHub = false
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.CharacterPicker)
-                                },
-                                onUsageClick = {
-                                    state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Usage)
                                 },
                                 onSettingsClick = {
                                     fromSettingsHub = true
+                                    crashLogs = io.github.mistyrinka.miria.data.MiriaCrashHandler.listLogs(io.github.mistyrinka.miria.data.MiriaCrashHandler.crashDir(baseContext))
                                     state = state.copy(isDrawerOpen = false, screen = MiriaScreen.Settings)
-                                },
-                                onSignOutClick = {
-                                    state = state.copy(isDrawerOpen = false, isSignOutDialogOpen = true)
                                 }
                             ) {
                                 ChatScreen(
@@ -1943,11 +1948,212 @@ fun MiriaApp(
                             )
                         }
 
-                        MiriaScreen.CharacterPicker -> {
-                            CharacterPickerScreen(
-                                selected = state.palette,
-                                onSelect = { state = state.copy(palette = it) },
-                                onDone = { state = state.copy(screen = MiriaScreen.Chat) }
+                        MiriaScreen.CharacterPicker, MiriaScreen.CharacterStore -> {
+                            LaunchedEffect(Unit) {
+                                if (storeCatalog.isEmpty() && !storeLoading) {
+                                    storeLoading = true
+                                    storeErrorMsg = null
+                                    charStoreClient.fetchIndex()
+                                        .onSuccess { storeCatalog = it.characters; storeErrorMsg = null }
+                                        .onFailure { storeErrorMsg = it.message ?: "Offline" }
+                                    storeLoading = false
+                                }
+                            }
+                            io.github.mistyrinka.miria.ui.screens.CharacterHubScreen(
+                                selectedPalette = state.palette,
+                                onSelectPalette = { state = state.copy(palette = it) },
+                                catalog = storeCatalog,
+                                installed = installedCharacters,
+                                activeCharacterId = activeCharacterId,
+                                isStoreLoading = storeLoading,
+                                storeErrorMessage = storeErrorMsg,
+                                installingCharacterId = installingCharacterId,
+                                installErrorMessage = installErrorMsg,
+                                disclaimerAccepted = !io.github.mistyrinka.miria.data.ConsentGate.needsStoreDisclaimer(
+                                    appSettingsSnapshot.acceptedStoreDisclaimerVersion
+                                ),
+                                onAcceptDisclaimer = {
+                                    scope.launch { appPrefs.acceptStoreDisclaimer() }
+                                },
+                                onOpenReportIssue = {
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.ConsentGate.STORE_REPORT_ISSUE_URL)
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                onRefreshCatalog = {
+                                    scope.launch {
+                                        storeLoading = true
+                                        storeErrorMsg = null
+                                        charStoreClient.fetchIndex(forceRefresh = true)
+                                            .onSuccess { storeCatalog = it.characters; storeErrorMsg = null }
+                                            .onFailure { storeErrorMsg = it.message ?: "Offline" }
+                                        storeLoading = false
+                                    }
+                                },
+                                onLoadPreviewBytes = { entry ->
+                                    charStoreClient.fetchPreviewBytes(entry).getOrNull()
+                                },
+                                onInstallFromStore = { entry ->
+                                    scope.launch {
+                                        installingCharacterId = entry.id
+                                        installErrorMsg = null
+                                        val dest = java.io.File(baseContext.filesDir, "characters")
+                                        charStoreClient.downloadAndVerifyPack(entry, dest)
+                                            .onSuccess {
+                                                charStorePrefs.installOrUpdate(it)
+                                                charStorePrefs.setActive(it.manifest.id)
+                                                installErrorMsg = null
+                                            }
+                                            .onFailure {
+                                                installErrorMsg = it.message ?: "Download failed"
+                                            }
+                                        installingCharacterId = null
+                                    }
+                                },
+                                onApplyCharacter = { id ->
+                                    scope.launch { charStorePrefs.setActive(id) }
+                                },
+                                onUninstallCharacter = { id ->
+                                    scope.launch { charStorePrefs.uninstall(id) }
+                                },
+                                onResetToDefault = {
+                                    scope.launch { charStorePrefs.resetToDefaultMiria() }
+                                },
+                                onCreateLocalCharacter = { manifest ->
+                                    scope.launch {
+                                        val zipBytes = io.github.mistyrinka.miria.data.CharacterPackZipper.exportPackZip(manifest)
+                                        val outFile = java.io.File(baseContext.cacheDir, "${manifest.id}-pack.zip")
+                                        outFile.writeBytes(zipBytes)
+                                        charStorePrefs.installOrUpdate(
+                                            io.github.mistyrinka.miria.core.model.InstalledCharacter(
+                                                manifest = manifest,
+                                                localDirPath = outFile.absolutePath,
+                                                installedAtMs = System.currentTimeMillis(),
+                                                isLocalCustom = true
+                                            )
+                                        )
+                                        charStorePrefs.setActive(manifest.id)
+                                    }
+                                },
+                                githubState = io.github.mistyrinka.miria.ui.screens.GitHubUploadUiState(
+                                    clientIdConfigured = BuildConfig.GITHUB_OAUTH_CLIENT_ID.isNotBlank(),
+                                    boundAccount = boundGitHubAccount,
+                                    deviceCode = githubDeviceCode,
+                                    isAuthorizing = githubAuthorizing,
+                                    authError = githubAuthError,
+                                    isUploading = githubUploading,
+                                    uploadError = githubUploadError,
+                                    prResult = githubPrResult
+                                ),
+                                onStartGitHubBind = {
+                                    val cid = BuildConfig.GITHUB_OAUTH_CLIENT_ID
+                                    githubAuthJob?.cancel()
+                                    githubAuthJob = scope.launch {
+                                        githubAuthorizing = true
+                                        githubAuthError = null
+                                        val codeRes = githubUploader.requestDeviceCode(cid)
+                                        val dc = codeRes.getOrElse {
+                                            githubAuthError = it.message ?: "Device flow failed"
+                                            githubAuthorizing = false
+                                            return@launch
+                                        }
+                                        githubDeviceCode = dc
+                                        var intervalSec = dc.interval.coerceAtLeast(5)
+                                        val deadlineMs = System.currentTimeMillis() + dc.expiresIn * 1000L
+                                        while (System.currentTimeMillis() < deadlineMs) {
+                                            kotlinx.coroutines.delay(intervalSec * 1000L)
+                                            val pollRes = githubUploader.pollAccessTokenOnce(cid, dc.deviceCode, intervalSec)
+                                            if (pollRes.isFailure) {
+                                                githubAuthError = pollRes.exceptionOrNull()?.message ?: "Poll failed"
+                                                break
+                                            }
+                                            when (val poll = pollRes.getOrThrow()) {
+                                                is io.github.mistyrinka.miria.data.GitHubTokenPollResult.Pending -> continue
+                                                is io.github.mistyrinka.miria.data.GitHubTokenPollResult.SlowDown -> {
+                                                    intervalSec = poll.nextIntervalSec
+                                                }
+                                                is io.github.mistyrinka.miria.data.GitHubTokenPollResult.Authorized -> {
+                                                    val userRes = githubUploader.fetchAuthenticatedUser(poll.accessToken)
+                                                    if (userRes.isFailure) {
+                                                        githubAuthError = userRes.exceptionOrNull()?.message ?: "Failed to fetch GitHub user"
+                                                        break
+                                                    }
+                                                    githubAccountPrefs.saveBinding(userRes.getOrThrow(), poll.accessToken)
+                                                    githubDeviceCode = null
+                                                    githubAuthError = null
+                                                    break
+                                                }
+                                                is io.github.mistyrinka.miria.data.GitHubTokenPollResult.Failed -> {
+                                                    githubAuthError = poll.description.ifBlank { poll.error }
+                                                    githubDeviceCode = null
+                                                    break
+                                                }
+                                            }
+                                        }
+                                        githubAuthorizing = false
+                                    }
+                                },
+                                onCancelGitHubBind = {
+                                    githubAuthJob?.cancel()
+                                    githubDeviceCode = null
+                                    githubAuthorizing = false
+                                },
+                                onOpenGitHubDevicePage = { uri ->
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri))
+                                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                onUnbindGitHub = {
+                                    scope.launch {
+                                        githubAccountPrefs.unbind()
+                                        githubPrResult = null
+                                        githubUploadError = null
+                                    }
+                                },
+                                onUploadToGitHub = { manifest ->
+                                    scope.launch {
+                                        val token = githubAccountPrefs.readAccessToken()
+                                        if (token.isNullOrBlank()) {
+                                            githubUploadError = "GitHub account token missing. Please re-link GitHub."
+                                            return@launch
+                                        }
+                                        githubUploading = true
+                                        githubUploadError = null
+                                        githubPrResult = null
+                                        githubUploader.uploadCharacterPackAndOpenPr(
+                                            accessToken = token,
+                                            manifest = manifest,
+                                            extraFiles = emptyMap()
+                                        ).onSuccess {
+                                            githubPrResult = it
+                                        }.onFailure {
+                                            githubUploadError = it.message ?: "Upload failed"
+                                        }
+                                        githubUploading = false
+                                    }
+                                },
+                                onOpenUrl = { url ->
+                                    runCatching {
+                                        baseContext.startActivity(
+                                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                },
+                                initialTab = if (state.screen == MiriaScreen.CharacterStore) {
+                                    io.github.mistyrinka.miria.ui.screens.CharacterHubTab.STORE
+                                } else {
+                                    io.github.mistyrinka.miria.ui.screens.CharacterHubTab.CURRENT
+                                },
+                                onBack = { state = state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
                             )
                         }
 
@@ -2284,102 +2490,6 @@ fun MiriaApp(
                             )
                         }
 
-                        MiriaScreen.CharacterStore -> {
-                            LaunchedEffect(Unit) {
-                                if (storeCatalog.isEmpty() && !storeLoading) {
-                                    storeLoading = true
-                                    storeErrorMsg = null
-                                    charStoreClient.fetchIndex()
-                                        .onSuccess { storeCatalog = it.characters; storeErrorMsg = null }
-                                        .onFailure { storeErrorMsg = it.message ?: "Offline" }
-                                    storeLoading = false
-                                }
-                            }
-                            io.github.mistyrinka.miria.ui.screens.CharacterStoreScreen(
-                                catalog = storeCatalog,
-                                installed = installedCharacters,
-                                activeCharacterId = activeCharacterId,
-                                statusMessage = storeStatusMsg,
-                                isLoading = storeLoading,
-                                errorMessage = storeErrorMsg,
-                                disclaimerAccepted = !io.github.mistyrinka.miria.data.ConsentGate.needsStoreDisclaimer(
-                                    appSettingsSnapshot.acceptedStoreDisclaimerVersion
-                                ),
-                                onAcceptDisclaimer = {
-                                    scope.launch { appPrefs.acceptStoreDisclaimer() }
-                                },
-                                onOpenReportIssue = {
-                                    runCatching {
-                                        baseContext.startActivity(
-                                            android.content.Intent(
-                                                android.content.Intent.ACTION_VIEW,
-                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.ConsentGate.STORE_REPORT_ISSUE_URL)
-                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                },
-                                onRefreshCatalog = {
-                                    scope.launch {
-                                        storeLoading = true
-                                        storeErrorMsg = null
-                                        charStoreClient.fetchIndex(forceRefresh = true)
-                                            .onSuccess { storeCatalog = it.characters; storeStatusMsg = null; storeErrorMsg = null }
-                                            .onFailure { storeErrorMsg = it.message ?: "Offline" }
-                                        storeLoading = false
-                                    }
-                                },
-                                onInstallFromStore = { entry ->
-                                    scope.launch {
-                                        val dest = java.io.File(baseContext.filesDir, "characters")
-                                        charStoreClient.downloadAndVerifyPack(entry, dest)
-                                            .onSuccess {
-                                                charStorePrefs.installOrUpdate(it)
-                                                charStorePrefs.setActive(it.manifest.id)
-                                                storeStatusMsg = null
-                                            }
-                                            .onFailure { storeStatusMsg = it.message }
-                                    }
-                                },
-                                onApplyCharacter = { id ->
-                                    scope.launch { charStorePrefs.setActive(id) }
-                                },
-                                onUninstallCharacter = { id ->
-                                    scope.launch { charStorePrefs.uninstall(id) }
-                                },
-                                onResetToDefault = {
-                                    scope.launch { charStorePrefs.resetToDefaultMiria() }
-                                },
-                                onCreateCustomCharacter = { manifest ->
-                                    scope.launch {
-                                        val zipBytes = io.github.mistyrinka.miria.data.CharacterPackZipper.exportPackZip(manifest)
-                                        val outFile = java.io.File(baseContext.cacheDir, "${manifest.id}-pack.zip")
-                                        outFile.writeBytes(zipBytes)
-                                        charStorePrefs.installOrUpdate(
-                                            io.github.mistyrinka.miria.core.model.InstalledCharacter(
-                                                manifest = manifest,
-                                                localDirPath = outFile.absolutePath,
-                                                installedAtMs = System.currentTimeMillis(),
-                                                isLocalCustom = true
-                                            )
-                                        )
-                                        charStorePrefs.setActive(manifest.id)
-                                        storeStatusMsg = outFile.name
-                                    }
-                                },
-                                onOpenSubmitPrGuide = {
-                                    runCatching {
-                                        baseContext.startActivity(
-                                            android.content.Intent(
-                                                android.content.Intent.ACTION_VIEW,
-                                                android.net.Uri.parse(io.github.mistyrinka.miria.data.CharacterStoreClient.SUBMIT_PR_URL)
-                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                },
-                                onBack = { state = state.copy(screen = if (fromSettingsHub) MiriaScreen.Settings else MiriaScreen.Chat) }
-                            )
-                        }
-
                         MiriaScreen.VoiceSettings -> {
                             io.github.mistyrinka.miria.ui.screens.VoiceSettingsScreen(
                                 settings = voiceSettings,
@@ -2560,15 +2670,34 @@ fun MiriaApp(
 
                         MiriaScreen.Settings -> {
                             io.github.mistyrinka.miria.ui.screens.SettingsScreen(
+                                crashLogCount = crashLogs.size,
                                 onSelect = { selectedScreen ->
                                     fromSettingsHub = true
                                     if (selectedScreen == MiriaScreen.Advanced) advancedReturnScreen = MiriaScreen.Settings
+                                    if (selectedScreen == MiriaScreen.Diagnostics) {
+                                        crashLogs = io.github.mistyrinka.miria.data.MiriaCrashHandler.listLogs(
+                                            io.github.mistyrinka.miria.data.MiriaCrashHandler.crashDir(baseContext)
+                                        )
+                                    }
                                     state = state.copy(screen = selectedScreen)
                                 },
                                 onBack = {
                                     fromSettingsHub = false
                                     state = state.copy(screen = MiriaScreen.Chat)
                                 }
+                            )
+                        }
+
+                        MiriaScreen.Diagnostics -> {
+                            io.github.mistyrinka.miria.ui.screens.DiagnosticsScreen(
+                                logs = crashLogs,
+                                onClearAll = {
+                                    io.github.mistyrinka.miria.data.MiriaCrashHandler.clearLogs(
+                                        io.github.mistyrinka.miria.data.MiriaCrashHandler.crashDir(baseContext)
+                                    )
+                                    crashLogs = emptyList()
+                                },
+                                onBack = { state = state.copy(screen = MiriaScreen.Settings) }
                             )
                         }
 
@@ -2691,25 +2820,6 @@ fun MiriaApp(
                     )
                 }
 
-                AnimatedVisibility(
-                    visible = state.isSignOutDialogOpen,
-                    enter = fadeIn(tween(220, easing = MiriaMotion.Easing)),
-                    exit = fadeOut(tween(200, easing = MiriaMotion.Easing))
-                ) {
-                    SignOutConfirmDialog(
-                        onDismiss = { state = state.copy(isSignOutDialogOpen = false) },
-                        onConfirm = {
-                            state = state.copy(
-                                isSignOutDialogOpen = false,
-                                messages = if (state.demoModeEnabled) defaultIdleMessages() else emptyList(),
-                                conversationId = if (state.demoModeEnabled) state.conversationId else null,
-                                browserMode = BrowserMode.None,
-                                isBrowserWorking = false,
-                                contextChipLabel = null
-                            )
-                        }
-                    )
-                }
 
                 if (showStartupSplash) {
                     MiriaStartupHandoff(

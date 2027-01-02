@@ -52,7 +52,8 @@ enum class MiriaScreen {
     CharacterStore,
     ConversationSummary,
     PrivacyConsent,
-    PrivacyPolicy
+    PrivacyPolicy,
+    Diagnostics
 }
 
 enum class BrowserMode {
@@ -130,7 +131,6 @@ data class MiriaUiState(
     val isDrawerOpen: Boolean = false,
     val isQuestionSheetOpen: Boolean = false,
     val isAttachmentSheetOpen: Boolean = false,
-    val isSignOutDialogOpen: Boolean = false,
     val showExitHintPill: Boolean = false,
     val palette: MiriaCharacterPalette = MiriaPalettes.DawnMist,
     val fontWeightSetting: MiriaFontWeightSetting = MiriaFontWeightSetting.FOLLOW_SYSTEM,

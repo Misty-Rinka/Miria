@@ -35,10 +35,22 @@ data class CharacterValidationResult(
 )
 
 object CharacterManifestValidator {
-    val ALLOWED_LICENSES = setOf("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "GPL-3.0")
+    val ALLOWED_LICENSES = setOf(
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "CC-BY-SA-4.0",
+        "CC-BY-NC-4.0",
+        "CC-BY-NC-SA-4.0",
+        "MIT",
+        "Apache-2.0",
+        "GPL-3.0"
+    )
     val ALLOWED_EXTENSIONS = setOf(".json", ".png", ".webp", ".riv")
     const val MAX_PACK_BYTES: Long = 5L * 1024L * 1024L
     private val ID_REGEX = Regex("^[a-z0-9][a-z0-9-]{1,48}$")
+    private val SECRET_REGEX = Regex(
+        """(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z-_]{35}|AKIA[0-9A-Z]{16})"""
+    )
 
     fun validate(manifest: CharacterManifest, packFiles: Map<String, ByteArray>? = null): CharacterValidationResult {
         val errors = mutableListOf<String>()
@@ -51,6 +63,17 @@ object CharacterManifestValidator {
         if (manifest.description.isEmpty()) errors += "Localized description map is required"
         if (manifest.personaSnippet.isBlank()) errors += "personaSnippet is required"
         if (manifest.greeting.isEmpty()) errors += "greeting is required"
+
+        val textBlob = buildString {
+            append(manifest.author).append('\n')
+            append(manifest.personaSnippet).append('\n')
+            manifest.name.values.forEach { append(it).append('\n') }
+            manifest.description.values.forEach { append(it).append('\n') }
+            manifest.greeting.values.forEach { append(it).append('\n') }
+        }
+        if (SECRET_REGEX.containsMatchIn(textBlob)) {
+            errors += "Manifest appears to contain an API key or secret token"
+        }
 
         val assetRefs = listOfNotNull(
             manifest.previewImage,
@@ -69,6 +92,9 @@ object CharacterManifestValidator {
             for ((rel, bytes) in packFiles) {
                 if (!isSafeRelativePath(rel)) errors += "Unsafe zip entry '$rel'"
                 if (!isAllowedExtension(rel)) errors += "Disallowed file type '$rel'"
+                if (rel.endsWith(".json", ignoreCase = true) && SECRET_REGEX.containsMatchIn(bytes.toString(Charsets.UTF_8))) {
+                    errors += "File '$rel' appears to contain an API key or secret token"
+                }
                 totalBytes += bytes.size.toLong()
             }
             if (totalBytes > MAX_PACK_BYTES) {
@@ -193,7 +219,9 @@ class CharacterStoreClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
-        .build()
+        .build(),
+    private val rawBaseUrl: String = RAW_BASE,
+    private val jsDelivrBaseUrl: String = JSDELIVR_BASE
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -202,6 +230,30 @@ class CharacterStoreClient(
         const val RAW_BASE = "https://raw.githubusercontent.com/$REPO_SLUG/main"
         const val JSDELIVR_BASE = "https://cdn.jsdelivr.net/gh/$REPO_SLUG@main"
         const val SUBMIT_PR_URL = "https://github.com/$REPO_SLUG/blob/main/CONTRIBUTING.md"
+
+        fun resolvePreviewPath(entry: CharacterIndexEntry): String? {
+            val raw = entry.previewPath?.trim().orEmpty()
+            if (raw.isEmpty()) return null
+            val clean = raw.trimStart('/')
+            return if (clean.startsWith("characters/")) clean else "characters/${entry.id}/$clean"
+        }
+
+        fun resolveManifestPath(entry: CharacterIndexEntry): String {
+            val clean = entry.manifestPath.trim().trimStart('/')
+            return if (clean.isEmpty()) "characters/${entry.id}/manifest.json" else clean
+        }
+
+        fun readInstalledPreviewBytes(installed: InstalledCharacter): ByteArray? {
+            val dir = installed.localDirPath?.takeIf { it.isNotBlank() }?.let(::File) ?: return null
+            val rel = installed.manifest.previewImage?.takeIf { it.isNotBlank() } ?: "preview.png"
+            if (!CharacterManifestValidator.isSafeRelativePath(rel)) return null
+            val file = File(dir, rel)
+            return if (file.exists() && file.isFile && file.length() <= CharacterManifestValidator.MAX_PACK_BYTES) {
+                runCatching { file.readBytes() }.getOrNull()
+            } else {
+                null
+            }
+        }
     }
 
     suspend fun fetchIndex(forceRefresh: Boolean = false): Result<CharacterIndex> = withContext(Dispatchers.IO) {
@@ -210,7 +262,7 @@ class CharacterStoreClient(
             runCatching { json.decodeFromString<CharacterIndex>(cachedFile.readText()) }.onSuccess { return@withContext Result.success(it) }
         }
         runCatching {
-            val raw = downloadWithFallback("index.json").toString(Charsets.UTF_8)
+            val raw = downloadWithFallback("index.json", bypassCache = forceRefresh).toString(Charsets.UTF_8)
             val parsed = json.decodeFromString<CharacterIndex>(raw)
             cacheDir.mkdirs()
             cachedFile.writeText(raw)
@@ -220,12 +272,34 @@ class CharacterStoreClient(
         }
     }
 
+    suspend fun fetchPreviewBytes(
+        entry: CharacterIndexEntry,
+        forceRefresh: Boolean = false
+    ): Result<ByteArray> = withContext(Dispatchers.IO) {
+        runCatching {
+            val resolved = resolvePreviewPath(entry) ?: error("No preview image declared for ${entry.id}")
+            require(CharacterManifestValidator.isSafeRelativePath(resolved)) { "Unsafe preview path: $resolved" }
+            val previewDir = File(cacheDir, "previews").apply { mkdirs() }
+            val ext = resolved.substringAfterLast('.', "png").lowercase()
+            val cacheKey = "${entry.id}_${entry.sha256.take(12).ifBlank { "latest" }}.$ext"
+            val cachedFile = File(previewDir, cacheKey)
+            if (!forceRefresh && cachedFile.exists() && cachedFile.length() > 0L) {
+                return@runCatching cachedFile.readBytes()
+            }
+            val bytes = downloadWithFallback(resolved, bypassCache = forceRefresh)
+            require(bytes.isNotEmpty()) { "Empty preview image for ${entry.id}" }
+            cachedFile.writeBytes(bytes)
+            bytes
+        }
+    }
+
     suspend fun downloadAndVerifyPack(entry: CharacterIndexEntry, destRoot: File): Result<InstalledCharacter> = withContext(Dispatchers.IO) {
         runCatching {
             require(entry.packSizeBytes <= CharacterManifestValidator.MAX_PACK_BYTES) {
                 "Pack exceeds 5 MB limit"
             }
-            val manifestBytes = downloadWithFallback(entry.manifestPath)
+            val manifestPath = resolveManifestPath(entry)
+            val manifestBytes = downloadWithFallback(manifestPath, bypassCache = true)
             val manifest = json.decodeFromString<CharacterManifest>(manifestBytes.toString(Charsets.UTF_8))
             val files = linkedMapOf<String, ByteArray>("manifest.json" to manifestBytes)
 
@@ -241,7 +315,7 @@ class CharacterStoreClient(
             for (rel in assetPaths) {
                 require(CharacterManifestValidator.isSafeRelativePath(rel)) { "Unsafe asset path: $rel" }
                 require(CharacterManifestValidator.isAllowedExtension(rel)) { "Disallowed extension: $rel" }
-                val bytes = downloadWithFallback("characters/${manifest.id}/$rel")
+                val bytes = downloadWithFallback("characters/${manifest.id}/$rel", bypassCache = true)
                 totalBytes += bytes.size.toLong()
                 require(totalBytes <= CharacterManifestValidator.MAX_PACK_BYTES) { "Downloaded pack exceeds 5 MB limit" }
                 files[rel] = bytes
@@ -270,13 +344,23 @@ class CharacterStoreClient(
         }
     }
 
-    private fun downloadWithFallback(relativePath: String): ByteArray {
-        val urls = listOf("$RAW_BASE/$relativePath", "$JSDELIVR_BASE/$relativePath")
+    private fun downloadWithFallback(relativePath: String, bypassCache: Boolean = false): ByteArray {
+        val clean = relativePath.trimStart('/')
+        val urls = listOf(
+            "${rawBaseUrl.trimEnd('/')}/$clean",
+            "${jsDelivrBaseUrl.trimEnd('/')}/$clean"
+        )
         var lastError: Throwable? = null
         for (url in urls) {
             try {
-                val req = Request.Builder().url(url).get().build()
-                httpClient.newCall(req).execute().use { resp ->
+                val reqBuilder = Request.Builder()
+                    .url(url)
+                    .header("User-Agent", "Miria-Android")
+                    .get()
+                if (bypassCache) {
+                    reqBuilder.header("Cache-Control", "no-cache")
+                }
+                httpClient.newCall(reqBuilder.build()).execute().use { resp ->
                     if (resp.isSuccessful) {
                         val bytes = resp.body?.bytes() ?: error("Empty body from $url")
                         require(bytes.size.toLong() <= CharacterManifestValidator.MAX_PACK_BYTES) { "File exceeds 5 MB" }
